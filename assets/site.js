@@ -1,0 +1,129 @@
+// Comportamentos do site DULAR: seletor de perfil, filtros, formulários e aviso de cookies.
+(function () {
+  "use strict";
+  var cfg = window.DULAR || {};
+
+  // Seletor "Para o seu negócio / Para sua casa" na capa.
+  document.querySelectorAll("[data-perfil]").forEach(function (botao) {
+    botao.addEventListener("click", function () {
+      document.querySelectorAll("[data-perfil]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === botao));
+      });
+      document.querySelectorAll("[data-painel]").forEach(function (p) {
+        p.hidden = p.getAttribute("data-painel") !== botao.getAttribute("data-perfil");
+      });
+    });
+  });
+
+  // Filtro e busca do catálogo.
+  var grade = document.getElementById("grade-produtos");
+  if (grade) {
+    var filtro = "Todos";
+    var busca = document.getElementById("busca-produto");
+    var vazio = document.getElementById("sem-produto");
+    var aplicar = function () {
+      var termo = (busca.value || "").trim().toLowerCase();
+      var visiveis = 0;
+      grade.querySelectorAll(".card").forEach(function (c) {
+        var ok = (filtro === "Todos" || c.getAttribute("data-cat") === filtro) &&
+          (!termo || c.getAttribute("data-busca").indexOf(termo) !== -1);
+        c.hidden = !ok;
+        if (ok) visiveis++;
+      });
+      vazio.hidden = visiveis > 0;
+    };
+    document.querySelectorAll("[data-filtro]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        filtro = chip.getAttribute("data-filtro");
+        document.querySelectorAll("[data-filtro]").forEach(function (c) {
+          c.setAttribute("aria-pressed", String(c === chip));
+        });
+        aplicar();
+      });
+    });
+    busca.addEventListener("input", aplicar);
+  }
+
+  // Busca da biblioteca técnica.
+  var buscaDoc = document.getElementById("busca-doc");
+  if (buscaDoc) {
+    buscaDoc.addEventListener("input", function () {
+      var termo = buscaDoc.value.trim().toLowerCase();
+      document.querySelectorAll("#linhas-doc tr").forEach(function (tr) {
+        tr.hidden = Boolean(termo) && tr.getAttribute("data-busca").indexOf(termo) === -1;
+      });
+    });
+  }
+
+  // Campos de SAC (produto, lote e validade) só aparecem quando o motivo é SAC.
+  var motivo = document.getElementById("c-motivo");
+  var camposSac = document.getElementById("campos-sac");
+  if (motivo && camposSac) {
+    var alternar = function () { camposSac.hidden = motivo.value !== "SAC"; };
+    motivo.addEventListener("change", alternar);
+    alternar();
+  }
+
+  // Envio dos formulários para o Supabase. O banco só aceita inserção, nunca leitura.
+  document.querySelectorAll("form[data-tabela]").forEach(function (form) {
+    var status = form.querySelector(".status");
+    var botao = form.querySelector('button[type="submit"]');
+    var aberto = Date.now();
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      status.classList.remove("erro");
+      if (!form.checkValidity()) {
+        status.classList.add("erro");
+        status.textContent = "Preencha os campos obrigatórios e marque a concordância para enviar.";
+        var invalido = form.querySelector(":invalid");
+        if (invalido) invalido.focus();
+        return;
+      }
+      var dados = {};
+      new FormData(form).forEach(function (valor, nome) {
+        var v = String(valor).trim();
+        if (v) dados[nome] = v;
+      });
+      // Campo-isca: pessoas não o veem; robôs costumam preenchê-lo.
+      if (dados.site || Date.now() - aberto < 3000) {
+        status.textContent = "Mensagem enviada. Obrigado pelo contato.";
+        form.reset();
+        return;
+      }
+      delete dados.site;
+      dados.consentimento = true;
+      if (form.getAttribute("data-tabela") === "contatos" && dados.motivo !== "SAC") {
+        delete dados.produto; delete dados.lote; delete dados.validade;
+      }
+      botao.disabled = true;
+      status.textContent = "Enviando...";
+      fetch(cfg.url + "/rest/v1/" + form.getAttribute("data-tabela"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: cfg.chave, Prefer: "return=minimal" },
+        body: JSON.stringify(dados)
+      }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        status.textContent = "Mensagem enviada. O time da DULAR retorna pelo contato informado.";
+        form.reset();
+        if (camposSac) camposSac.hidden = true;
+      }).catch(function () {
+        status.classList.add("erro");
+        status.textContent = "Não foi possível enviar agora. Tente de novo em instantes ou ligue para (31) 3627-8199.";
+      }).then(function () { botao.disabled = false; });
+    });
+  });
+
+  // Aviso de cookies. A medição (Analytics, Pixel) só deve ser carregada quando a escolha for "todos".
+  var aviso = document.getElementById("cookies");
+  if (aviso) {
+    var escolha = null;
+    try { escolha = localStorage.getItem("dular-cookies"); } catch (e) {}
+    if (!escolha) aviso.hidden = false;
+    aviso.querySelectorAll("[data-cookie]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        try { localStorage.setItem("dular-cookies", b.getAttribute("data-cookie")); } catch (e) {}
+        aviso.hidden = true;
+      });
+    });
+  }
+})();

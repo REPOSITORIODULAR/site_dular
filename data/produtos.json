@@ -1,0 +1,195 @@
+[
+ {
+  "slug": "agua-sanitaria",
+  "nome": "Água Sanitária",
+  "cat": "Cloro e desinfecção",
+  "tipo": "Desinfetante para uso geral",
+  "versoes": [],
+  "emb": [
+   "2 L"
+  ],
+  "anvisa": "301260002",
+  "reg": "Registro",
+  "fds": "FDS-007",
+  "ficha": true,
+  "ind": "Limpeza e desinfecção de superfícies, sanitários, ralos, pisos e utensílios, diluída conforme indicado no rótulo. Ação alvejante.",
+  "prec": "Produto corrosivo. Não misture com outros produtos, especialmente ácidos e amoníaco. Mantenha fora do alcance de crianças e animais domésticos."
+ },
+ {
+  "slug": "limpa-aluminio",
+  "nome": "Limpa Alumínio",
+  "cat": "Cozinha",
+  "tipo": "Limpador para alumínio",
+  "versoes": [],
+  "emb": [
+   "500 ml"
+  ],
+  "anvisa": "",
+  "reg": "Notificação",
+  "fds": "FDS-012",
+  "ficha": false,
+  "ind": "",
+  "prec": ""
+ },
+ {
+  "slug": "lava-roupas-liquido",
+  "nome": "Lava Roupas Líquido",
+  "cat": "Roupas",
+  "tipo": "Lava roupas",
+  "versoes": [
+   "Multiblue",
+   "Multigreen"
+  ],
+  "emb": [
+   "3 L",
+   "5 L"
+  ],
+  "anvisa": "25351384028202415",
+  "reg": "Notificação",
+  "fds": "FDS-016",
+  "ficha": true,
+  "ind": "Lavagem de roupas brancas, coloridas e delicadas, em lavadoras automáticas, semiautomáticas ou à mão.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos."
+ },
+ {
+  "slug": "amaciante-de-roupas",
+  "nome": "Amaciante de Roupas",
+  "cat": "Roupas",
+  "tipo": "Amaciante de roupas",
+  "versoes": [
+   "Azul Intenso",
+   "Carinho",
+   "Encanto",
+   "Tradicional"
+  ],
+  "emb": [
+   "2 L",
+   "5 L"
+  ],
+  "anvisa": "25351380924202162",
+  "reg": "Notificação",
+  "fds": "FDS-013",
+  "ficha": true,
+  "ind": "Deixa os tecidos macios e perfumados, facilita o passar e reduz a estática.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos."
+ },
+ {
+  "slug": "desinfetante",
+  "nome": "Desinfetante",
+  "cat": "Cloro e desinfecção",
+  "tipo": "Desinfetante de uso geral",
+  "versoes": [
+   "Lavanda",
+   "Capim-limão",
+   "Eucalipto",
+   "Floral"
+  ],
+  "emb": [
+   "5 L"
+  ],
+  "anvisa": "301260005",
+  "reg": "Registro",
+  "fds": "FDS-011",
+  "ficha": true,
+  "ind": "Desinfeta e perfuma superfícies laváveis. Indicado para banheiros, cozinhas e áreas de serviço, e para remover odores de ralos, vasos sanitários e lixeiras.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos."
+ },
+ {
+  "slug": "lava-roupas-de-coco",
+  "nome": "Lava Roupas Líquido de Coco",
+  "cat": "Roupas",
+  "tipo": "Lava roupas",
+  "versoes": [],
+  "emb": [],
+  "anvisa": "25351380884202159",
+  "reg": "Notificação",
+  "fds": "FDS-017",
+  "ficha": true,
+  "ind": "Indicado para roupas de bebê, íntimas, delicadas e tecidos sensíveis.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos."
+ },
+ {
+  "slug": "detergente-lava-loucas",
+  "nome": "Detergente Lava Louças",
+  "cat": "Cozinha",
+  "tipo": "Detergente para lavagem manual de utensílios",
+  "versoes": [
+   "Neutro",
+   "Clear"
+  ],
+  "emb": [
+   "5 L"
+  ],
+  "anvisa": "25351392864202121",
+  "reg": "Notificação",
+  "fds": "FDS-015",
+  "ficha": true,
+  "ind": "Remove gorduras e sujeiras de louças, copos, talheres e utensílios.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos."
+ },
+ {
+  "slug": "limpa-tudo",
+  "nome": "Limpa Tudo",
+  "cat": "Limpeza geral",
+  "tipo": "Limpador de uso geral",
+  "versoes": [],
+  "emb": [],
+  "anvisa": "25351392773202195",
+  "reg": "Notificação",
+  "fds": "FDS-019",
+  "ficha": true,
+  "ind": "Limpeza de superfícies laváveis. Remove sujeira, poeira e gordura em cozinhas, banheiros, pisos e móveis.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos."
+ },
+ {
+  "slug": "super-cloro",
+  "nome": "Super Cloro",
+  "cat": "Cloro e desinfecção",
+  "tipo": "Desinfetante para uso geral",
+  "versoes": [],
+  "emb": [],
+  "anvisa": "301260006",
+  "reg": "Registro",
+  "fds": "FDS-004",
+  "ficha": true,
+  "ind": "Limpeza e desinfecção de superfícies, sanitários, ralos, pisos e utensílios, diluído conforme indicado no rótulo.",
+  "prec": "Produto corrosivo. Não misture com outros produtos, especialmente ácidos e amoníaco. Mantenha fora do alcance de crianças e animais domésticos."
+ },
+ {
+  "slug": "acido-muriatico",
+  "nome": "Ácido Muriático",
+  "cat": "Limpeza pesada",
+  "tipo": "Desincrustante ácido para uso geral",
+  "versoes": [],
+  "emb": [
+   "1 L"
+  ],
+  "anvisa": "301260008",
+  "reg": "Registro",
+  "fds": "FDS-002",
+  "ficha": true,
+  "ind": "Remoção de incrustações inorgânicas em superfícies laváveis resistentes a ácidos: pisos, rejuntes, paredes externas e limpeza pesada.",
+  "prec": "Produto corrosivo. Use luvas, óculos de proteção e máscara, em ambiente ventilado. Mantenha fora do alcance de crianças e animais."
+ },
+ {
+  "slug": "saco-de-lixo",
+  "nome": "Saco de Lixo",
+  "cat": "Descartáveis",
+  "tipo": "Saco de lixo",
+  "versoes": [
+   "Econômico",
+   "Reforçado"
+  ],
+  "emb": [
+   "50 L",
+   "100 L",
+   "200 L"
+  ],
+  "anvisa": "",
+  "reg": "",
+  "fds": "",
+  "ficha": false,
+  "ind": "",
+  "prec": ""
+ }
+]

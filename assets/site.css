@@ -1,0 +1,109 @@
+/* Identidade do manual de marca DULAR: azul institucional, vermelho do lar, amarelo do sol.
+   Layout: coluna de 1120px, fundo névoa, blocos azuis para B2B, assinatura de três linhas finas. */
+:root{
+  --azul:#0A3FA8; --azul-fundo:#082F80; --vermelho:#E73337; --amarelo:#FFCC29;
+  --nevoa:#FAF8F4; --areia:#E8E1D4; --grafite:#14213D; --branco:#FFFFFF; --cinza:#55607A;
+  --titulo:"Fraunces",Georgia,serif; --texto:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--nevoa);color:var(--grafite);font-family:var(--texto);font-weight:300;font-size:16.5px;line-height:1.6}
+a{color:var(--azul)}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.topo{background:var(--branco);position:sticky;top:0;z-index:5}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.marca{display:flex;flex-direction:column;line-height:1.1;text-decoration:none;color:var(--azul)}
+.marca b{font-family:var(--texto);font-weight:600;font-size:22px;letter-spacing:.14em}
+.marca span{font-size:10.5px;letter-spacing:.22em;color:var(--cinza);font-weight:400}
+nav.menu{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center}
+nav.menu a{font-weight:400;font-size:15px;text-decoration:none;color:var(--grafite);padding:6px 0;border-bottom:2px solid transparent}
+nav.menu a[aria-current="page"]{border-color:var(--vermelho);color:var(--azul)}
+nav.menu a.rep{border:1.5px solid var(--areia);border-radius:99px;padding:6px 14px;color:var(--cinza);font-size:14px}
+.linhas{display:flex;flex-direction:column;gap:2px}
+.linhas i{display:block;height:2px}
+.linhas i:nth-child(1){background:var(--azul)}.linhas i:nth-child(2){background:var(--vermelho)}.linhas i:nth-child(3){background:var(--amarelo)}
+h1,h2,h3{font-family:var(--titulo);font-weight:300;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,60px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font-size:22px;font-weight:400}
+p{margin:0}
+.eyebrow{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
+section{padding:56px 0}
+.hero{background:var(--azul);color:#fff;padding:64px 0}
+.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:end}
+.hero p.lead{font-size:18px;max-width:52ch;margin-top:18px;color:#E6ECFA}
+.hero .eyebrow{color:var(--amarelo);margin-bottom:14px}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{font:inherit;font-weight:500;font-size:15.5px;padding:13px 22px;border-radius:99px;border:1.5px solid transparent;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sol{background:var(--amarelo);color:var(--grafite)}
+.btn.claro{background:transparent;border-color:#fff;color:#fff}
+.btn.azul{background:var(--azul);color:#fff}
+.btn.linha{background:transparent;border-color:var(--azul);color:var(--azul)}
+.perfil{background:var(--azul-fundo);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.seletor{display:flex;background:rgba(255,255,255,.12);border-radius:99px;padding:4px;gap:4px}
+.seletor button{flex:1;font:inherit;font-size:14.5px;font-weight:500;padding:9px 10px;border-radius:99px;border:0;background:transparent;color:#fff;cursor:pointer}
+.seletor button[aria-pressed="true"]{background:#fff;color:var(--azul)}
+.perfil ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.perfil li{padding-left:18px;position:relative;color:#E6ECFA}
+.perfil li::before{content:"";position:absolute;left:0;top:.72em;width:8px;height:2px;background:var(--amarelo)}
+.provas{background:var(--branco);padding:0}
+.provas .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0}
+.prova{padding:26px 20px;border-left:1px solid var(--areia)}
+.prova:first-child{border-left:0}
+.prova b{font-family:var(--titulo);font-weight:400;font-size:26px;display:block;color:var(--azul)}
+.prova span{font-size:14.5px;color:var(--cinza)}
+.cab{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.cab p{color:var(--cinza);max-width:60ch;margin-top:8px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:var(--branco);border:1px solid var(--areia);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--azul)}
+.foto{background:var(--areia);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-family:var(--titulo);font-size:20px;color:var(--azul)}
+.card .corpo{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.card .cat{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);font-weight:500}
+.card .emb{font-size:14px;color:var(--cinza)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;align-items:center}
+.chip{font:inherit;font-size:14.5px;padding:7px 14px;border-radius:99px;border:1.5px solid var(--areia);background:var(--branco);color:var(--grafite);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+input,select,textarea{font:inherit;font-weight:400;width:100%;padding:11px 13px;border:1.5px solid var(--areia);border-radius:10px;background:var(--branco);color:var(--grafite)}
+textarea{min-height:110px;resize:vertical}
+.busca{max-width:320px}
+label{font-weight:500;font-size:14.5px;display:block;margin-bottom:5px}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.campo.inteiro{grid-column:1/-1}
+.faixa-b2b{background:var(--azul);color:#fff}
+.faixa-b2b .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
+.faixa-b2b p{color:#E6ECFA;margin-top:12px;max-width:54ch}
+.duas{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
+.ficha{background:var(--branco);border:1px solid var(--areia);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px}
+.ficha dt{color:var(--cinza)}.ficha dd{margin:0;font-weight:400}
+.docs{display:flex;flex-direction:column;gap:8px}
+.doc{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--areia);border-radius:10px;padding:10px 14px;font-size:15px}
+.tag{font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--nevoa);border:1px solid var(--areia);color:var(--cinza);white-space:nowrap}
+.tabela{overflow-x:auto;background:var(--branco);border:1px solid var(--areia);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--areia);font-variant-numeric:tabular-nums}
+th{font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza)}
+tr:last-child td{border-bottom:0}
+.nota{background:var(--branco);border-left:3px solid var(--amarelo);padding:12px 16px;font-size:14.5px;color:var(--cinza);border-radius:0 10px 10px 0}
+.status{font-weight:500;color:var(--azul);min-height:1.6em;margin-top:10px}
+footer{background:var(--grafite);color:#C9D0E0;padding:40px 0;font-size:14.5px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:26px}
+footer b{color:#fff;font-weight:500;display:block;margin-bottom:8px}
+footer a{color:#C9D0E0}
+.cookies{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;background:var(--branco);border:1px solid var(--areia);border-radius:16px;padding:18px;box-shadow:0 12px 30px rgba(20,33,61,.18);z-index:9;display:flex;flex-direction:column;gap:12px;font-size:14.5px}
+.cookies[hidden]{display:none}
+.cookies .acoes{margin-top:0}
+.cookies .btn{padding:9px 16px;font-size:14.5px}
+[hidden]{display:none !important}
+@media (max-width:820px){
+  .hero .wrap,.faixa-b2b .wrap,.duas{grid-template-columns:1fr}
+  .prova{border-left:0;border-top:1px solid var(--areia)}.prova:first-child{border-top:0}
+  section{padding:40px 0}.hero{padding:44px 0}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.erro{color:var(--vermelho)}
+.pote{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.migalha{font-size:14.5px;color:var(--cinza)}
