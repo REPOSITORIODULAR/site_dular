@@ -391,3 +391,4 @@ footer.rodape .rodape-fim a{display:inline;padding:0;text-decoration:underline}
 .desde .fantasma{-webkit-text-stroke-color:rgba(10,63,168,.09)}
 .linha-palco .fantasma{top:auto;bottom:-4%;translate:-50% 0;line-height:.75}
 .linha-foto{padding:30px 0}
+.c-nevoa .disco{background:var(--amarelo)}

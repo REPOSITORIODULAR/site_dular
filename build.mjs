@@ -24,7 +24,7 @@ const CATEGORIAS = {
 const LINHAS = [
   { id: "cloro-e-desinfeccao", nome: "Cloro e desinfecção", chefe: "agua-sanitaria", cor: "azul", palavra: "Cloro", frase: "Limpeza e desinfecção para a casa inteira, do banheiro à lavanderia." },
   { id: "roupas", nome: "Roupas", chefe: "lava-roupas-liquido", cor: "amarelo", palavra: "Roupas", frase: "Para lavar, amaciar e perfumar a roupa de toda a família." },
-  { id: "cozinha", nome: "Cozinha", chefe: "detergente-lava-loucas", cor: "nevoa", palavra: "Cozinha", frase: "Louça limpa e alumínio brilhando no dia a dia da cozinha." },
+  { id: "cozinha", nome: "Cozinha", chefe: "limpa-aluminio", cor: "nevoa", palavra: "Cozinha", frase: "Louça limpa e alumínio brilhando no dia a dia da cozinha." },
   { id: "limpeza-geral-e-pesada", nome: "Limpeza geral e pesada", chefe: "limpa-tudo", cor: "noite", palavra: "Limpeza", frase: "Da manutenção diária à sujeira que pede um produto mais forte." },
   { id: "descartaveis", nome: "Descartáveis", chefe: "saco-de-lixo", cor: "branco", palavra: "Facilit", frase: "Sacos para lixo para a casa e para o comércio." },
 ];
