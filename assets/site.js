@@ -95,6 +95,10 @@
       if (form.getAttribute("data-tabela") === "contatos" && dados.motivo !== "SAC") {
         delete dados.produto; delete dados.lote; delete dados.validade;
       }
+      if (cfg.previa) {
+        status.textContent = "Prévia do site: aqui o envio está desligado. No site publicado, a mensagem chega à equipe da DULAR.";
+        return;
+      }
       botao.disabled = true;
       status.textContent = "Enviando...";
       fetch(cfg.url + "/rest/v1/" + form.getAttribute("data-tabela"), {
@@ -112,6 +116,57 @@
       }).then(function () { botao.disabled = false; });
     });
   });
+
+  // Menu no celular.
+  var botaoMenu = document.querySelector(".menu-botao");
+  var menu = document.getElementById("menu");
+  if (botaoMenu && menu) {
+    botaoMenu.addEventListener("click", function () {
+      var aberto = menu.classList.toggle("aberto");
+      botaoMenu.setAttribute("aria-expanded", String(aberto));
+    });
+    menu.addEventListener("click", function (ev) {
+      if (ev.target.tagName === "A") { menu.classList.remove("aberto"); botaoMenu.setAttribute("aria-expanded", "false"); }
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && menu.classList.contains("aberto")) { menu.classList.remove("aberto"); botaoMenu.setAttribute("aria-expanded", "false"); botaoMenu.focus(); }
+    });
+  }
+
+  // Parallax: cada elemento com data-px se desloca conforme a posição da sua seção na tela.
+  var calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var camadas = [].slice.call(document.querySelectorAll("[data-px]"));
+  if (camadas.length && !calmo) {
+    var pendente = false;
+    var mover = function () {
+      pendente = false;
+      var vh = window.innerHeight;
+      var fator = window.innerWidth < 700 ? 0.5 : 1;
+      camadas.forEach(function (el) {
+        var r = (el.closest("section") || el).getBoundingClientRect();
+        if (!r.height || r.bottom < -300 || r.top > vh + 300) return;
+        var d = r.top + r.height / 2 - vh / 2;
+        el.style.transform = "translate3d(0," + (d * parseFloat(el.getAttribute("data-px")) * fator).toFixed(1) + "px,0)";
+      });
+    };
+    var pedir = function () { if (!pendente) { pendente = true; requestAnimationFrame(mover); } };
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    window.addEventListener("dular:tela", pedir);
+    pedir();
+  }
+
+  // Entrada suave das seções ao rolar.
+  var entradas = [].slice.call(document.querySelectorAll("[data-rev]"));
+  if (entradas.length) {
+    if (calmo || !("IntersectionObserver" in window)) entradas.forEach(function (el) { el.classList.add("visto"); });
+    else {
+      var olho = new IntersectionObserver(function (itens) {
+        itens.forEach(function (i) { if (i.isIntersecting) { i.target.classList.add("visto"); olho.unobserve(i.target); } });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+      entradas.forEach(function (el, n) { el.style.transitionDelay = (n % 4) * 70 + "ms"; olho.observe(el); });
+    }
+  }
 
   // Aviso de cookies. A medição (Analytics, Pixel) só deve ser carregada quando a escolha for "todos".
   var aviso = document.getElementById("cookies");

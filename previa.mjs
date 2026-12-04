@@ -1,0 +1,59 @@
+// Monta a prévia de aprovação: todas as páginas de dist/ num único index.html com rotas por #nome.
+// Uso: node build.mjs && node previa.mjs  (saída em previa/). Os formulários ficam desligados.
+import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
+import path from "node:path";
+
+const nomeDe = (c) => c === "/" ? "inicio" : c.replace(/^\/|\/$/g, "").replace(/^produtos\/(.+)$/, "produto-$1").replace(/\//g, "-");
+async function paginas(dir, base = "/") {
+  let lista = [];
+  for (const d of await readdir(dir, { withFileTypes: true })) {
+    if (d.isDirectory() && d.name !== "assets") lista = lista.concat(await paginas(path.join(dir, d.name), base + d.name + "/"));
+    else if (d.name === "index.html") lista.push([base, path.join(dir, d.name)]);
+  }
+  return lista;
+}
+const todas = (await paginas("dist")).sort((a, b) => (a[0] === "/" ? -1 : b[0] === "/" ? 1 : a[0].localeCompare(b[0])));
+const rotas = new Map(todas.map(([c]) => [c, nomeDe(c)]));
+const ligar = (html) => html
+  .replace(/href="\/([^"#]*)(#[^"]*)?"/g, (m, c, h) => h ? `href="${h}"` : rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}"` : m)
+  .replace(/(src|href)="\/assets\//g, '$1="assets/');
+
+let casca = "", vistas = "", titulos = {};
+for (const [c, arq] of todas) {
+  const html = await readFile(arq, "utf8");
+  const nome = rotas.get(c);
+  titulos[nome] = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "DULAR";
+  const [antes, resto] = html.split('<main id="conteudo">');
+  const [miolo, depois] = resto.split("</main>");
+  if (c === "/") casca = [antes, depois];
+  vistas += `<div data-rota="${nome}"${c === "/" ? "" : " hidden"}>${nome === "trabalhe-conosco" ? miolo.replace(/contatos-site/g, "contatos-site-2") : miolo}</div>\n`;
+}
+const roteador = `<script>
+(function(){
+  var titulos=${JSON.stringify(titulos)};
+  var nav={"inicio":"inicio","produtos":"produtos","nossa-historia":"nossa-historia","trabalhe-conosco":"trabalhe-conosco","contato":"contato","representante":"representante"};
+  function mostrar(){
+    var h=(location.hash||"").replace("#","")||"inicio", alvo=null;
+    var vista=document.querySelector('[data-rota="'+h+'"]');
+    if(!vista){ alvo=document.getElementById(h); vista=alvo&&alvo.closest("[data-rota]"); if(!vista){ if(alvo) return; vista=document.querySelector('[data-rota="inicio"]'); } }
+    document.querySelectorAll("[data-rota]").forEach(function(v){v.hidden=v!==vista;});
+    var nome=vista.getAttribute("data-rota"), topo=nome.indexOf("produto-")===0?"produtos":nome;
+    document.title=titulos[nome]||"DULAR";
+    document.querySelectorAll("nav.menu a").forEach(function(a){ if(a.getAttribute("href")==="#"+(nav[topo]||"")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    if(alvo) alvo.scrollIntoView(); else window.scrollTo(0,0);
+    window.dispatchEvent(new Event("dular:tela"));
+  }
+  window.addEventListener("hashchange",mostrar); mostrar();
+})();
+</script>`;
+const saida = ligar(casca[0]).replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<meta property="og:[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, "")
+  .replace("<title>", '<meta name="robots" content="noindex">\n<title>')
+  + '<main id="conteudo">\n' + ligar(vistas) + "</main>"
+  + ligar(casca[1]).replace(/window\.DULAR=\{[^;]*\};/, "window.DULAR={previa:true};")
+    .replace('<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>', '<p class="wrap" style="font-size:13px;padding-bottom:18px;color:#8D99B5">Prévia para aprovação. Os formulários estão desligados nesta versão.</p>\n<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>')
+    .replace("</body>", roteador + "\n</body>");
+await rm("previa", { recursive: true, force: true });
+await mkdir("previa", { recursive: true });
+await cp("dist/assets", "previa/assets", { recursive: true });
+await writeFile("previa/index.html", saida);
+console.log(`Prévia gerada em previa/ com ${todas.length} telas.`);

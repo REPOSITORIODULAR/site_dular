@@ -32,3 +32,11 @@ Depois de publicar ou despublicar um produto no Supabase, gere o site de novo pa
 - Os PDFs de FDS e fichas técnicas ainda não estão disponíveis para download.
 - O texto final da política de privacidade aguarda a revisão jurídica da DULAR.
 - A área do representante entra na fase 2.
+
+## Prévia para aprovação
+
+`node build.mjs && node previa.mjs` gera `previa/`: todas as páginas num único `index.html`, com os formulários desligados. É o que vai para o artefato de prévia enviado à DULAR.
+
+## Fotos dos produtos
+
+As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das fotos oficiais do Drive). `data/fotos.json` guarda largura e altura de cada uma. Produto sem foto aparece com o nome no lugar da imagem.
