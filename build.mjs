@@ -276,6 +276,98 @@ function inicio(produtos) {
 </div></section>`;
 }
 
+// Home opção B: blocos de tela cheia, um produto por vez, texto centralizado e imagem grande.
+function inicioB(produtos) {
+  const por = (slug) => produtos.find((p) => p.slug === slug);
+  const bloco = (slug, cor, frase, extra = "") => {
+    const p = por(slug); if (!p) return "";
+    return `<section class="bloco-p b-${cor}${extra}"><div class="wrap">
+    <div class="bloco-txt" data-rev><h2>${e(p.nome)}</h2><p>${frase}</p>
+      <div class="acoes"><a class="btn cheio" href="/produtos/${e(p.slug)}/">Saiba mais</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div></div>
+    <div class="bloco-img" data-zoom>${foto(p.slug, p.nome)}</div>
+  </div></section>`;
+  };
+  const meio = (slug, cor, frase) => {
+    const p = por(slug); if (!p) return "";
+    return `<a class="meio b-${cor}" href="/produtos/${e(p.slug)}/" data-rev>
+      <div class="bloco-txt"><h3>${e(p.nome)}</h3><p>${frase}</p><span class="seta">Saiba mais</span></div>
+      <div class="meio-img">${foto(p.slug, p.nome)}</div></a>`;
+  };
+  return `<section class="capa-b"><div class="wrap">
+  <div class="capa-b-txt">
+    <p class="eyebrow verm">Desde 1988 · Indústria mineira</p>
+    <h1>A casa bem cuidada tem uma marca.</h1>
+    <p class="lead">Produtos de limpeza feitos em Minas para os lares e o varejo de Minas Gerais e do Espírito Santo.</p>
+    <div class="acoes"><a class="btn cheio" href="/produtos/">Conhecer os produtos</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div>
+  </div>
+  <div class="capa-b-img" data-zoom>
+    ${foto("limpa-aluminio", "Limpa Alumínio", ' class="k1"').replace(' loading="lazy"', "")}
+    ${foto("lava-roupas-liquido", "Lava Roupas Líquido", ' class="k2"').replace(' loading="lazy"', "")}
+    ${foto("agua-sanitaria", "Água Sanitária", ' class="k3"').replace(' loading="lazy"', "")}
+    ${foto("detergente-lava-loucas", "Detergente Lava Louças", ' class="k4"').replace(' loading="lazy"', "")}
+    ${foto("acido-muriatico", "Ácido Muriático", ' class="k5"').replace(' loading="lazy"', "")}
+  </div>
+</div></section>
+<section class="amaciante-b"><div class="wrap">
+  <div class="bloco-txt" data-rev>
+    <p class="eyebrow">Amaciante de Roupas DULAR</p>
+    <h2>Quatro fragrâncias. Uma roupa que dá gosto de vestir.</h2>
+    <p>Roupa macia e perfumada, com cápsulas de perfume, em embalagens de 2 e 5 litros.</p>
+    <div class="acoes"><a class="btn cheio" href="/produtos/amaciante-de-roupas/">Saiba mais</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div>
+  </div>
+  <div class="fila" data-zoom>
+    <figure>${foto("amaciante-de-roupas", "Amaciante Azul Intenso")}<figcaption>Azul Intenso</figcaption></figure>
+    <figure>${foto("amaciante-carinho", "Amaciante Carinho")}<figcaption>Carinho</figcaption></figure>
+    <figure>${foto("amaciante-tradicional", "Amaciante Tradicional")}<figcaption>Tradicional</figcaption></figure>
+    <figure class="clara">${foto("amaciante-encanto", "Amaciante Encanto")}<figcaption>Encanto</figcaption></figure>
+  </div>
+  <a class="lancamento" href="/contato/" data-rev><span class="selo">Lançamento</span><span><b>Amaciante Concentrado DULAR</b>Nas fragrâncias Sublime e Pétalas de Verão. 1 litro rende 4 litros.</span><span class="seta">Consultar o comercial</span></a>
+</div></section>
+${bloco("agua-sanitaria", "azul", "Limpeza e desinfecção para a casa inteira.")}
+${bloco("limpa-tudo", "nevoa", "Limpador concentrado para a casa toda.")}
+${bloco("lava-roupas-liquido", "amarelo", "Roupa limpa para o dia a dia da família.")}
+<section class="grade-meios"><div class="wrap">
+  ${meio("limpa-aluminio", "branco", "O brilho do alumínio de volta.")}
+  ${meio("detergente-lava-loucas", "azul", "Para a louça de todo dia.")}
+  ${meio("acido-muriatico", "amarelo", "Para a limpeza pesada.")}
+  ${meio("desinfetante", "noite", "Desinfeta e perfuma.")}
+</div><div class="wrap" style="text-align:center;margin-top:36px;display:block"><a class="btn vazado" href="/produtos/">Ver todos os produtos</a></div></section>
+<section class="frase-b"><div class="wrap" data-rev>
+  <h2>Mais que limpeza.</h2>
+  <p>Produtos que levam conforto e bem-estar para dentro de casa.</p>
+</div></section>
+<section class="destaques"><div class="wrap">
+  <h2 data-rev>Por que a DULAR.</h2>
+  <div class="trilho" id="trilho" tabindex="0" aria-label="Destaques da DULAR">
+    <article class="d-card d-azul"><p class="d-num">1988</p><h3>Mais de 35 anos na casa dos mineiros.</h3><p>Uma marca que passou de geração em geração.</p></article>
+    <article class="d-card d-escuro"><p class="d-num">100%</p><h3>Quem produz é quem entrega.</h3><p>Fábrica, centro de distribuição e frota próprios em Ribeirão das Neves.</p></article>
+    <article class="d-card d-sol"><p class="d-num">MG + ES</p><h3>Dois estados atendidos.</h3><p>Do supermercado ao atacarejo, com representante na sua região.</p></article>
+    <article class="d-card d-verm"><p class="d-num">8</p><h3>Fragrâncias para escolher.</h3><p>Quatro nos amaciantes e quatro nos desinfetantes.</p></article>
+    <article class="d-card d-claro"><p class="d-num">FDS</p><h3>Documentação aberta.</h3><p>Ficha de segurança de cada produto disponível para consulta.</p></article>
+  </div>
+  <div class="trilho-nav"><button type="button" class="t-btn" data-trilho="-1" aria-label="Destaque anterior">‹</button><button type="button" class="t-btn" data-trilho="1" aria-label="Próximo destaque">›</button></div>
+</div></section>
+<section class="grade-meios publicos-b"><div class="wrap">
+  <a class="meio b-azul alto" href="/seja-distribuidor/" data-rev><div class="bloco-txt"><p class="eyebrow">Para o seu negócio</p><h3>Leve a DULAR para a sua loja.</h3><p>Pedido mínimo, tabela e prazo de entrega, direto com o comercial.</p><span class="seta">Quero revender</span></div></a>
+  <a class="meio b-amarelo alto" href="/produtos/" data-rev><div class="bloco-txt"><p class="eyebrow">Para sua casa</p><h3>Limpeza e perfume para o dia a dia.</h3><p>Conheça os produtos, o modo de uso e os cuidados de cada um.</p><span class="seta">Ver os produtos</span></div></a>
+</div></section>
+<section class="historia-b"><div class="wrap" data-rev>
+  <img src="/assets/logo-branca.svg" alt="" width="220" height="128" loading="lazy">
+  <h2>Desde 1988 na casa dos mineiros.</h2>
+  <p>A casinha vermelha com o sol nascendo lembra o motivo de tudo: cuidar bem do lar, todos os dias.</p>
+  <a class="btn cheio" href="/nossa-historia/">Conhecer a nossa história</a>
+</div></section>
+<section class="duvidas"><div class="wrap duvidas-grade">
+  <div data-rev><h2>Perguntas frequentes.</h2><p>Não encontrou a resposta? <a href="/contato/">Fale com a DULAR</a>.</p></div>
+  ${faq([
+    ["Onde encontro os produtos DULAR?", "Em supermercados, atacarejos e lojas de Minas Gerais e do Espírito Santo. Se não encontrar na sua cidade, fale com o SAC."],
+    ["Qual é o pedido mínimo para revender?", "Varia conforme a região e o tipo de negócio. Preencha o formulário de distribuidor e o comercial informa as condições da sua cidade."],
+    ["A DULAR entrega na minha cidade?", "A DULAR atende Minas Gerais e Espírito Santo com frota própria. Informe a sua cidade no formulário para confirmar a rota de entrega."],
+    ["Onde encontro a ficha de segurança de um produto?", "Na biblioteca técnica, com o código da ficha e a situação na Anvisa de cada produto."],
+  ])}
+</div></section>`;
+}
+
 function listaProdutos(produtos) {
   const por = (slug) => produtos.find((p) => p.slug === slug);
   const linhas = LINHAS.map((l, i) => ({ ...l, n: String(i + 1).padStart(2, "0"), chefe: por(l.chefe), itens: produtos.filter((p) => p.cat === l.nome) })).filter((l) => l.chefe);
@@ -558,7 +650,7 @@ const organizacao = {
   address: { "@type": "PostalAddress", streetAddress: "Rodovia BR-040, km 505 ao 509, Vale das Acácias", postalCode: "33830-123", addressLocality: "Ribeirão das Neves", addressRegion: "MG", addressCountry: "BR" },
 };
 const paginas = [
-  ["/", { titulo: "DULAR Produtos de Limpeza | Indústria mineira desde 1988", descricao: "Fábrica, centro de distribuição e frota próprios em Ribeirão das Neves. Produtos de limpeza para o varejo e os lares de Minas Gerais e do Espírito Santo.", corpo: inicio(produtos), nav: "inicio", schema: organizacao }],
+  ["/", { titulo: "DULAR Produtos de Limpeza | Indústria mineira desde 1988", descricao: "Fábrica, centro de distribuição e frota próprios em Ribeirão das Neves. Produtos de limpeza para o varejo e os lares de Minas Gerais e do Espírito Santo.", corpo: (process.env.HOME_OPCAO === "b" ? inicioB : inicio)(produtos), nav: "inicio", schema: organizacao }],
   ["/produtos/", { titulo: "Produtos | DULAR Produtos de Limpeza", descricao: "Catálogo DULAR: água sanitária, desinfetante, amaciante, lava roupas, detergente, limpa alumínio e mais, com embalagens e documentos técnicos.", corpo: listaProdutos(produtos), nav: "produtos" }],
   ["/biblioteca-tecnica/", { titulo: "Biblioteca técnica | DULAR", descricao: "Fichas com Dados de Segurança (FDS), fichas técnicas e situação na Anvisa dos produtos DULAR.", corpo: biblioteca(produtos), nav: "biblioteca" }],
   ["/nossa-historia/", { titulo: "Nossa História | DULAR desde 1988", descricao: "A DULAR fabrica produtos de limpeza em Minas Gerais desde 1988, com fábrica, centro de distribuição e frota próprios.", corpo: sobre(), nav: "sobre" }],
