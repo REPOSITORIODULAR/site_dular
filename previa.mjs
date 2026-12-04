@@ -54,7 +54,8 @@ const roteador = `<script>
 </script>`;
 const saida = ligar(casca[0]).replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<meta property="og:[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, "")
   .replace("<title>", '<meta name="robots" content="noindex">\n<title>')
-  + '<main id="conteudo">\n' + ligar(vistas) + "</main>"
+  // Na prévia os PDFs não baixam (o visor de artefatos não permite): os botões ficam só como indicação.
+  + '<main id="conteudo">\n' + ligar(vistas.replace(/<a class="tag baixar" href="\/assets\/docs\/[^"]*" download data-doc/g, '<a class="tag baixar" data-doc role="link" aria-disabled="true" title="O download fica ativo no site publicado"')) + "</main>"
   + ligar(casca[1]).replace(/window\.DULAR=(\{.*?\});<\/script>/s, (m, j) => `window.DULAR=${JSON.stringify({ ...JSON.parse(j), url: undefined, chave: undefined, previa: true, cidades: CIDADES }).replace(/</g, "\\u003c")};</script>`)
     .replace('<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>', '<p class="wrap" style="font-size:13px;padding-bottom:18px;color:#8D99B5">Prévia para aprovação. Os formulários estão desligados nesta versão.</p>\n<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>')
     .replace("</body>", roteador + "\n</body>");
