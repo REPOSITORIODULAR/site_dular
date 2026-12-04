@@ -1,3 +1,8 @@
+/* Poppins servida pelo próprio site (ver ferramentas/fontes.py). O arquivo Bold atende os pesos 600 e 700. */
+@font-face{font-family:"Poppins";font-style:normal;font-weight:300;font-display:swap;src:url(fontes/poppins-300.woff) format("woff")}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:400;font-display:swap;src:url(fontes/poppins-400.woff) format("woff")}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:500;font-display:swap;src:url(fontes/poppins-500.woff) format("woff")}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:600 700;font-display:swap;src:url(fontes/poppins-700.woff) format("woff")}
 /* Identidade do manual de marca DULAR: azul institucional, vermelho do lar, amarelo do sol.
    Layout: coluna de 1120px, fundo névoa, blocos azuis para B2B, assinatura de três linhas finas. */
 :root{

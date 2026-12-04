@@ -46,6 +46,10 @@ Quem pede menos movimento no sistema recebe a mesma página sem cenas presas e s
 
 Seções da capa que só aparecem na prévia enquanto o material não chega: vídeo institucional (`assets/video/institucional.mp4`, com `institucional.jpg` de capa opcional) e Gente DULAR, em Nossa História.
 
+## Fontes
+
+A Poppins é servida pelo próprio site, a partir de `assets/fontes/` (arquivos gerados por `ferramentas/fontes.py`; licença SIL Open Font License). O arquivo Bold atende os pesos 600 e 700. A Fraunces, dos títulos das páginas internas, ainda vem do Google Fonts.
+
 ## Vídeos dos produtos
 
 Basta salvar o arquivo em `assets/video/<slug>.mp4` (16:9) e gerar o site de novo: o vídeo entra na página do produto. Um `assets/video/<slug>.jpg` com o mesmo nome vira a imagem de capa do vídeo.

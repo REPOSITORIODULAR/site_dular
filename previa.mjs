@@ -2,6 +2,8 @@
 // Uso: node build.mjs && node previa.mjs  (saída em previa/). Os formulários ficam desligados.
 import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
 import path from "node:path";
+// Na prévia as cidades vão embutidas na página, para a busca funcionar mesmo onde o navegador não pode buscar arquivos.
+const CIDADES = JSON.parse(await readFile("assets/cidades.json", "utf8"));
 
 const nomeDe = (c) => c === "/" ? "inicio" : c.replace(/^\/|\/$/g, "").replace(/^produtos\/(.+)$/, "produto-$1").replace(/\//g, "-");
 async function paginas(dir, base = "/") {
@@ -52,7 +54,7 @@ const roteador = `<script>
 const saida = ligar(casca[0]).replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<meta property="og:[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, "")
   .replace("<title>", '<meta name="robots" content="noindex">\n<title>')
   + '<main id="conteudo">\n' + ligar(vistas) + "</main>"
-  + ligar(casca[1]).replace(/window\.DULAR=(\{.*?\});<\/script>/s, (m, j) => `window.DULAR=${JSON.stringify({ previa: true, produtos: JSON.parse(j).produtos || [] }).replace(/</g, "\\u003c")};</script>`)
+  + ligar(casca[1]).replace(/window\.DULAR=(\{.*?\});<\/script>/s, (m, j) => `window.DULAR=${JSON.stringify({ previa: true, produtos: JSON.parse(j).produtos || [], cidades: CIDADES }).replace(/</g, "\\u003c")};</script>`)
     .replace('<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>', '<p class="wrap" style="font-size:13px;padding-bottom:18px;color:#8D99B5">Prévia para aprovação. Os formulários estão desligados nesta versão.</p>\n<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>')
     .replace("</body>", roteador + "\n</body>");
 await rm("previa", { recursive: true, force: true });

@@ -179,7 +179,7 @@
   }
 
   // ---------- Mapa de pontos das cidades (sem contagem: só o porte de cada ponto) ----------
-  var dados = null, pedindo = false, fila = [];
+  var dados = cfg.cidades || null, pedindo = false, fila = [];
   function carregar(fn) {
     if (dados) return fn(dados);
     fila.push(fn); if (pedindo) return; pedindo = true;
