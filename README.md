@@ -22,16 +22,37 @@ Em qualquer hospedagem de site estático:
 - Pasta de saída: `dist`
 - Versão do Node: 20 ou mais recente
 
-Variáveis opcionais: `SITE_URL` (endereço final do site), `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`.
+Variáveis opcionais: `SITE_URL` (endereço final do site), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `WHATS` (número do atalho de WhatsApp, só dígitos com 55 na frente; vazio desliga o atalho) e `HOME_OPCAO` (`a` ou `b` trazem de volta as capas anteriores; sem ela vale a versão imersiva).
 
 Depois de publicar ou despublicar um produto no Supabase, gere o site de novo para a mudança aparecer.
 
 ## Pendências conhecidas
 
-- Logo oficial e fotos de produto ainda não entraram (o cabeçalho usa o nome em texto).
 - Os PDFs de FDS e fichas técnicas ainda não estão disponíveis para download.
 - O texto final da política de privacidade aguarda a revisão jurídica da DULAR.
 - A área do representante entra na fase 2.
+- Foto e número da Anvisa do Amaciante Concentrado; recorte manual da foto do Amaciante Encanto.
+- O número do atalho de WhatsApp é o do rótulo (atendimento ao consumidor) e aguarda confirmação da DULAR.
+
+## Versão imersiva e formatos
+
+A página inicial (`inicioC` em `build.mjs`) tem cenas ligadas à rolagem. O motor fica em `assets/imersao.js` e os estilos no último bloco de `assets/site.css`. Um script curto no `<head>` grava em `<html data-formato>` o formato da tela:
+
+- `celular` (até 699 px): barra de atalhos embaixo, três embalagens na capa, fileiras para deslizar, linha do tempo em pé.
+- `tablet` (de 700 a 1099 px, qualquer tela de toque ou janela com menos de 600 px de altura): cartões para deslizar de lado, grades largas, menu em duas colunas.
+- `computador` (1100 px ou mais, com mouse): capa, amaciantes e "Do tanque à gôndola" ficam presos enquanto a rolagem conduz a cena.
+
+Quem pede menos movimento no sistema recebe a mesma página sem cenas presas e sem animação. Sem JavaScript o conteúdo continua todo visível.
+
+Seções da capa que só aparecem na prévia enquanto o material não chega: vídeo institucional (`assets/video/institucional.mp4`, com `institucional.jpg` de capa opcional) e Gente DULAR, em Nossa História.
+
+## Vídeos dos produtos
+
+Basta salvar o arquivo em `assets/video/<slug>.mp4` (16:9) e gerar o site de novo: o vídeo entra na página do produto. Um `assets/video/<slug>.jpg` com o mesmo nome vira a imagem de capa do vídeo.
+
+## Onde encontrar e mapa
+
+`assets/cidades.json` é gerado por `python3 ferramentas/cidades.py caminho/Parceiros.xls` (a planilha fica no Drive da DULAR e não entra no repositório). O arquivo público leva só o nome da cidade, a UF, um porte de 1 a 6 para o tamanho do ponto e a posição aproximada das cidades principais. Nome de cliente e contagem por cidade ou por estado não saem da planilha.
 
 ## Prévia para aprovação
 
@@ -39,4 +60,4 @@ Depois de publicar ou despublicar um produto no Supabase, gere o site de novo pa
 
 ## Fotos dos produtos
 
-As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das fotos oficiais do Drive). `data/fotos.json` guarda largura e altura de cada uma. Produto sem foto aparece com o nome no lugar da imagem.
+As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das fotos oficiais do Drive, feito com `ferramentas/recorte.py`). `data/fotos.json` guarda largura e altura de cada uma. Produto sem foto aparece com o nome no lugar da imagem.

@@ -19,6 +19,7 @@
   var grade = document.getElementById("grade-produtos");
   if (grade) {
     var filtro = "Todos";
+    var amb = "";
     var busca = document.getElementById("busca-produto");
     var vazio = document.getElementById("sem-produto");
     var aplicar = function () {
@@ -26,6 +27,7 @@
       var visiveis = 0;
       grade.querySelectorAll(".card").forEach(function (c) {
         var ok = (filtro === "Todos" || c.getAttribute("data-cat") === filtro) &&
+          (!amb || (" " + (c.getAttribute("data-amb") || "") + " ").indexOf(" " + amb + " ") !== -1) &&
           (!termo || c.getAttribute("data-busca").indexOf(termo) !== -1);
         c.hidden = !ok;
         if (ok) visiveis++;
@@ -37,6 +39,16 @@
         filtro = chip.getAttribute("data-filtro");
         document.querySelectorAll("[data-filtro]").forEach(function (c) {
           c.setAttribute("aria-pressed", String(c === chip));
+        });
+        aplicar();
+      });
+    });
+    document.querySelectorAll(".filtros-amb [data-amb]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var v = chip.getAttribute("data-amb");
+        amb = amb === v ? "" : v;
+        document.querySelectorAll(".filtros-amb [data-amb]").forEach(function (c) {
+          c.setAttribute("aria-pressed", String(c.getAttribute("data-amb") === amb));
         });
         aplicar();
       });

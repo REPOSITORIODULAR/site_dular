@@ -31,17 +31,20 @@ for (const [c, arq] of todas) {
 const roteador = `<script>
 (function(){
   var titulos=${JSON.stringify(titulos)};
+  var primeira=true;
   var nav={"inicio":"inicio","produtos":"produtos","nossa-historia":"nossa-historia","trabalhe-conosco":"trabalhe-conosco","contato":"contato","representante":"representante"};
   function mostrar(){
     var h=(location.hash||"").replace("#","")||"inicio", alvo=null;
     var vista=document.querySelector('[data-rota="'+h+'"]');
     if(!vista){ alvo=document.getElementById(h); vista=alvo&&alvo.closest("[data-rota]"); if(!vista){ if(alvo) return; vista=document.querySelector('[data-rota="inicio"]'); } }
-    document.querySelectorAll("[data-rota]").forEach(function(v){v.hidden=v!==vista;});
+    var trocar=function(){document.querySelectorAll("[data-rota]").forEach(function(v){v.hidden=v!==vista;});if(alvo) alvo.scrollIntoView(); else window.scrollTo({top:0,left:0,behavior:"instant"});};
+    if(document.startViewTransition&&primeira===false&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){ var vt=document.startViewTransition(trocar); if(vt&&vt.ready) vt.ready.catch(function(){}); } else trocar();
+    primeira=false;
     var nome=vista.getAttribute("data-rota"), topo=nome.indexOf("produto-")===0?"produtos":nome;
     document.title=titulos[nome]||"DULAR";
     document.querySelectorAll("nav.menu a").forEach(function(a){ if(a.getAttribute("href")==="#"+(nav[topo]||"")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
-    if(alvo) alvo.scrollIntoView(); else window.scrollTo(0,0);
-    window.dispatchEvent(new Event("dular:tela"));
+    document.querySelectorAll(".barra-m a").forEach(function(a){ if(a.getAttribute("href")==="#"+topo) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    setTimeout(function(){window.dispatchEvent(new Event("dular:tela"));},60);
   }
   window.addEventListener("hashchange",mostrar); mostrar();
 })();
@@ -49,7 +52,7 @@ const roteador = `<script>
 const saida = ligar(casca[0]).replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<meta property="og:[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, "")
   .replace("<title>", '<meta name="robots" content="noindex">\n<title>')
   + '<main id="conteudo">\n' + ligar(vistas) + "</main>"
-  + ligar(casca[1]).replace(/window\.DULAR=\{[^;]*\};/, "window.DULAR={previa:true};")
+  + ligar(casca[1]).replace(/window\.DULAR=(\{.*?\});<\/script>/s, (m, j) => `window.DULAR=${JSON.stringify({ previa: true, produtos: JSON.parse(j).produtos || [] }).replace(/</g, "\\u003c")};</script>`)
     .replace('<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>', '<p class="wrap" style="font-size:13px;padding-bottom:18px;color:#8D99B5">Prévia para aprovação. Os formulários estão desligados nesta versão.</p>\n<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>')
     .replace("</body>", roteador + "\n</body>");
 await rm("previa", { recursive: true, force: true });
