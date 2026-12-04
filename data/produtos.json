@@ -181,18 +181,21 @@
  {
   "slug": "limpa-tudo",
   "nome": "Limpa Tudo",
-  "cat": "Limpeza geral",
+  "cat": "Limpeza geral e pesada",
   "tipo": "Limpador de uso geral",
   "versoes": [],
-  "emb": [],
+  "emb": [
+   "1 L",
+   "5 L"
+  ],
   "anvisa": "25351392773202195",
   "reg": "Notificação",
   "fds": "FDS-019",
   "ficha": true,
-  "ind": "Limpeza de superfícies laváveis em cozinhas, banheiros, pisos e móveis. Remove sujeira, poeira e gordura.",
+  "ind": "Remoção de gorduras, óleos, graxas e sujeiras em superfícies como porcelanato, mármore, granito, fórmicas e paredes, em cozinhas, banheiros e pisos. Também pode ser usado na lavagem de roupas, conforme as orientações do rótulo.",
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
-  "desc": "Limpador de uso geral para a limpeza e a manutenção da casa.",
-  "uso": "Aplique conforme a diluição indicada no rótulo para cada tipo de limpeza."
+  "desc": "Limpador concentrado de uso geral. Na diluição indicada no rótulo, 5 litros rendem até 400 litros.",
+  "uso": "Em superfícies, dilua 2,5 tampas (50 ml) para cada 4 litros de água, umedeça o pano e passe sobre a superfície. Para sujeiras mais severas, pode ser usado puro: aplique, deixe agir por 5 minutos, esfregue e lave com água em abundância. Para roupas, siga as medidas indicadas no rótulo."
  },
  {
   "slug": "limpador-perfumado",
@@ -200,22 +203,27 @@
   "cat": "Limpeza geral e pesada",
   "tipo": "Limpador perfumado",
   "versoes": [
-   "Flor Rubi"
+   "Flor de Rubi",
+   "Brisa Botânica",
+   "Chá Branco",
+   "Flor do Mediterrâneo"
   ],
-  "emb": [],
+  "emb": [
+   "2 L"
+  ],
   "anvisa": "",
   "reg": "",
   "fds": "FDS-018",
   "ficha": false,
-  "desc": "Linha DULAR Perfumes: limpa e perfuma os ambientes da casa.",
-  "ind": "Limpeza e perfumação de pisos e superfícies laváveis.",
-  "uso": "Aplique conforme a diluição indicada no rótulo.",
-  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância."
+  "desc": "Linha DULAR Perfumes: limpa e perfuma a casa, em quatro fragrâncias: Flor de Rubi, Brisa Botânica, Chá Branco e Flor do Mediterrâneo.",
+  "ind": "Limpeza de pisos, azulejos, bancadas, pias, paredes e demais superfícies laváveis.",
+  "uso": "Para a limpeza leve, dilua meio copo americano (100 ml) em até 3 litros de água e aplique com pano, mop ou esponja. Para sujeiras mais difíceis, pode ser usado puro. Não é necessário enxaguar.",
+  "prec": "Antes de usar em materiais sensíveis ou delicados, teste em uma pequena área pouco visível. Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância."
  },
  {
   "slug": "acido-muriatico",
   "nome": "Ácido Muriático",
-  "cat": "Limpeza pesada",
+  "cat": "Limpeza geral e pesada",
   "tipo": "Desincrustante ácido para uso geral",
   "versoes": [],
   "emb": [

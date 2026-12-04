@@ -69,6 +69,7 @@ async function carregarProdutos() {
   }
 }
 
+let BUSCA = [];
 function pagina({ caminho, titulo, descricao, corpo, nav = "", schema = null }) {
   const url = SITE_URL + caminho;
   const item = (href, rotulo, chave, cls = "") =>
@@ -91,11 +92,13 @@ function pagina({ caminho, titulo, descricao, corpo, nav = "", schema = null }) 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<script>document.documentElement.className="js";</script>
+<meta name="theme-color" content="#0A3FA8">
+<script>(function(d){var m=window.matchMedia,c=m("(prefers-reduced-motion: reduce)").matches,f=m("(hover: hover) and (pointer: fine)").matches,w=window.innerWidth;d.className="js"+(c?"":" cenas");d.setAttribute("data-formato",w<700?"celular":(w<1100||!f||window.innerHeight<600)?"tablet":"computador");})(document.documentElement);</script>
 ${schema ? `<script type="application/ld+json">${json(schema)}</script>` : ""}
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="progresso" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="topo">
   <div class="wrap">
     <a class="marca" href="/" aria-label="DULAR, página inicial"><img src="/assets/logo.svg" alt="DULAR Produtos de Limpeza" width="151" height="88"></a>
@@ -108,8 +111,8 @@ ${schema ? `<script type="application/ld+json">${json(schema)}</script>` : ""}
       ${item("/contato/", "Contato e SAC", "contato")}
       ${item("/representante/", "Área do Representante", "representante", "rep")}
     </nav>
+    <button class="busca-botao" type="button" aria-label="Buscar produtos" aria-haspopup="dialog">${ICONE.lupa}</button>
   </div>
-  <div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>
 </header>
 <main id="conteudo">
 ${corpo}
@@ -121,7 +124,7 @@ ${corpo}
       <p>Desde 1988 na casa dos mineiros.</p>
     </div>
     <div><b>Para empresas</b><a href="/seja-distribuidor/">Seja distribuidor</a><a href="/biblioteca-tecnica/">Biblioteca técnica</a><a href="/representante/">Área do Representante</a></div>
-    <div><b>A DULAR</b><a href="/nossa-historia/">Nossa História</a><a href="/produtos/">Produtos</a><a href="/trabalhe-conosco/">Trabalhe Conosco</a></div>
+    <div><b>A DULAR</b><a href="/nossa-historia/">Nossa História</a><a href="/produtos/">Produtos</a><a href="/onde-encontrar/">Onde encontrar</a><a href="/dular-responde/">Dular Responde</a><a href="/trabalhe-conosco/">Trabalhe Conosco</a></div>
     <div><b>Atendimento</b><a href="/contato/">Contato e SAC</a><span>(31) 3627-8199 e 3627-7958</span><span>sac@dularlimpeza.com.br</span><span>Instagram @dularlimpeza</span></div>
   </div>
   <div class="wrap rodape-fim">
@@ -130,6 +133,17 @@ ${corpo}
   </div>
   <div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>
 </footer>
+<div class="busca-tela" id="busca" role="dialog" aria-modal="true" aria-label="Buscar produtos" hidden>
+  <div class="busca-caixa"><div class="busca-linha">${ICONE.lupa}<input type="search" id="busca-campo" placeholder="O que você procura?" aria-label="Buscar produtos" autocomplete="off"><button type="button" class="busca-fechar" aria-label="Fechar a busca">✕</button></div><ul id="busca-lista"></ul></div>
+</div>
+<nav class="barra-m" aria-label="Atalhos">
+  <a href="/"${nav === "inicio" ? ' aria-current="page"' : ""}>${ICONE.inicio}<span>Início</span></a>
+  <a href="/produtos/"${nav === "produtos" ? ' aria-current="page"' : ""}>${ICONE.produtos}<span>Produtos</span></a>
+  <a href="/onde-encontrar/"${nav === "onde" ? ' aria-current="page"' : ""}>${ICONE.onde}<span>Onde achar</span></a>
+  <a href="/seja-distribuidor/"${nav === "parceiro" ? ' aria-current="page"' : ""}>${ICONE.loja}<span>Revender</span></a>
+  ${WHATS ? `<a href="https://wa.me/${WHATS}" rel="noopener">${ICONE.conversa}<span>WhatsApp</span></a>` : `<a href="/contato/"${nav === "contato" ? ' aria-current="page"' : ""}>${ICONE.conversa}<span>Contato</span></a>`}
+</nav>
+${WHATS ? `<a class="zap" href="https://wa.me/${WHATS}" rel="noopener" aria-label="Falar com a DULAR no WhatsApp">${ICONE.conversa}<span>WhatsApp</span></a>` : ""}
 <div class="cookies" id="cookies" role="dialog" aria-label="Aviso de cookies" hidden>
   <span><b style="font-weight:500">Sua privacidade importa.</b> Usamos recursos essenciais para o site funcionar e, com o seu consentimento, cookies de análise para medir as visitas e melhorar a sua experiência. Saiba mais na <a href="/privacidade/">política de privacidade</a>.</span>
   <div class="acoes">
@@ -137,16 +151,17 @@ ${corpo}
     <button class="btn linha" type="button" data-cookie="essenciais">Só os essenciais</button>
   </div>
 </div>
-<script>window.DULAR=${json({ url: SUPABASE_URL, chave: SUPABASE_KEY })};</script>
+<script>window.DULAR=${json({ url: SUPABASE_URL, chave: SUPABASE_KEY, produtos: BUSCA })};</script>
 <script src="/assets/site.js" defer></script>
+<script src="/assets/imersao.js" defer></script>
 </body>
 </html>
 `;
 }
 
 const resumo = (p) => [p.versoes.join(", "), p.emb.join(" e ")].filter(Boolean).join(" · ") || "Embalagens a confirmar";
-const card = (p) => `<a class="card" href="/produtos/${e(p.slug)}/" data-cat="${e(p.cat)}" data-busca="${e((p.nome + " " + p.tipo + " " + p.versoes.join(" ")).toLowerCase())}">
-  <div class="foto">${foto(p.slug, p.nome) || `<span>${e(p.nome)}</span>`}</div>
+const card = (p) => `<a class="card" href="/produtos/${e(p.slug)}/" data-cat="${e(p.cat)}" data-amb="${ambientesDe(p.slug).map((a) => a.id).join(" ")}" data-busca="${e((p.nome + " " + p.tipo + " " + p.versoes.join(" ")).toLowerCase())}">
+  <div class="foto">${foto(p.slug, p.nome, ` style="view-transition-name:p-${p.slug}"`) || `<span>${e(p.nome)}</span>`}</div>
   <div class="corpo"><span class="cat">${e(p.cat)}</span><h3>${e(p.nome)}</h3>${p.desc ? `<span class="desc">${e(p.desc)}</span>` : ""}<span class="emb">${e(resumo(p))}</span></div>
 </a>`;
 const faq = (itens) => `<div class="faq">${itens.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>`;
@@ -374,6 +389,231 @@ ${bloco("lava-roupas-liquido", "amarelo", "Roupa limpa para o dia a dia da famí
 </div></section>`;
 }
 
+// ===== Versão imersiva =====
+// Número do rótulo (atendimento ao consumidor). Confirmar com a DULAR se atende por WhatsApp; vazio desliga o atalho.
+const WHATS = process.env.WHATS ?? "5531995816617";
+const CIDADES = JSON.parse(await readFile("assets/cidades.json", "utf8"));
+// Limpeza por ambiente: os produtos de cada cômodo saem das indicações das fichas técnicas.
+const AMBIENTES = [
+  { id: "cozinha", nome: "Cozinha", frase: "Louça, panelas, pia e lixeira.", itens: ["detergente-lava-loucas", "limpa-aluminio", "limpa-tudo", "agua-sanitaria", "saco-de-lixo"] },
+  { id: "banheiro", nome: "Banheiro", frase: "Vaso, ralos, pisos e a higiene das mãos.", itens: ["agua-sanitaria", "desinfetante", "super-cloro", "limpa-tudo", "sabonete-liquido-erva-doce"] },
+  { id: "lavanderia", nome: "Lavanderia", frase: "Roupa lavada, macia e perfumada.", itens: ["lava-roupas-liquido", "amaciante-de-roupas", "amaciante-concentrado", "lava-roupas-de-coco", "agua-sanitaria"] },
+  { id: "sala-e-quartos", nome: "Sala e quartos", frase: "Pisos e móveis limpos e perfumados.", itens: ["limpador-perfumado", "limpa-tudo"] },
+  { id: "area-externa", nome: "Área externa", frase: "Pisos, rejuntes e paredes externas.", itens: ["acido-muriatico", "super-cloro", "agua-sanitaria", "saco-de-lixo"] },
+];
+const ambientesDe = (slug) => AMBIENTES.filter((a) => a.itens.includes(slug));
+const JORNADA = [
+  ["Mistura no tanque", "As matérias-primas viram a fórmula de cada produto."],
+  ["Envase e rotulagem", "Frascos cheios, tampados e rotulados na linha de produção."],
+  ["Laboratório", "Cada lote passa pelo controle de qualidade antes de sair."],
+  ["Centro de distribuição", "Paletes organizados e pedidos separados para a entrega."],
+  ["Frota própria", "Os caminhões da DULAR levam a carga até o distribuidor e o mercado."],
+  ["Gôndola", "O produto chega à prateleira e, de lá, à sua casa."],
+];
+// Dular Responde: respostas tiradas dos rótulos e das fichas de segurança.
+const RESPONDE = [
+  ["Posso misturar água sanitária com outros produtos?", "Não. A mistura com ácidos ou com produtos à base de amônia produz gases tóxicos. Use cada produto sozinho e siga o rótulo."],
+  ["Como diluir a água sanitária para a limpeza geral?", "Dilua 200 ml para cada 5 litros de água. Aplique e, se necessário, deixe agir por 15 minutos. Enxágue em seguida."],
+  ["Posso usar água sanitária em roupa colorida?", "Não. O rótulo orienta não usar em roupas coloridas nem em tecidos de seda, lã, couro, lycra e acetinados."],
+  ["O Limpa Alumínio pode ser usado em inox?", "Não. O rótulo orienta não usar sobre metais ferrosos, inox ou superfícies pintadas, nem em superfícies aquecidas."],
+  ["Como tirar marca de fritura da panela de alumínio?", "Aplique o Limpa Alumínio direto no recipiente, deixe agir por alguns minutos, enxágue e lave de novo com detergente. Use luvas."],
+  ["Onde coloco o amaciante na máquina?", "No compartimento de amaciante da lavadora ou no último enxágue, na medida indicada no rótulo. Não aplique direto sobre as roupas."],
+  ["Como guardar os produtos de limpeza?", "Na embalagem original, fechada, em local fresco e protegido do sol e do calor, fora do alcance de crianças e animais domésticos. Não reutilize a embalagem vazia para outros fins."],
+  ["O que fazer se o produto atingir os olhos ou for ingerido?", "Se atingir os olhos ou a pele, lave imediatamente com água em abundância. Em caso de ingestão, não provoque vômito e procure o Centro de Informação e Assistência Toxicológica ou um médico, levando a embalagem ou o rótulo. O telefone do centro vem no rótulo."],
+  ["Onde encontro o lote e a validade?", "O lote e a data de fabricação vêm impressos no frasco ou no rótulo. O prazo de validade, contado a partir da fabricação, também está no rótulo. Tenha esses dados em mãos ao falar com o SAC."],
+  ["Onde encontro a ficha de segurança de um produto?", "Na biblioteca técnica do site, com o código da Ficha com Dados de Segurança e a situação na Anvisa de cada produto."],
+];
+const ic = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONE = {
+  inicio: ic('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
+  produtos: ic('<path d="M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3z"/><path d="M8 13h8"/>'),
+  onde: ic('<path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>'),
+  loja: ic('<path d="M4 10l1-5h14l1 5"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'),
+  conversa: ic('<path d="M21 12a8 8 0 0 1-11.800 7L4 20l1.200-4.500A8 8 0 1 1 21 12z"/>'),
+  lupa: ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>'),
+};
+const CAMINHAO = `<svg class="j-caminhao" viewBox="0 0 90 56" aria-hidden="true"><rect x="2" y="8" width="52" height="30" rx="5" fill="#FFCC29"/><path d="M54 16h16l12 12v10H54z" fill="#fff"/><path d="M60 20h9l7 8H60z" fill="#0A3FA8"/><circle cx="20" cy="42" r="8" fill="#14213D" stroke="#fff" stroke-width="3"/><circle cx="68" cy="42" r="8" fill="#14213D" stroke="#fff" stroke-width="3"/></svg>`;
+const numero = (n) => n.toLocaleString("pt-BR");
+const UF_NOME = { MG: "Minas Gerais", SP: "São Paulo", PR: "Paraná", ES: "Espírito Santo", SC: "Santa Catarina", RS: "Rio Grande do Sul", RJ: "Rio de Janeiro", BA: "Bahia", GO: "Goiás", RN: "Rio Grande do Norte", DF: "Distrito Federal", PE: "Pernambuco", TO: "Tocantins", PA: "Pará", CE: "Ceará", MS: "Mato Grosso do Sul" };
+const vaga = (titulo, texto) => `<div class="video-vaga"><span>▶</span><p><b>${titulo}</b> ${texto}</p></div>`;
+
+function inicioC(produtos) {
+  const por = (slug) => produtos.find((p) => p.slug === slug);
+  const vt = (slug) => ` style="view-transition-name:p-${slug}"`;
+  const semLazy = (h) => h.replace(' loading="lazy"', "");
+  const painel = (slug, cor, frase) => {
+    const p = por(slug); if (!p) return "";
+    return `<article class="painel b-${cor}" data-painel>
+    <span class="fantasma" aria-hidden="true">${e(p.nome.split(" ")[0])}</span>
+    <div class="painel-in">
+      <div class="bloco-txt"><p class="eyebrow">${e(p.cat)}</p><h2 data-palavras>${e(p.nome)}</h2><p>${frase}</p>
+        <div class="acoes"><a class="btn cheio" href="/produtos/${e(p.slug)}/">Saiba mais</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div></div>
+      <div class="painel-img" data-tilt><span class="halo" aria-hidden="true"></span>${foto(p.slug, p.nome, vt(p.slug))}</div>
+    </div>
+  </article>`;
+  };
+  const meio = (slug, cor, frase) => {
+    const p = por(slug); if (!p) return "";
+    return `<a class="meio b-${cor}" href="/produtos/${e(p.slug)}/" data-rev>
+      <div class="bloco-txt"><h3>${e(p.nome)}</h3><p>${frase}</p><span class="seta">Saiba mais</span></div>
+      <div class="meio-img">${foto(p.slug, p.nome, ` data-px="-0.04"${vt(p.slug)}`)}</div></a>`;
+  };
+  const fragr = [["amaciante-de-roupas", "Azul Intenso"], ["amaciante-carinho", "Carinho"], ["amaciante-tradicional", "Tradicional"], ["amaciante-encanto", "Encanto"]];
+  const faixa = `<span>Desde 1988<i>✦</i>Feito em Minas<i>✦</i>Mais que limpeza<i>✦</i>Da fábrica à gôndola<i>✦</i></span>`;
+  const clientes = Math.floor(CIDADES.clientes / 100) * 100;
+  return `<section class="capa-c" data-cena="capa"><div class="capa-pin">
+  <div class="wrap capa-grade">
+    <div class="capa-txt">
+      <div class="chave" role="group" aria-label="Escolha o seu perfil"><button type="button" data-publico="casa" aria-pressed="true">Para sua casa</button><button type="button" data-publico="negocio" aria-pressed="false">Para o seu negócio</button></div>
+      <h1><span data-so="casa" data-palavras>A casa bem cuidada tem uma marca.</span><span data-so="negocio" data-palavras hidden>Da nossa fábrica para a sua gôndola.</span></h1>
+      <p class="lead"><span data-so="casa">Produtos de limpeza feitos em Minas para o dia a dia da sua família.</span><span data-so="negocio" hidden>Indústria mineira com fábrica, centro de distribuição e frota próprios. Desde 1988.</span></p>
+      <div class="acoes" data-so="casa"><a class="btn cheio" href="/produtos/">Ver os produtos</a><a class="btn vazado" href="/onde-encontrar/">Onde encontrar</a></div>
+      <div class="acoes" data-so="negocio" hidden><a class="btn cheio" href="/seja-distribuidor/">Quero revender</a><a class="btn vazado" href="/biblioteca-tecnica/">Documentos técnicos</a></div>
+    </div>
+  </div>
+  <p class="capa-fim" aria-hidden="true">Desde 1988 na casa dos mineiros.</p>
+  <div class="capa-palco">
+    <span class="c-sol" aria-hidden="true"></span><span class="c-arco" aria-hidden="true"></span>
+    <div class="trio-c">
+      ${foto("limpa-aluminio", "Limpa Alumínio", ' class="g1"')}
+      ${foto("lava-roupas-liquido", "Lava Roupas Líquido", ' class="g2"')}
+      ${semLazy(foto("agua-sanitaria", "Água Sanitária", ' class="g3" fetchpriority="high"'))}
+      ${semLazy(foto("amaciante-de-roupas", "Amaciante de Roupas", ' class="g4"'))}
+      ${semLazy(foto("limpa-tudo", "Limpa Tudo", ' class="g5"'))}
+    </div>
+    <canvas class="espuma" aria-hidden="true"></canvas>
+  </div>
+  <span class="role" aria-hidden="true"><i></i>Role</span>
+</div></section>
+<div class="faixa-m" aria-hidden="true"><div class="faixa-trilho">${faixa}${faixa}</div></div>
+<section class="manifesto" id="manifesto" data-grupo="casa"><span class="sol-b" data-px="0.3" aria-hidden="true"></span><div class="wrap">
+  <p class="eyebrow">Mais que limpeza</p>
+  <h2 data-scrub>Mais que limpeza. Produtos que levam conforto e bem-estar para dentro de casa.</h2>
+</div></section>
+<section class="cena-am" data-cena="amaciante" data-grupo="casa" data-ativo="0"><div class="am-pin">
+  <div class="wrap am-topo"><p class="eyebrow">Amaciante de Roupas DULAR</p><h2>Quatro fragrâncias. Uma roupa que dá gosto de vestir.</h2>
+    <ol class="am-nomes" aria-label="Fragrâncias">${fragr.map(([, nome], k) => `<li><button type="button" data-am="${k}"${k ? "" : ' class="on"'}>${nome}</button></li>`).join("")}</ol>
+    <p class="am-nota">Com cápsulas de perfume, em embalagens de 2 e 5 litros.</p>
+  </div>
+  <div class="am-palco">
+    <span class="am-fantasma" aria-hidden="true">${fragr[0][1]}</span>
+    ${fragr.map(([slug, nome], k) => `<figure class="am-item${k ? "" : " ativo"}" style="--k:${k}" data-nome="${nome}">${foto(slug, "Amaciante " + nome, k ? "" : vt("amaciante-de-roupas"))}<figcaption><b>${nome}</b><span>Com cápsulas de perfume, em 2 e 5 litros</span></figcaption></figure>`).join("")}
+  </div>
+  <div class="wrap am-base">
+    <div class="am-pontos" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="acoes"><a class="btn cheio" href="/produtos/amaciante-de-roupas/">Saiba mais</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div>
+    <a class="lancamento" href="/produtos/amaciante-concentrado/"><span class="selo">Lançamento</span><span><b>Amaciante Concentrado DULAR</b>Nas fragrâncias Sublime e Pétalas de Verão. 1 litro rende 4 litros.</span><span class="seta">Conhecer o lançamento</span></a>
+  </div>
+</div></section>
+<section class="pilha" data-grupo="casa">
+  ${painel("agua-sanitaria", "azul", "Limpeza e desinfecção para a casa inteira.")}
+  ${painel("limpa-tudo", "nevoa", "Limpador concentrado para a casa toda.")}
+  ${painel("lava-roupas-liquido", "amarelo", "Roupa limpa para o dia a dia da família.")}
+</section>
+<section class="ambientes" id="limpeza-por-ambiente" data-grupo="casa" data-amb-ativo="cozinha"><div class="wrap">
+  <div class="amb-topo"><p class="eyebrow verm">Limpeza por ambiente</p><h2 data-palavras>Cada canto da casa tem o seu produto.</h2></div>
+  <div class="amb-grade">
+    <div class="amb-lista" role="tablist" aria-label="Ambientes da casa">
+      ${AMBIENTES.map((a, k) => `<button type="button" role="tab" id="amb-t-${a.id}" aria-controls="amb-p-${a.id}" aria-selected="${k === 0}" tabindex="${k ? -1 : 0}" data-amb="${a.id}"><span>0${k + 1}</span>${e(a.nome)}</button>`).join("")}
+    </div>
+    <div class="amb-paineis">
+      ${AMBIENTES.map((a, k) => `<div class="amb-painel" role="tabpanel" id="amb-p-${a.id}" aria-labelledby="amb-t-${a.id}"${k ? " hidden" : ""}>
+        <p class="amb-frase">${e(a.frase)}</p>
+        <div class="amb-prods">${a.itens.map(por).filter(Boolean).map((p) => `<a class="amb-prod" href="/produtos/${e(p.slug)}/">${foto(p.slug, p.nome) || `<i>${e(p.nome[0])}</i>`}<span>${e(p.nome)}</span></a>`).join("")}</div>
+      </div>`).join("")}
+    </div>
+  </div>
+</div></section>
+<section class="grade-meios" data-grupo="casa"><div class="wrap">
+  ${meio("limpa-aluminio", "branco", "O brilho do alumínio de volta.")}
+  ${meio("detergente-lava-loucas", "azul", "Para a louça de todo dia.")}
+  ${meio("acido-muriatico", "amarelo", "Para a limpeza pesada.")}
+  ${meio("desinfetante", "noite", "Desinfeta e perfuma.")}
+  ${meio("limpador-perfumado", "escuro", "DULAR Perfumes: limpa e perfuma a casa.")}
+  ${meio("sabonete-liquido-erva-doce", "branco", "Sabonete líquido perolizado.")}
+</div><div class="wrap" style="text-align:center;margin-top:36px;display:block"><a class="btn vazado" href="/produtos/">Ver todos os produtos</a></div></section>
+${existsSync("assets/video/institucional.mp4")
+    ? `<section class="video-produto video-inst"><div class="wrap"><p class="eyebrow verm">Conheça a DULAR</p><h2>A fábrica por dentro.</h2><video controls playsinline preload="metadata"${existsSync("assets/video/institucional.jpg") ? ' poster="/assets/video/institucional.jpg"' : ""}><source src="/assets/video/institucional.mp4" type="video/mp4"></video></div></section>`
+    : `<section class="video-produto video-inst" data-so-previa hidden><div class="wrap"><p class="eyebrow verm">Conheça a DULAR</p><h2>A fábrica por dentro.</h2>${vaga("Vídeo institucional.", "Espaço reservado para o vídeo da fábrica, que entra depois da gravação de 18/12. Este bloco só aparece na prévia.")}</div></section>`}
+<section class="forca" data-grupo="negocio"><div class="wrap">
+  <div class="forca-txt"><p class="eyebrow verm">A força da DULAR</p><h2 data-palavras>Uma indústria mineira que chega longe.</h2></div>
+  <div class="forca-nums">
+    <div><b data-conta="1988" data-cru>1988</b><span>Ano de fundação</span></div>
+    <div><b data-conta="${clientes}" data-suf="+">${numero(clientes)}+</b><span>Clientes na carteira</span></div>
+    <div><b data-conta="${CIDADES.cidades}">${numero(CIDADES.cidades)}</b><span>Cidades com clientes DULAR</span></div>
+    <div><b data-conta="${CIDADES.estados}">${CIDADES.estados}</b><span>Estados</span></div>
+  </div>
+  <div class="mapa-caixa"><canvas class="mapa" data-mapa role="img" aria-label="Mapa de pontos com as principais cidades atendidas pela DULAR, concentradas em Minas Gerais"></canvas><p class="mapa-leg"><span><i></i>Fábrica, em Ribeirão das Neves</span><span><i class="p2"></i>Principais cidades atendidas</span></p></div>
+  <div class="acoes"><a class="btn cheio" href="/onde-encontrar/">Tem DULAR na minha cidade?</a></div>
+</div></section>
+<section class="jornada" data-cena="jornada" data-grupo="negocio" id="do-tanque-a-gondola"><div class="j-pin">
+  <div class="wrap j-topo"><p class="eyebrow">Do tanque à gôndola</p><h2>O caminho de cada produto, da fábrica até a sua casa.</h2></div>
+  <div class="wrap j-via">
+    <div class="j-linha" aria-hidden="true"><i class="j-fill"></i>${CAMINHAO}</div>
+    <ol class="j-etapas">${JORNADA.map(([t, d], k) => `<li><span>0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol>
+  </div>
+</div></section>
+<section class="b2b-c" data-grupo="negocio"><div class="wrap">
+  <div class="cab" data-rev><div><p class="eyebrow verm">Para o seu negócio</p><h2>Leve a DULAR para a sua loja.</h2><p>Três passos para começar a comprar direto da indústria.</p></div><a class="btn cheio" href="/seja-distribuidor/">Quero receber as condições</a></div>
+  <ol class="passos">
+    <li data-rev><b>Conte sobre o seu negócio</b>Informe cidade, tipo de negócio e volume estimado no formulário.</li>
+    <li data-rev><b>Receba as condições</b>O comercial retorna com pedido mínimo, tabela e prazo de entrega da sua região.</li>
+    <li data-rev><b>Faça o primeiro pedido</b>Um representante acompanha o pedido e as reposições seguintes.</li>
+  </ol>
+</div></section>
+<section class="duvidas responde-c"><div class="wrap duvidas-grade">
+  <div data-rev><p class="eyebrow verm">Dular Responde</p><h2>Dúvidas de uso, com o rótulo na mão.</h2><p>Respostas curtas sobre o uso seguro dos produtos, tiradas dos rótulos e das fichas de segurança.</p><a class="btn vazado" href="/dular-responde/">Ver todas as respostas</a></div>
+  ${faq(RESPONDE.slice(0, 4))}
+</div></section>
+<section class="historia-b"><div class="wrap" data-rev>
+  <img src="/assets/logo-branca.svg" alt="" width="220" height="128" loading="lazy" data-px="-0.1">
+  <h2>Desde 1988 na casa dos mineiros.</h2>
+  <p>A casinha vermelha com o sol nascendo lembra o motivo de tudo: cuidar bem do lar, todos os dias.</p>
+  <a class="btn cheio" href="/nossa-historia/">Conhecer a nossa história</a>
+</div></section>`;
+}
+
+const responde = () => `<section class="pg-topo"><div class="wrap">
+  <p class="eyebrow verm">Dular Responde</p>
+  <h1>Dúvidas de uso, com o rótulo na mão.</h1>
+  <p class="lead">Respostas curtas sobre o uso seguro dos produtos de limpeza, tiradas dos rótulos e das fichas de segurança da DULAR.</p>
+</div></section>
+<section><div class="wrap duvidas-grade">
+  <div><h2>Uso seguro em casa.</h2><p>Na dúvida, vale sempre o que está no rótulo do produto.</p><p>Não achou a sua pergunta? <a href="/contato/">Fale com o SAC</a>.</p></div>
+  ${faq(RESPONDE)}
+</div></section>
+<section class="chamada"><div class="wrap" data-rev>
+  <h2>Quer saber de um produto específico?</h2>
+  <p>Cada página de produto traz indicações, modo de uso e cuidados.</p>
+  <div class="acoes"><a class="btn azul" href="/produtos/">Ver os produtos</a><a class="btn linha-escura" href="/biblioteca-tecnica/">Biblioteca técnica</a></div>
+</div></section>`;
+
+const ondeEncontrar = () => `<section class="pg-topo"><div class="wrap">
+  <p class="eyebrow verm">Onde encontrar</p>
+  <h1>Tem DULAR na sua cidade?</h1>
+  <p class="lead">A DULAR tem clientes em ${numero(CIDADES.cidades)} cidades de ${CIDADES.estados} estados. Digite a sua cidade e confira.</p>
+</div></section>
+<section class="onde"><div class="wrap onde-grade">
+  <div class="onde-busca">
+    <label for="cidade-campo">Sua cidade</label>
+    <input type="search" id="cidade-campo" placeholder="Ex.: Contagem" autocomplete="off" aria-describedby="cidade-resumo">
+    <p id="cidade-resumo" role="status">Digite o nome da sua cidade.</p>
+    <ul id="cidade-lista"></ul>
+    <div class="onde-chips">${CIDADES.c.slice(0, 8).map((c) => `<button type="button" class="chip" data-cidade="${e(c[0])}">${e(c[0])}</button>`).join("")}</div>
+    <p class="mini">A busca mostra as cidades com clientes da DULAR em dezembro de 2026. Para saber o ponto de venda mais perto de você, <a href="/contato/">fale com o SAC</a>.</p>
+  </div>
+  <div class="mapa-caixa"><canvas class="mapa" data-mapa role="img" aria-label="Mapa de pontos com as principais cidades atendidas pela DULAR"></canvas><p class="mapa-leg"><span><i></i>Fábrica, em Ribeirão das Neves</span><span><i class="p2"></i>Principais cidades atendidas</span></p></div>
+</div></section>
+<section class="onde-uf"><div class="wrap">
+  <div class="cab"><div><p class="eyebrow verm">Por estado</p><h2>Onde a DULAR chega.</h2><p>Minas Gerais concentra a maior parte dos clientes. A lista segue a ordem de presença.</p></div></div>
+  <ul class="uf-lista">${CIDADES.uf.map((uf, k) => `<li${k ? "" : ' class="casa"'}><b>${uf}</b>${UF_NOME[uf] || uf}</li>`).join("")}</ul>
+</div></section>
+<section class="chamada"><div class="wrap" data-rev>
+  <h2>Quer vender DULAR na sua loja?</h2>
+  <p>Pedido mínimo, tabela e prazo de entrega, direto com o comercial.</p>
+  <div class="acoes"><a class="btn azul" href="/seja-distribuidor/">Quero revender</a><a class="btn linha-escura" href="/contato/">Contato e SAC</a></div>
+</div></section>`;
+
 function listaProdutos(produtos) {
   const por = (slug) => produtos.find((p) => p.slug === slug);
   const linhas = LINHAS.map((l, i) => ({ ...l, n: String(i + 1).padStart(2, "0"), chefe: por(l.chefe), itens: produtos.filter((p) => p.cat === l.nome) })).filter((l) => l.chefe);
@@ -410,15 +650,20 @@ ${linhas.map((l) => {
     ${cats.map((c, i) => `<button type="button" class="chip" data-filtro="${e(c)}" aria-pressed="${i === 0}">${e(c)}</button>`).join("")}
     <input type="search" class="busca" id="busca-produto" placeholder="Buscar produto" aria-label="Buscar produto">
   </div>
+  <div class="filtros filtros-amb"><span class="rot">Por ambiente</span>${AMBIENTES.map((a) => `<button type="button" class="chip" data-amb="${a.id}" aria-pressed="false">${e(a.nome)}</button>`).join("")}</div>
   <div class="grade" id="grade-produtos">${produtos.map(card).join("")}</div>
   <p id="sem-produto" hidden>Nenhum produto encontrado. Tente outro termo ou limpe o filtro.</p>
 </div></section>`;
 }
 
-function produto(p) {
+function produto(p, produtos = []) {
   const linhas = [["Categoria", p.tipo]];
   if (p.versoes.length) linhas.push(["Versões", p.versoes.join(", ")]);
   linhas.push(["Embalagens", p.emb.length ? p.emb.join(" e ") : "Consulte o comercial"]);
+  const amb = ambientesDe(p.slug);
+  if (amb.length) linhas.push(["Ambientes", amb.map((a) => a.nome).join(", ")]);
+  const irmaos = produtos.filter((x) => x.cat === p.cat && x.slug !== p.slug);
+  const mais = irmaos.length ? `<section class="mais-linha"><div class="wrap"><div class="cab"><div><p class="eyebrow verm">Linha ${e(p.cat)}</p><h2>Mais produtos desta linha.</h2></div><a class="btn linha" href="/produtos/">Ver o catálogo</a></div><div class="trilho">${irmaos.map(card).join("")}</div></div></section>` : "";
   if (p.reg && p.anvisa) linhas.push([p.reg + " na Anvisa", p.anvisa]);
   const docs = [];
   if (p.fds) docs.push(`<div class="doc"><span>Ficha com Dados de Segurança (${e(p.fds)})</span><a class="tag" href="/contato/">Solicitar PDF</a></div>`);
@@ -426,10 +671,10 @@ function produto(p) {
   const video = existsSync(`assets/video/${p.slug}.mp4`)
     ? `<section class="video-produto"><div class="wrap"><p class="eyebrow verm">Veja em ação</p><h2>${e(p.nome)} em vídeo.</h2><video controls playsinline preload="metadata"${existsSync(`assets/video/${p.slug}.jpg`) ? ` poster="/assets/video/${p.slug}.jpg"` : ""}><source src="/assets/video/${p.slug}.mp4" type="video/mp4"></video></div></section>`
     : `<section class="video-produto" data-so-previa hidden><div class="wrap"><p class="eyebrow verm">Veja em ação</p><h2>${e(p.nome)} em vídeo.</h2><div class="video-vaga"><span>▶</span><p>Espaço reservado para o vídeo do produto. Este bloco só aparece na prévia e some do site enquanto não houver vídeo.</p></div></div></section>`;
-  return `<section class="pg-produto"><span class="fantasma" data-px="0.2" aria-hidden="true">${e(p.nome.split(" ")[0])}</span><div class="wrap">
+  return `<div class="sub-barra" data-sub><div class="wrap"><b>${e(p.nome)}</b><span>${e(p.cat)}</span><a class="btn cheio" href="/seja-distribuidor/">Quero revender</a></div></div><section class="pg-produto"><span class="fantasma" data-px="0.2" aria-hidden="true">${e(p.nome.split(" ")[0])}</span><div class="wrap">
   <p class="migalha"><a href="/produtos/">Produtos</a> / ${e(p.nome)}</p>
   <div class="duas" style="margin-top:18px">
-    <div class="foto-produto"><span class="disco-p" data-px="0.1" aria-hidden="true"></span>${foto(p.slug, p.nome, " fetchpriority=\"high\" data-px=\"-0.08\"").replace(' loading="lazy"', "") || `<span>${e(p.nome)}</span><small>Foto em produção</small>`}</div>
+    <div class="foto-produto" data-tilt><span class="disco-p" data-px="0.1" aria-hidden="true"></span>${foto(p.slug, p.nome, ` fetchpriority="high" style="view-transition-name:p-${p.slug}"`).replace(' loading="lazy"', "") || `<span>${e(p.nome)}</span><small>Foto em produção</small>`}</div>
     <div style="display:flex;flex-direction:column;gap:18px">
       <div><p class="eyebrow" style="color:var(--vermelho)">${e(p.cat)}</p><h1>${e(p.nome)}</h1></div>
       ${p.desc ? `<p class="lead-produto">${e(p.desc)}</p>` : ""}
@@ -442,7 +687,7 @@ function produto(p) {
     </div>
   </div>
 </div></section>
-${video}`;
+${video}${mais}`;
 }
 
 function biblioteca(produtos) {
@@ -500,6 +745,7 @@ const sobre = () => `<section class="pg-topo historia-topo"><span class="fantasm
   </div>
   <div class="ficha" data-rev><h3>A empresa em resumo</h3>${dl([["Fundação", "1988"], ["Sede", "Ribeirão das Neves, MG"], ["Atendimento", "Minas Gerais e Espírito Santo"], ["Estrutura", "Fábrica, centro de distribuição e frota próprios"], ["Razão social", "LS Produtos de Limpeza Ltda"]])}</div>
 </div></section>
+<section class="video-produto" data-so-previa hidden><div class="wrap"><p class="eyebrow verm">Gente DULAR</p><h2>Quem faz a DULAR todos os dias.</h2>${vaga("Gente DULAR.", "Espaço reservado para os retratos e as histórias da equipe, que entram depois da gravação de 18/12. Este bloco só aparece na prévia.")}</div></section>
 <section class="chamada"><div class="wrap" data-rev>
   <h2>Quer fazer parte dessa história?</h2>
   <p>Revenda os produtos DULAR ou venha trabalhar com a gente.</p>
@@ -650,6 +896,7 @@ async function escrever(caminho, html) {
 }
 
 const produtos = await carregarProdutos();
+BUSCA = produtos.map((p) => [p.slug, p.nome, p.cat, FOTOS[p.slug] ? 1 : 0]);
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 await cp("assets", path.join(OUT, "assets"), { recursive: true });
@@ -660,11 +907,13 @@ const organizacao = {
   address: { "@type": "PostalAddress", streetAddress: "Rodovia BR-040, km 505 ao 509, Vale das Acácias", postalCode: "33830-123", addressLocality: "Ribeirão das Neves", addressRegion: "MG", addressCountry: "BR" },
 };
 const paginas = [
-  ["/", { titulo: "DULAR Produtos de Limpeza | Indústria mineira desde 1988", descricao: "Fábrica, centro de distribuição e frota próprios em Ribeirão das Neves. Produtos de limpeza para o varejo e os lares de Minas Gerais e do Espírito Santo.", corpo: (process.env.HOME_OPCAO === "a" ? inicio : inicioB)(produtos), nav: "inicio", schema: organizacao }],
+  ["/", { titulo: "DULAR Produtos de Limpeza | Indústria mineira desde 1988", descricao: "Fábrica, centro de distribuição e frota próprios em Ribeirão das Neves. Produtos de limpeza para o varejo e os lares de Minas Gerais e do Espírito Santo.", corpo: (process.env.HOME_OPCAO === "a" ? inicio : process.env.HOME_OPCAO === "b" ? inicioB : inicioC)(produtos), nav: "inicio", schema: organizacao }],
   ["/produtos/", { titulo: "Produtos | DULAR Produtos de Limpeza", descricao: "Catálogo DULAR: água sanitária, desinfetante, amaciante, lava roupas, detergente, limpa alumínio e mais, com embalagens e documentos técnicos.", corpo: listaProdutos(produtos), nav: "produtos" }],
   ["/biblioteca-tecnica/", { titulo: "Biblioteca técnica | DULAR", descricao: "Fichas com Dados de Segurança (FDS), fichas técnicas e situação na Anvisa dos produtos DULAR.", corpo: biblioteca(produtos), nav: "biblioteca" }],
   ["/nossa-historia/", { titulo: "Nossa História | DULAR desde 1988", descricao: "A DULAR fabrica produtos de limpeza em Minas Gerais desde 1988, com fábrica, centro de distribuição e frota próprios.", corpo: sobre(), nav: "sobre" }],
   ["/trabalhe-conosco/", { titulo: "Trabalhe Conosco | DULAR", descricao: "Cadastre o seu contato para as vagas da DULAR em produção, qualidade, logística, comercial e administrativo.", corpo: trabalhe(), nav: "trabalhe" }],
+  ["/onde-encontrar/", { titulo: "Onde encontrar | DULAR", descricao: `A DULAR tem clientes em ${numero(CIDADES.cidades)} cidades de ${CIDADES.estados} estados. Veja se tem DULAR na sua cidade.`, corpo: ondeEncontrar(), nav: "onde" }],
+  ["/dular-responde/", { titulo: "Dular Responde | Dúvidas sobre o uso de produtos de limpeza", descricao: "Respostas sobre o uso seguro dos produtos de limpeza DULAR, tiradas dos rótulos e das fichas de segurança.", corpo: responde(), schema: { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: RESPONDE.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) } }],
   ["/contato/", { titulo: "Contato e SAC | DULAR", descricao: "Fale com a DULAR: SAC, comercial, varejo e distribuidores. Telefones (31) 3627-8199 e 3627-7958.", corpo: contato(produtos), nav: "contato" }],
   ["/seja-distribuidor/", { titulo: "Seja distribuidor DULAR | Atacado e atacarejo em MG e ES", descricao: "Receba pedido mínimo, tabela e prazo de entrega da DULAR para a sua região. Indústria mineira com fábrica e frota próprias.", corpo: parceiro(), nav: "parceiro" }],
   ["/representante/", { titulo: "Área do representante | DULAR", descricao: "Portal do representante comercial DULAR, com tabelas, materiais de campanha e documentos. Em preparação.", corpo: representante(), nav: "representante" }],
@@ -675,7 +924,7 @@ for (const p of produtos) {
   paginas.push([`/produtos/${p.slug}/`, {
     titulo: `${p.nome} | DULAR Produtos de Limpeza`,
     descricao: p.desc || p.ind || `${p.nome} DULAR: ${p.tipo}. ${resumo(p)}.`,
-    corpo: produto(p), nav: "produtos",
+    corpo: produto(p, produtos), nav: "produtos",
     schema: { "@context": "https://schema.org", "@type": "Product", name: `${p.nome} DULAR`, category: p.tipo, brand: { "@type": "Brand", name: "DULAR" }, ...(p.desc || p.ind ? { description: p.desc || p.ind } : {}), url: `${SITE_URL}/produtos/${p.slug}/` },
   }]);
 }
