@@ -456,3 +456,23 @@ footer.rodape .rodape-fim a{display:inline;padding:0;text-decoration:underline}
   .bloco-p{min-height:0;padding-top:64px}
   .capa-b{padding-top:48px}
 }
+.amaciante-b{background:#0B0F1C;color:#fff;text-align:center;padding:104px 0 72px;overflow:hidden}
+.amaciante-b .wrap{display:flex;flex-direction:column;align-items:center;gap:44px}
+.amaciante-b .eyebrow{color:#E7C56A}
+.amaciante-b h2{font-family:var(--texto);font-weight:600;letter-spacing:-.035em;line-height:1.04;font-size:clamp(36px,5.6vw,76px);max-width:16ch}
+.amaciante-b .btn.cheio{background:var(--amarelo);color:var(--grafite)}
+.amaciante-b .btn.vazado{border-color:#fff;color:#fff}
+.fila{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,3vw,44px);width:100%;transform:translateY(var(--y,0)) scale(var(--z,1));transform-origin:50% 100%}
+.fila figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;flex:0 1 220px;min-width:0}
+.fila img{width:100%;height:auto;max-height:min(520px,56vh);object-fit:contain;filter:drop-shadow(0 28px 34px rgba(0,0,0,.55))}
+.fila figure.clara img{border-radius:0}
+.fila figcaption{font-size:14px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#E7C56A}
+.lancamento{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;text-align:left;text-decoration:none;color:#fff;border:1px solid rgba(231,197,106,.5);border-radius:22px;padding:22px 28px;max-width:860px}
+.lancamento .selo{background:#E7C56A;color:#0B0F1C;font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-radius:99px;padding:7px 14px}
+.lancamento b{display:block;font-weight:500;font-size:19px}
+.lancamento .seta{color:#E7C56A;margin:0}
+.frase-b{background:var(--vermelho);color:#fff;text-align:center;padding:120px 0}
+.frase-b h2{font-family:var(--texto);font-weight:600;letter-spacing:-.04em;font-size:clamp(48px,9vw,128px);line-height:1}
+.frase-b p{font-size:clamp(18px,2vw,26px);margin-top:18px;font-weight:400}
+.b-noite .seta,.b-azul .seta{color:var(--amarelo)}
+@media (max-width:700px){.fila{gap:4px}.fila figcaption{font-size:10.5px;letter-spacing:.06em}}

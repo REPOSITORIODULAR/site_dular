@@ -308,16 +308,34 @@ function inicioB(produtos) {
     ${foto("acido-muriatico", "Ácido Muriático", ' class="k5"').replace(' loading="lazy"', "")}
   </div>
 </div></section>
+<section class="amaciante-b"><div class="wrap">
+  <div class="bloco-txt" data-rev>
+    <p class="eyebrow">Amaciante de Roupas DULAR</p>
+    <h2>Quatro fragrâncias. Uma roupa que dá gosto de vestir.</h2>
+    <p>Roupa macia e perfumada, com cápsulas de perfume, em embalagens de 2 e 5 litros.</p>
+    <div class="acoes"><a class="btn cheio" href="/produtos/amaciante-de-roupas/">Saiba mais</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div>
+  </div>
+  <div class="fila" data-zoom>
+    <figure>${foto("amaciante-de-roupas", "Amaciante Azul Intenso")}<figcaption>Azul Intenso</figcaption></figure>
+    <figure>${foto("amaciante-carinho", "Amaciante Carinho")}<figcaption>Carinho</figcaption></figure>
+    <figure>${foto("amaciante-tradicional", "Amaciante Tradicional")}<figcaption>Tradicional</figcaption></figure>
+    <figure class="clara">${foto("amaciante-encanto", "Amaciante Encanto")}<figcaption>Encanto</figcaption></figure>
+  </div>
+  <a class="lancamento" href="/contato/" data-rev><span class="selo">Lançamento</span><span><b>Amaciante Concentrado DULAR</b>Nas fragrâncias Sublime e Pétalas de Verão. 1 litro rende 4 litros.</span><span class="seta">Consultar o comercial</span></a>
+</div></section>
 ${bloco("agua-sanitaria", "azul", "Limpeza e desinfecção para a casa inteira.")}
-${bloco("lava-roupas-liquido", "nevoa", "Roupa limpa para o dia a dia da família.")}
-${bloco("limpa-aluminio", "amarelo", "O brilho do alumínio de volta.")}
-${bloco("amaciante-de-roupas", "branco", "Quatro fragrâncias. Roupa macia e perfumada.")}
+${bloco("limpa-tudo", "nevoa", "Limpador concentrado para a casa toda.")}
+${bloco("lava-roupas-liquido", "amarelo", "Roupa limpa para o dia a dia da família.")}
 <section class="grade-meios"><div class="wrap">
+  ${meio("limpa-aluminio", "branco", "O brilho do alumínio de volta.")}
   ${meio("detergente-lava-loucas", "azul", "Para a louça de todo dia.")}
   ${meio("acido-muriatico", "amarelo", "Para a limpeza pesada.")}
-  ${meio("limpa-tudo", "noite", "Um limpador para a casa toda.")}
-  ${meio("desinfetante", "branco", "Desinfeta e perfuma.")}
-</div><div class="wrap" style="text-align:center;margin-top:36px"><a class="btn vazado" href="/produtos/">Ver todos os produtos</a></div></section>
+  ${meio("desinfetante", "noite", "Desinfeta e perfuma.")}
+</div><div class="wrap" style="text-align:center;margin-top:36px;display:block"><a class="btn vazado" href="/produtos/">Ver todos os produtos</a></div></section>
+<section class="frase-b"><div class="wrap" data-rev>
+  <h2>Mais que limpeza.</h2>
+  <p>Produtos que levam conforto e bem-estar para dentro de casa.</p>
+</div></section>
 <section class="destaques"><div class="wrap">
   <h2 data-rev>Por que a DULAR.</h2>
   <div class="trilho" id="trilho" tabindex="0" aria-label="Destaques da DULAR">
