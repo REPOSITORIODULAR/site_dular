@@ -7,7 +7,7 @@ from scipy import ndimage as ndi
 
 def recortar(origem, destino, fz=0.09, colorido=True, furos=False, alt=900):
     im = Image.open(origem).convert("RGB")
-    im = im.resize((im.width // 4, im.height // 4), Image.LANCZOS)
+    if im.width > 2000: im = im.resize((im.width // 4, im.height // 4), Image.LANCZOS)
     a = np.asarray(im).astype(np.int16)
     mn, mx = a.min(2), a.max(2)
     claro = (mn >= 255 * (1 - fz)) & ((mx - mn) < 22)

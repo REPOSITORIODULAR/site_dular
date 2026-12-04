@@ -476,3 +476,29 @@ footer.rodape .rodape-fim a{display:inline;padding:0;text-decoration:underline}
 .frase-b p{font-size:clamp(18px,2vw,26px);margin-top:18px;font-weight:400}
 .b-noite .seta,.b-azul .seta{color:var(--amarelo)}
 @media (max-width:700px){.fila{gap:4px}.fila figcaption{font-size:10.5px;letter-spacing:.06em}}
+/* Mais camadas de parallax e vídeo de produto */
+.bloco-p{position:relative}
+.bloco-p .fantasma{top:auto;bottom:6%;font-family:var(--texto);font-weight:600;letter-spacing:-.04em;font-size:clamp(120px,26vw,400px);-webkit-text-stroke:1.5px rgba(20,33,61,.08)}
+.b-azul .fantasma,.b-noite .fantasma{-webkit-text-stroke-color:rgba(255,255,255,.12)}
+.bloco-p .wrap{position:relative}
+.bloco-img{position:relative}
+.halo{position:absolute;left:50%;bottom:8%;width:min(520px,80vw);aspect-ratio:1;border-radius:50%;margin-left:calc(min(520px,80vw) / -2);background:var(--amarelo);opacity:.95}
+.b-amarelo .halo{background:var(--branco)}.b-nevoa .halo{background:var(--vermelho)}.b-branco .halo{background:var(--nevoa)}
+.bloco-img img{position:relative}
+.b-escuro{background:#0B0F1C;color:#fff}.b-escuro .seta{color:#E7C56A}
+.frase-b{position:relative;overflow:hidden}
+.frase-b .wrap{position:relative}
+.sol-b{position:absolute;right:-6%;top:-30%;width:min(520px,60vw);aspect-ratio:1;border-radius:50%;background:var(--amarelo)}
+.pg-produto{overflow:hidden}
+.pg-produto .fantasma{top:120px;left:auto;right:-4%;translate:0 0;font-size:clamp(120px,20vw,300px)}
+.pg-produto .wrap{position:relative}
+.foto-produto{overflow:hidden}
+.disco-p{position:absolute;width:74%;aspect-ratio:1;border-radius:50%;background:var(--amarelo);opacity:.9}
+.foto-produto img{position:relative;filter:drop-shadow(0 24px 24px rgba(4,20,60,.25))}
+.video-produto{background:var(--grafite);color:#fff;text-align:center}
+.video-produto .wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.video-produto h2{font-family:var(--texto);font-weight:600;letter-spacing:-.03em}
+.video-produto video,.video-vaga{width:min(980px,100%);aspect-ratio:16/9;border-radius:var(--raio);margin-top:20px;background:#0B0F1C}
+.video-vaga{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:1.5px dashed rgba(255,255,255,.3);padding:24px}
+.video-vaga span{width:76px;height:76px;border-radius:50%;background:var(--amarelo);color:var(--grafite);display:flex;align-items:center;justify-content:center;font-size:28px;padding-left:5px}
+.video-vaga p{max-width:44ch;color:#C9D2E6;font-size:15px}

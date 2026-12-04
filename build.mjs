@@ -2,6 +2,7 @@
 // Os produtos vêm do Supabase (só os publicados); se a rede falhar, usa data/produtos.json.
 import { mkdir, writeFile, readFile, cp, rm } from "node:fs/promises";
 import path from "node:path";
+import { existsSync } from "node:fs";
 
 const SITE_URL = (process.env.SITE_URL || "https://www.dularlimpeza.com.br").replace(/\/$/, "");
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://iamtbvyerhnkvgitqwqh.supabase.co";
@@ -19,6 +20,8 @@ const CATEGORIAS = {
   "Limpador de uso geral": "Limpeza geral e pesada",
   "Desincrustante ácido para uso geral": "Limpeza geral e pesada",
   "Saco de lixo": "Descartáveis",
+  "Sabonete líquido": "Cuidado pessoal",
+  "Limpador perfumado": "Limpeza geral e pesada",
 };
 // Linhas do catálogo: cada uma abre com o seu carro-chefe em destaque na página de produtos.
 const LINHAS = [
@@ -26,6 +29,7 @@ const LINHAS = [
   { id: "roupas", nome: "Roupas", chefe: "lava-roupas-liquido", cor: "amarelo", palavra: "Roupas", frase: "Para lavar, amaciar e perfumar a roupa de toda a família." },
   { id: "cozinha", nome: "Cozinha", chefe: "limpa-aluminio", cor: "nevoa", palavra: "Cozinha", frase: "Louça limpa e alumínio brilhando no dia a dia da cozinha." },
   { id: "limpeza-geral-e-pesada", nome: "Limpeza geral e pesada", chefe: "limpa-tudo", cor: "noite", palavra: "Limpeza", frase: "Da manutenção diária à sujeira que pede um produto mais forte." },
+  { id: "cuidado-pessoal", nome: "Cuidado pessoal", chefe: "sabonete-liquido-erva-doce", cor: "amarelo", palavra: "Mãos", frase: "Sabonetes líquidos perolizados para a higiene das mãos." },
   { id: "descartaveis", nome: "Descartáveis", chefe: "saco-de-lixo", cor: "branco", palavra: "Facilit", frase: "Sacos para lixo para a casa e para o comércio." },
 ];
 const FOTOS = JSON.parse(await readFile("data/fotos.json", "utf8"));
@@ -281,17 +285,17 @@ function inicioB(produtos) {
   const por = (slug) => produtos.find((p) => p.slug === slug);
   const bloco = (slug, cor, frase, extra = "") => {
     const p = por(slug); if (!p) return "";
-    return `<section class="bloco-p b-${cor}${extra}"><div class="wrap">
+    return `<section class="bloco-p b-${cor}${extra}"><span class="fantasma" data-px="0.24" aria-hidden="true">${e(p.nome.split(" ")[0])}</span><div class="wrap">
     <div class="bloco-txt" data-rev><h2>${e(p.nome)}</h2><p>${frase}</p>
       <div class="acoes"><a class="btn cheio" href="/produtos/${e(p.slug)}/">Saiba mais</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div></div>
-    <div class="bloco-img" data-zoom>${foto(p.slug, p.nome)}</div>
+    <div class="bloco-img" data-zoom><span class="halo" data-px="0.14" aria-hidden="true"></span>${foto(p.slug, p.nome, ' data-px="-0.07"')}</div>
   </div></section>`;
   };
   const meio = (slug, cor, frase) => {
     const p = por(slug); if (!p) return "";
     return `<a class="meio b-${cor}" href="/produtos/${e(p.slug)}/" data-rev>
       <div class="bloco-txt"><h3>${e(p.nome)}</h3><p>${frase}</p><span class="seta">Saiba mais</span></div>
-      <div class="meio-img">${foto(p.slug, p.nome)}</div></a>`;
+      <div class="meio-img">${foto(p.slug, p.nome, ' data-px="-0.04"')}</div></a>`;
   };
   return `<section class="capa-b"><div class="wrap">
   <div class="capa-b-txt">
@@ -301,11 +305,11 @@ function inicioB(produtos) {
     <div class="acoes"><a class="btn cheio" href="/produtos/">Conhecer os produtos</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div>
   </div>
   <div class="capa-b-img" data-zoom>
-    ${foto("limpa-aluminio", "Limpa Alumínio", ' class="k1"').replace(' loading="lazy"', "")}
-    ${foto("lava-roupas-liquido", "Lava Roupas Líquido", ' class="k2"').replace(' loading="lazy"', "")}
-    ${foto("agua-sanitaria", "Água Sanitária", ' class="k3"').replace(' loading="lazy"', "")}
-    ${foto("detergente-lava-loucas", "Detergente Lava Louças", ' class="k4"').replace(' loading="lazy"', "")}
-    ${foto("acido-muriatico", "Ácido Muriático", ' class="k5"').replace(' loading="lazy"', "")}
+    ${foto("limpa-aluminio", "Limpa Alumínio", ' class="k1" data-px="-0.02"').replace(' loading="lazy"', "")}
+    ${foto("lava-roupas-liquido", "Lava Roupas Líquido", ' class="k2" data-px="-0.07"').replace(' loading="lazy"', "")}
+    ${foto("agua-sanitaria", "Água Sanitária", ' class="k3" data-px="-0.13"').replace(' loading="lazy"', "")}
+    ${foto("detergente-lava-loucas", "Detergente Lava Louças", ' class="k4" data-px="-0.05"').replace(' loading="lazy"', "")}
+    ${foto("acido-muriatico", "Ácido Muriático", ' class="k5" data-px="-0.01"').replace(' loading="lazy"', "")}
   </div>
 </div></section>
 <section class="amaciante-b"><div class="wrap">
@@ -316,12 +320,12 @@ function inicioB(produtos) {
     <div class="acoes"><a class="btn cheio" href="/produtos/amaciante-de-roupas/">Saiba mais</a><a class="btn vazado" href="/seja-distribuidor/">Quero revender</a></div>
   </div>
   <div class="fila" data-zoom>
-    <figure>${foto("amaciante-de-roupas", "Amaciante Azul Intenso")}<figcaption>Azul Intenso</figcaption></figure>
-    <figure>${foto("amaciante-carinho", "Amaciante Carinho")}<figcaption>Carinho</figcaption></figure>
-    <figure>${foto("amaciante-tradicional", "Amaciante Tradicional")}<figcaption>Tradicional</figcaption></figure>
-    <figure class="clara">${foto("amaciante-encanto", "Amaciante Encanto")}<figcaption>Encanto</figcaption></figure>
+    <figure data-px="-0.03">${foto("amaciante-de-roupas", "Amaciante Azul Intenso")}<figcaption>Azul Intenso</figcaption></figure>
+    <figure data-px="-0.09">${foto("amaciante-carinho", "Amaciante Carinho")}<figcaption>Carinho</figcaption></figure>
+    <figure data-px="-0.06">${foto("amaciante-tradicional", "Amaciante Tradicional")}<figcaption>Tradicional</figcaption></figure>
+    <figure class="clara" data-px="-0.12">${foto("amaciante-encanto", "Amaciante Encanto")}<figcaption>Encanto</figcaption></figure>
   </div>
-  <a class="lancamento" href="/contato/" data-rev><span class="selo">Lançamento</span><span><b>Amaciante Concentrado DULAR</b>Nas fragrâncias Sublime e Pétalas de Verão. 1 litro rende 4 litros.</span><span class="seta">Consultar o comercial</span></a>
+  <a class="lancamento" href="/produtos/amaciante-concentrado/" data-rev><span class="selo">Lançamento</span><span><b>Amaciante Concentrado DULAR</b>Nas fragrâncias Sublime e Pétalas de Verão. 1 litro rende 4 litros.</span><span class="seta">Conhecer o lançamento</span></a>
 </div></section>
 ${bloco("agua-sanitaria", "azul", "Limpeza e desinfecção para a casa inteira.")}
 ${bloco("limpa-tudo", "nevoa", "Limpador concentrado para a casa toda.")}
@@ -331,9 +335,11 @@ ${bloco("lava-roupas-liquido", "amarelo", "Roupa limpa para o dia a dia da famí
   ${meio("detergente-lava-loucas", "azul", "Para a louça de todo dia.")}
   ${meio("acido-muriatico", "amarelo", "Para a limpeza pesada.")}
   ${meio("desinfetante", "noite", "Desinfeta e perfuma.")}
+  ${meio("limpador-perfumado", "escuro", "DULAR Perfumes: limpa e perfuma a casa.")}
+  ${meio("sabonete-liquido-erva-doce", "branco", "Sabonete líquido perolizado.")}
 </div><div class="wrap" style="text-align:center;margin-top:36px;display:block"><a class="btn vazado" href="/produtos/">Ver todos os produtos</a></div></section>
-<section class="frase-b"><div class="wrap" data-rev>
-  <h2>Mais que limpeza.</h2>
+<section class="frase-b"><span class="sol-b" data-px="0.3" aria-hidden="true"></span><div class="wrap" data-rev>
+  <h2 data-px="-0.06">Mais que limpeza.</h2>
   <p>Produtos que levam conforto e bem-estar para dentro de casa.</p>
 </div></section>
 <section class="destaques"><div class="wrap">
@@ -352,7 +358,7 @@ ${bloco("lava-roupas-liquido", "amarelo", "Roupa limpa para o dia a dia da famí
   <a class="meio b-amarelo alto" href="/produtos/" data-rev><div class="bloco-txt"><p class="eyebrow">Para sua casa</p><h3>Limpeza e perfume para o dia a dia.</h3><p>Conheça os produtos, o modo de uso e os cuidados de cada um.</p><span class="seta">Ver os produtos</span></div></a>
 </div></section>
 <section class="historia-b"><div class="wrap" data-rev>
-  <img src="/assets/logo-branca.svg" alt="" width="220" height="128" loading="lazy">
+  <img src="/assets/logo-branca.svg" alt="" width="220" height="128" loading="lazy" data-px="-0.1">
   <h2>Desde 1988 na casa dos mineiros.</h2>
   <p>A casinha vermelha com o sol nascendo lembra o motivo de tudo: cuidar bem do lar, todos os dias.</p>
   <a class="btn cheio" href="/nossa-historia/">Conhecer a nossa história</a>
@@ -375,7 +381,7 @@ function listaProdutos(produtos) {
   return `<section class="pg-topo"><div class="wrap">
   <p class="eyebrow verm">Catálogo DULAR</p>
   <h1>Produtos para a casa inteira.</h1>
-  <p class="lead">Cinco linhas para o lar, o comércio e o uso profissional. Cada produto traz embalagens, modo de uso e documentos técnicos.</p>
+  <p class="lead">Seis linhas para o lar, o comércio e o uso profissional. Cada produto traz embalagens, modo de uso e documentos técnicos.</p>
   <nav class="ancoras" aria-label="Linhas de produto">${linhas.map((l) => `<a href="#${l.id}">${e(l.nome)}</a>`).join("")}<a href="#todos">Todos os produtos</a></nav>
 </div></section>
 ${linhas.map((l) => {
@@ -417,10 +423,13 @@ function produto(p) {
   const docs = [];
   if (p.fds) docs.push(`<div class="doc"><span>Ficha com Dados de Segurança (${e(p.fds)})</span><a class="tag" href="/contato/">Solicitar PDF</a></div>`);
   if (p.ficha) docs.push(`<div class="doc"><span>Ficha técnica</span><a class="tag" href="/contato/">Solicitar PDF</a></div>`);
-  return `<section><div class="wrap">
+  const video = existsSync(`assets/video/${p.slug}.mp4`)
+    ? `<section class="video-produto"><div class="wrap"><p class="eyebrow verm">Veja em ação</p><h2>${e(p.nome)} em vídeo.</h2><video controls playsinline preload="metadata"${existsSync(`assets/video/${p.slug}.jpg`) ? ` poster="/assets/video/${p.slug}.jpg"` : ""}><source src="/assets/video/${p.slug}.mp4" type="video/mp4"></video></div></section>`
+    : `<section class="video-produto" data-so-previa hidden><div class="wrap"><p class="eyebrow verm">Veja em ação</p><h2>${e(p.nome)} em vídeo.</h2><div class="video-vaga"><span>▶</span><p>Espaço reservado para o vídeo do produto. Este bloco só aparece na prévia e some do site enquanto não houver vídeo.</p></div></div></section>`;
+  return `<section class="pg-produto"><span class="fantasma" data-px="0.2" aria-hidden="true">${e(p.nome.split(" ")[0])}</span><div class="wrap">
   <p class="migalha"><a href="/produtos/">Produtos</a> / ${e(p.nome)}</p>
   <div class="duas" style="margin-top:18px">
-    <div class="foto-produto">${foto(p.slug, p.nome, " fetchpriority=\"high\"").replace(' loading="lazy"', "") || `<span>${e(p.nome)}</span><small>Foto em produção</small>`}</div>
+    <div class="foto-produto"><span class="disco-p" data-px="0.1" aria-hidden="true"></span>${foto(p.slug, p.nome, " fetchpriority=\"high\" data-px=\"-0.08\"").replace(' loading="lazy"', "") || `<span>${e(p.nome)}</span><small>Foto em produção</small>`}</div>
     <div style="display:flex;flex-direction:column;gap:18px">
       <div><p class="eyebrow" style="color:var(--vermelho)">${e(p.cat)}</p><h1>${e(p.nome)}</h1></div>
       ${p.desc ? `<p class="lead-produto">${e(p.desc)}</p>` : ""}
@@ -432,7 +441,8 @@ function produto(p) {
       <div class="acoes" style="margin-top:0"><a class="btn azul" href="/seja-distribuidor/">Pedir cotação</a><a class="btn linha" href="/contato/">Falar com o SAC</a></div>
     </div>
   </div>
-</div></section>`;
+</div></section>
+${video}`;
 }
 
 function biblioteca(produtos) {
@@ -650,7 +660,7 @@ const organizacao = {
   address: { "@type": "PostalAddress", streetAddress: "Rodovia BR-040, km 505 ao 509, Vale das Acácias", postalCode: "33830-123", addressLocality: "Ribeirão das Neves", addressRegion: "MG", addressCountry: "BR" },
 };
 const paginas = [
-  ["/", { titulo: "DULAR Produtos de Limpeza | Indústria mineira desde 1988", descricao: "Fábrica, centro de distribuição e frota próprios em Ribeirão das Neves. Produtos de limpeza para o varejo e os lares de Minas Gerais e do Espírito Santo.", corpo: (process.env.HOME_OPCAO === "b" ? inicioB : inicio)(produtos), nav: "inicio", schema: organizacao }],
+  ["/", { titulo: "DULAR Produtos de Limpeza | Indústria mineira desde 1988", descricao: "Fábrica, centro de distribuição e frota próprios em Ribeirão das Neves. Produtos de limpeza para o varejo e os lares de Minas Gerais e do Espírito Santo.", corpo: (process.env.HOME_OPCAO === "a" ? inicio : inicioB)(produtos), nav: "inicio", schema: organizacao }],
   ["/produtos/", { titulo: "Produtos | DULAR Produtos de Limpeza", descricao: "Catálogo DULAR: água sanitária, desinfetante, amaciante, lava roupas, detergente, limpa alumínio e mais, com embalagens e documentos técnicos.", corpo: listaProdutos(produtos), nav: "produtos" }],
   ["/biblioteca-tecnica/", { titulo: "Biblioteca técnica | DULAR", descricao: "Fichas com Dados de Segurança (FDS), fichas técnicas e situação na Anvisa dos produtos DULAR.", corpo: biblioteca(produtos), nav: "biblioteca" }],
   ["/nossa-historia/", { titulo: "Nossa História | DULAR desde 1988", descricao: "A DULAR fabrica produtos de limpeza em Minas Gerais desde 1988, com fábrica, centro de distribuição e frota próprios.", corpo: sobre(), nav: "sobre" }],

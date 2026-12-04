@@ -117,6 +117,9 @@
     });
   });
 
+  // Blocos que só aparecem na prévia de aprovação (ex.: vaga do vídeo).
+  if (cfg.previa) document.querySelectorAll("[data-so-previa]").forEach(function (el) { el.hidden = false; });
+
   // Menu no celular.
   var botaoMenu = document.querySelector(".menu-botao");
   var menu = document.getElementById("menu");

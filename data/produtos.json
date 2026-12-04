@@ -18,22 +18,43 @@
   "uso": "Para a limpeza geral, dilua 200 ml do produto para cada 5 litros de água. Aplique e, se necessário, deixe agir por 15 minutos. Enxágue em seguida. Para outros usos, siga as medidas indicadas no rótulo."
  },
  {
-  "slug": "limpa-aluminio",
-  "nome": "Limpa Alumínio",
-  "cat": "Cozinha",
-  "tipo": "Limpador para alumínio",
-  "versoes": [],
-  "emb": [
-   "500 ml"
+  "slug": "desinfetante",
+  "nome": "Desinfetante",
+  "cat": "Cloro e desinfecção",
+  "tipo": "Desinfetante de uso geral",
+  "versoes": [
+   "Lavanda",
+   "Capim-limão",
+   "Eucalipto",
+   "Floral"
   ],
-  "anvisa": "25351503345202102",
-  "reg": "Notificação",
-  "fds": "FDS-012",
-  "ficha": false,
-  "ind": "Limpeza de panelas, formas e outros utensílios de alumínio, inclusive com marcas de fritura.",
-  "prec": "Recomenda-se o uso de luvas. Não use sobre metais ferrosos, inox ou superfícies pintadas. Não aplique em superfícies aquecidas e não misture com outros produtos químicos. Mantenha fora do alcance de crianças e animais domésticos.",
-  "desc": "Desenvolvido para devolver o brilho aos utensílios de alumínio e remover a sujeira impregnada.",
-  "uso": "Remova o excesso de gordura e, com uma esponja, espalhe o produto por toda a superfície. Deixe agir por alguns minutos e enxágue. Para sujeira incrustada, aplique diretamente no recipiente, deixe agir por alguns minutos, enxágue e lave de novo com detergente."
+  "emb": [
+   "5 L"
+  ],
+  "anvisa": "301260005",
+  "reg": "Registro",
+  "fds": "FDS-011",
+  "ficha": true,
+  "ind": "Desinfecção e perfumação de superfícies laváveis em banheiros, cozinhas e áreas de serviço. Ajuda a remover odores de ralos, vasos sanitários e lixeiras.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
+  "desc": "Desinfeta e perfuma a casa, em quatro fragrâncias: Lavanda, Capim-limão, Eucalipto e Floral.",
+  "uso": "Aplique conforme a diluição e o tempo de ação indicados no rótulo."
+ },
+ {
+  "slug": "super-cloro",
+  "nome": "Super Cloro",
+  "cat": "Cloro e desinfecção",
+  "tipo": "Desinfetante para uso geral",
+  "versoes": [],
+  "emb": [],
+  "anvisa": "301260006",
+  "reg": "Registro",
+  "fds": "FDS-004",
+  "ficha": true,
+  "ind": "Limpeza e desinfecção de superfícies, sanitários, ralos e pisos, diluído conforme indicado no rótulo.",
+  "prec": "Produto corrosivo. Não misture com outros produtos, especialmente ácidos e amoníaco. Evite contato com os olhos e a pele. Mantenha fora do alcance de crianças e animais domésticos.",
+  "desc": "Cloro com teor de 4,5% a 5,5% de cloro ativo, para limpeza e desinfecção.",
+  "uso": "Dilua e aplique conforme as medidas indicadas no rótulo."
  },
  {
   "slug": "lava-roupas-liquido",
@@ -82,27 +103,25 @@
   "uso": "Use a medida indicada no rótulo, no compartimento de amaciante da lavadora ou no último enxágue. Não aplique diretamente sobre as roupas."
  },
  {
-  "slug": "desinfetante",
-  "nome": "Desinfetante",
-  "cat": "Cloro e desinfecção",
-  "tipo": "Desinfetante de uso geral",
+  "slug": "amaciante-concentrado",
+  "nome": "Amaciante de Roupas Concentrado",
+  "cat": "Roupas",
+  "tipo": "Amaciante de roupas concentrado",
   "versoes": [
-   "Lavanda",
-   "Capim-limão",
-   "Eucalipto",
-   "Floral"
+   "Sublime",
+   "Pétalas de Verão"
   ],
   "emb": [
-   "5 L"
+   "1 L"
   ],
-  "anvisa": "301260005",
-  "reg": "Registro",
-  "fds": "FDS-011",
-  "ficha": true,
-  "ind": "Desinfecção e perfumação de superfícies laváveis em banheiros, cozinhas e áreas de serviço. Ajuda a remover odores de ralos, vasos sanitários e lixeiras.",
-  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
-  "desc": "Desinfeta e perfuma a casa, em quatro fragrâncias: Lavanda, Capim-limão, Eucalipto e Floral.",
-  "uso": "Aplique conforme a diluição e o tempo de ação indicados no rótulo."
+  "anvisa": "",
+  "reg": "",
+  "fds": "FDS-020",
+  "ficha": false,
+  "desc": "Lançamento: amaciante concentrado nas fragrâncias Sublime e Pétalas de Verão. 1 litro rende 4 litros.",
+  "ind": "Deixa as roupas macias e perfumadas. Por ser concentrado, 1 litro rende 4 litros de amaciante.",
+  "uso": "Use a medida indicada no rótulo para a quantidade de roupa, no compartimento de amaciante da lavadora ou no último enxágue. Não aplique diretamente sobre as roupas.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância."
  },
  {
   "slug": "lava-roupas-de-coco",
@@ -119,6 +138,24 @@
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
   "desc": "Lava roupas líquido de coco, para as peças que pedem mais cuidado.",
   "uso": "Use a medida indicada no rótulo para a quantidade de roupa e o tipo de lavagem."
+ },
+ {
+  "slug": "limpa-aluminio",
+  "nome": "Limpa Alumínio",
+  "cat": "Cozinha",
+  "tipo": "Limpador para alumínio",
+  "versoes": [],
+  "emb": [
+   "500 ml"
+  ],
+  "anvisa": "25351503345202102",
+  "reg": "Notificação",
+  "fds": "FDS-012",
+  "ficha": false,
+  "ind": "Limpeza de panelas, formas e outros utensílios de alumínio, inclusive com marcas de fritura.",
+  "prec": "Recomenda-se o uso de luvas. Não use sobre metais ferrosos, inox ou superfícies pintadas. Não aplique em superfícies aquecidas e não misture com outros produtos químicos. Mantenha fora do alcance de crianças e animais domésticos.",
+  "desc": "Desenvolvido para devolver o brilho aos utensílios de alumínio e remover a sujeira impregnada.",
+  "uso": "Remova o excesso de gordura e, com uma esponja, espalhe o produto por toda a superfície. Deixe agir por alguns minutos e enxágue. Para sujeira incrustada, aplique diretamente no recipiente, deixe agir por alguns minutos, enxágue e lave de novo com detergente."
  },
  {
   "slug": "detergente-lava-loucas",
@@ -158,20 +195,22 @@
   "uso": "Aplique conforme a diluição indicada no rótulo para cada tipo de limpeza."
  },
  {
-  "slug": "super-cloro",
-  "nome": "Super Cloro",
-  "cat": "Cloro e desinfecção",
-  "tipo": "Desinfetante para uso geral",
-  "versoes": [],
+  "slug": "limpador-perfumado",
+  "nome": "Limpador Perfumado",
+  "cat": "Limpeza geral e pesada",
+  "tipo": "Limpador perfumado",
+  "versoes": [
+   "Flor Rubi"
+  ],
   "emb": [],
-  "anvisa": "301260006",
-  "reg": "Registro",
-  "fds": "FDS-004",
-  "ficha": true,
-  "ind": "Limpeza e desinfecção de superfícies, sanitários, ralos e pisos, diluído conforme indicado no rótulo.",
-  "prec": "Produto corrosivo. Não misture com outros produtos, especialmente ácidos e amoníaco. Evite contato com os olhos e a pele. Mantenha fora do alcance de crianças e animais domésticos.",
-  "desc": "Cloro com teor de 4,5% a 5,5% de cloro ativo, para limpeza e desinfecção.",
-  "uso": "Dilua e aplique conforme as medidas indicadas no rótulo."
+  "anvisa": "",
+  "reg": "",
+  "fds": "FDS-018",
+  "ficha": false,
+  "desc": "Linha DULAR Perfumes: limpa e perfuma os ambientes da casa.",
+  "ind": "Limpeza e perfumação de pisos e superfícies laváveis.",
+  "uso": "Aplique conforme a diluição indicada no rótulo.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância."
  },
  {
   "slug": "acido-muriatico",
@@ -190,6 +229,62 @@
   "prec": "Produto corrosivo. Use luvas, óculos de proteção e máscara. Não inale os vapores e não misture com outros produtos. Mantenha fora do alcance de crianças e animais domésticos.",
   "desc": "Desincrustante ácido para a limpeza pesada.",
   "uso": "Dilua e aplique conforme as medidas indicadas no rótulo, sempre em ambiente ventilado."
+ },
+ {
+  "slug": "sabonete-liquido-erva-doce",
+  "nome": "Sabonete Líquido Erva Doce",
+  "cat": "Cuidado pessoal",
+  "tipo": "Sabonete líquido perolizado",
+  "versoes": [],
+  "emb": [
+   "2 L",
+   "5 L"
+  ],
+  "anvisa": "",
+  "reg": "",
+  "fds": "FDS-021",
+  "ficha": false,
+  "desc": "Sabonete líquido perolizado na fragrância Erva Doce, para a higiene das mãos.",
+  "ind": "Higiene das mãos em casa, no comércio e em ambientes de grande circulação.",
+  "uso": "Aplique sobre as mãos molhadas, massageie até formar espuma e enxágue.",
+  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância."
+ },
+ {
+  "slug": "sabonete-liquido-neutro",
+  "nome": "Sabonete Líquido Neutro",
+  "cat": "Cuidado pessoal",
+  "tipo": "Sabonete líquido perolizado",
+  "versoes": [],
+  "emb": [
+   "2 L",
+   "5 L"
+  ],
+  "anvisa": "",
+  "reg": "",
+  "fds": "FDS-022",
+  "ficha": false,
+  "desc": "Sabonete líquido perolizado neutro, para a higiene das mãos.",
+  "ind": "Higiene das mãos em casa, no comércio e em ambientes de grande circulação.",
+  "uso": "Aplique sobre as mãos molhadas, massageie até formar espuma e enxágue.",
+  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância."
+ },
+ {
+  "slug": "sabonete-liquido-pessego",
+  "nome": "Sabonete Líquido Pêssego",
+  "cat": "Cuidado pessoal",
+  "tipo": "Sabonete líquido perolizado",
+  "versoes": [],
+  "emb": [
+   "2 L"
+  ],
+  "anvisa": "",
+  "reg": "",
+  "fds": "FDS-023",
+  "ficha": false,
+  "desc": "Sabonete líquido perolizado na fragrância Pêssego, para a higiene das mãos.",
+  "ind": "Higiene das mãos em casa, no comércio e em ambientes de grande circulação.",
+  "uso": "Aplique sobre as mãos molhadas, massageie até formar espuma e enxágue.",
+  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância."
  },
  {
   "slug": "saco-de-lixo",
