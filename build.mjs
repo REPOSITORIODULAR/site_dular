@@ -27,10 +27,10 @@ const CATEGORIAS = {
 const LINHAS = [
   { id: "cloro-e-desinfeccao", nome: "Cloro e desinfecção", chefe: "agua-sanitaria", cor: "azul", palavra: "Cloro", frase: "Limpeza e desinfecção para a casa inteira, do banheiro à lavanderia." },
   { id: "roupas", nome: "Roupas", chefe: "lava-roupas-liquido", cor: "amarelo", palavra: "Roupas", frase: "Para lavar, amaciar e perfumar a roupa de toda a família." },
-  { id: "cozinha", nome: "Cozinha", chefe: "limpa-aluminio", cor: "nevoa", palavra: "Cozinha", frase: "Louça limpa e alumínio brilhando no dia a dia da cozinha." },
+  { id: "cozinha", nome: "Cozinha", chefe: "limpa-aluminio", cor: "vermelho", palavra: "Cozinha", frase: "Louça limpa e alumínio brilhando no dia a dia da cozinha." },
   { id: "limpeza-geral-e-pesada", nome: "Limpeza geral e pesada", chefe: "limpa-tudo", cor: "noite", palavra: "Limpeza", frase: "Da manutenção diária à sujeira que pede um produto mais forte." },
-  { id: "cuidado-pessoal", nome: "Cuidado pessoal", chefe: "sabonete-liquido-erva-doce", cor: "amarelo", palavra: "Mãos", frase: "Sabonetes líquidos perolizados para a higiene das mãos." },
-  { id: "descartaveis", nome: "Descartáveis", chefe: "saco-de-lixo", cor: "branco", palavra: "Facilit", frase: "Sacos para lixo para a casa e para o comércio." },
+  { id: "cuidado-pessoal", nome: "Cuidado pessoal", chefe: "sabonete-liquido-erva-doce", cor: "areia", palavra: "Mãos", frase: "Sabonetes líquidos perolizados para a higiene das mãos." },
+  { id: "descartaveis", nome: "Descartáveis", chefe: "saco-de-lixo", cor: "grafite", palavra: "Facilit", frase: "Sacos para lixo para a casa e para o comércio." },
 ];
 const FOTOS = JSON.parse(await readFile("data/fotos.json", "utf8"));
 const foto = (slug, nome, extra = "") => FOTOS[slug] ? `<img src="/assets/img/${slug}.webp" alt="${e(nome)} DULAR" width="${FOTOS[slug][0]}" height="${FOTOS[slug][1]}" loading="lazy" decoding="async"${extra}>` : "";
@@ -61,6 +61,8 @@ async function carregarProdutos() {
         // Textos revisados ficam em data/produtos.json; o banco entra quando o arquivo não tem o texto.
         desc: antigo.desc || p.descricao || "", ind: antigo.ind || p.indicacoes || "",
         uso: antigo.uso || p.modo_uso || "", prec: antigo.prec || p.precaucoes || "",
+        // Dados tirados das fichas técnicas e dos rótulos, mantidos no arquivo local.
+        ...Object.fromEntries(["tec", "selos", "rodape", "dil", "grade"].filter((k) => antigo[k]).map((k) => [k, antigo[k]])),
       };
     });
   } catch (err) {
@@ -70,6 +72,8 @@ async function carregarProdutos() {
 }
 
 let BUSCA = [];
+// Pontos de venda aprovados pela DULAR para aparecer na busca por CEP: [nome, bairro, cidade, UF]. Vazio enquanto a lista não for aprovada.
+const LOJAS = existsSync("data/lojas.json") ? JSON.parse(await readFile("data/lojas.json", "utf8")) : [];
 function pagina({ caminho, titulo, descricao, corpo, nav = "", schema = null }) {
   const url = SITE_URL + caminho;
   const item = (href, rotulo, chave, cls = "") =>
@@ -88,6 +92,10 @@ function pagina({ caminho, titulo, descricao, corpo, nav = "", schema = null }) 
 <meta property="og:title" content="${e(titulo)}">
 <meta property="og:description" content="${e(descricao)}">
 <meta property="og:url" content="${e(url)}">
+<meta property="og:image" content="${SITE_URL}/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="/assets/fontes/poppins-700.woff" as="font" type="font/woff" crossorigin>
@@ -127,7 +135,7 @@ ${corpo}
     </div>
     <div><b>Para empresas</b><a href="/seja-distribuidor/">Seja distribuidor</a><a href="/biblioteca-tecnica/">Biblioteca técnica</a><a href="/representante/">Área do Representante</a></div>
     <div><b>A DULAR</b><a href="/nossa-historia/">Nossa História</a><a href="/produtos/">Produtos</a><a href="/onde-encontrar/">Onde encontrar</a><a href="/dular-responde/">Dular Responde</a><a href="/trabalhe-conosco/">Trabalhe Conosco</a></div>
-    <div><b>Atendimento</b><a href="/contato/">Contato e SAC</a><span>(31) 3627-8199 e 3627-7958</span><span>sac@dularlimpeza.com.br</span><span>Instagram @dularlimpeza</span></div>
+    <div><b>Atendimento</b><a href="/contato/">Contato e SAC</a>${FONES.map(([n, t]) => `<a class="fone" href="tel:${t}">${n}</a>`).join("")}${WHATS ? `<a href="https://wa.me/${WHATS}" rel="noopener">WhatsApp ${WHATS_FMT}</a>` : ""}<a href="mailto:sac@dularlimpeza.com.br">sac@dularlimpeza.com.br</a>${redes()}</div>
   </div>
   <div class="wrap rodape-fim">
     <span>LS Produtos de Limpeza Ltda · CNPJ 34.807.607/0001-08 · Rodovia BR-040, km 505 ao 509, Vale das Acácias, Ribeirão das Neves, MG · CEP 33.830-123</span>
@@ -153,9 +161,11 @@ ${WHATS ? `<a class="zap" href="https://wa.me/${WHATS}" rel="noopener" aria-labe
     <button class="btn linha" type="button" data-cookie="essenciais">Só os essenciais</button>
   </div>
 </div>
-<script>window.DULAR=${json({ url: SUPABASE_URL, chave: SUPABASE_KEY, produtos: BUSCA })};</script>
+<script>window.DULAR=${json({ url: SUPABASE_URL, chave: SUPABASE_KEY, produtos: BUSCA, whats: WHATS, fone: FONES[0], lojas: LOJAS, geo: existsSync("assets/brasil.json") })};</script>
 <script src="/assets/site.js" defer></script>
 <script src="/assets/imersao.js" defer></script>
+<script src="/assets/produtos.js" defer></script>
+<script src="/assets/mapa.js" defer></script>
 </body>
 </html>
 `;
@@ -168,18 +178,18 @@ const card = (p) => `<a class="card" href="/produtos/${e(p.slug)}/" data-cat="${
 </a>`;
 const faq = (itens) => `<div class="faq">${itens.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>`;
 const dl = (linhas) => `<dl>${linhas.map(([a, b]) => `<dt>${e(a)}</dt><dd>${e(b)}</dd>`).join("")}</dl>`;
-const campo = (id, rotulo, { tipo = "text", nome = id, obrigatorio = false, inteiro = false, opcoes = null, max = 160 } = {}) => {
+const campo = (id, rotulo, { tipo = "text", nome = id, obrigatorio = false, inteiro = false, opcoes = null, max = 160, auto = "off" } = {}) => {
   const req = obrigatorio ? " required" : "";
   let controle;
-  if (opcoes) controle = `<select id="${id}" name="${nome}"${req}>${obrigatorio ? "" : '<option value="">Selecione</option>'}${opcoes.map((o) => `<option>${e(o)}</option>`).join("")}</select>`;
+  if (opcoes) controle = `<select id="${id}" name="${nome}"${req}>${obrigatorio ? '<option value="" disabled selected>Selecione</option>' : '<option value="">Selecione</option>'}${opcoes.map((o) => `<option>${e(o)}</option>`).join("")}</select>`;
   else if (tipo === "area") controle = `<textarea id="${id}" name="${nome}" maxlength="${max}"${req}></textarea>`;
-  else controle = `<input id="${id}" name="${nome}" type="${tipo}" maxlength="${max}" autocomplete="off"${req}>`;
+  else controle = `<input id="${id}" name="${nome}" type="${tipo}" maxlength="${max}" autocomplete="${auto}"${tipo === "tel" ? ' inputmode="tel"' : ""}${req}>`;
   return `<div class="campo${inteiro ? " inteiro" : ""}"><label for="${id}">${e(rotulo)}${obrigatorio ? "" : " (opcional)"}</label>${controle}</div>`;
 };
-const formulario = (tabela, campos, botao) => `<form class="ficha" data-tabela="${tabela}" novalidate>
+const formulario = (tabela, campos, botao, extra = "") => `<form class="ficha" data-tabela="${tabela}"${extra} novalidate>
   <div class="campos">${campos.join("")}</div>
   <div class="pote" aria-hidden="true"><label for="${tabela}-site">Não preencha</label><input id="${tabela}-site" name="site" tabindex="-1" autocomplete="off"></div>
-  <label style="font-weight:300;font-size:14.5px;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="consentimento" required style="width:auto;margin-top:4px"> <span>Concordo com o uso dos meus dados para o retorno deste contato, conforme a <a href="/privacidade/">política de privacidade</a>.</span></label>
+  <label class="aceite"><input type="checkbox" name="consentimento" required> <span>Concordo com o uso dos meus dados para o retorno deste contato, conforme a <a href="/privacidade/">política de privacidade</a>.</span></label>
   <div><button class="btn azul" type="submit">${e(botao)}</button></div>
   <p class="status" role="status"></p>
 </form>`;
@@ -395,6 +405,20 @@ ${bloco("lava-roupas-liquido", "amarelo", "Roupa limpa para o dia a dia da famí
 // Número do rótulo (atendimento ao consumidor). Confirmar com a DULAR se atende por WhatsApp; vazio desliga o atalho.
 const WHATS = process.env.WHATS ?? "5531995816617";
 const CIDADES = JSON.parse(await readFile("assets/cidades.json", "utf8"));
+const WHATS_FMT = WHATS.replace(/^55(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+const FONES = [["(31) 3627-8199", "+553136278199"], ["(31) 3627-7958", "+553136277958"]];
+// Redes sociais do rodapé. Os endereços vêm de variáveis de ambiente; sem endereço confirmado, o ícone aparece sem link.
+const REDES = [
+  { id: "facebook", nome: "Facebook", icone: "facebook-f", url: process.env.URL_FACEBOOK || "" },
+  { id: "instagram", nome: "Instagram", icone: "instagram", url: process.env.URL_INSTAGRAM ?? "https://www.instagram.com/dularlimpeza/" },
+  { id: "linkedin", nome: "LinkedIn", icone: "linkedin-in", url: process.env.URL_LINKEDIN || "" },
+  { id: "youtube", nome: "YouTube", icone: "youtube", url: process.env.URL_YOUTUBE || "" },
+  { id: "tiktok", nome: "TikTok", icone: "tiktok", url: process.env.URL_TIKTOK || "" },
+];
+for (const r of REDES) r.svg = (await readFile(`assets/redes/${r.icone}.svg`, "utf8")).trim().replace("<svg ", '<svg aria-hidden="true" focusable="false" width="20" height="20" ');
+const redes = () => `<div class="redes">${REDES.map((r) => r.url
+  ? `<a class="rede" href="${e(r.url)}" rel="noopener" aria-label="DULAR no ${r.nome}" title="${r.nome}">${r.svg}</a>`
+  : `<span class="rede pendente" role="img" aria-label="${r.nome}: perfil a confirmar" title="${r.nome}: perfil a confirmar">${r.svg}</span>`).join("")}</div>`;
 // Limpeza por ambiente: os produtos de cada cômodo saem das indicações das fichas técnicas.
 const AMBIENTES = [
   { id: "cozinha", nome: "Cozinha", frase: "Louça, panelas, pia e lixeira.", itens: ["detergente-lava-loucas", "limpa-aluminio", "limpa-tudo", "agua-sanitaria", "saco-de-lixo"] },
@@ -590,21 +614,34 @@ const responde = () => `<section class="pg-topo"><div class="wrap">
   <div class="acoes"><a class="btn azul" href="/produtos/">Ver os produtos</a><a class="btn linha-escura" href="/biblioteca-tecnica/">Biblioteca técnica</a></div>
 </div></section>`;
 
+// ---------- Onde encontrar: mapa do Brasil e busca por CEP ----------
 const ondeEncontrar = () => `<section class="pg-topo"><div class="wrap">
   <p class="eyebrow verm">Onde encontrar</p>
-  <h1>Tem DULAR na sua cidade?</h1>
-  <p class="lead">A DULAR tem clientes em ${numero(CIDADES.cidades)} cidades de ${CIDADES.estados} estados. Digite a sua cidade e confira.</p>
+  <h1>Onde tem DULAR perto de você?</h1>
+  <p class="lead">Digite o seu CEP e veja no mapa a cidade mais próxima com DULAR. São ${numero(CIDADES.cidades)} cidades em ${CIDADES.estados} estados.</p>
 </div></section>
 <section class="onde"><div class="wrap onde-grade">
   <div class="onde-busca">
-    <label for="cidade-campo">Sua cidade</label>
-    <input type="search" id="cidade-campo" placeholder="Ex.: Contagem" autocomplete="off" aria-describedby="cidade-resumo">
-    <p id="cidade-resumo" role="status">Digite o nome da sua cidade.</p>
-    <ul id="cidade-lista"></ul>
-    <div class="onde-chips">${CIDADES.c.slice(0, 8).map((c) => `<button type="button" class="chip" data-cidade="${e(c[0])}">${e(c[0])}</button>`).join("")}</div>
-    <p class="mini">A busca mostra as cidades com clientes da DULAR em dezembro de 2026. Para saber o ponto de venda mais perto de você, <a href="/contato/">fale com o SAC</a>.</p>
+    <form class="cep-form" data-cep novalidate>
+      <label for="cep-campo">Seu CEP</label>
+      <div class="cep-linha"><input id="cep-campo" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" aria-describedby="cep-ajuda"><button class="btn azul" type="submit">Buscar</button></div>
+      <p class="mini" id="cep-ajuda">O CEP serve só para localizar a sua região no mapa. Ele não fica guardado.</p>
+    </form>
+    <div class="cep-resultado" id="cep-resultado" role="status" aria-live="polite"></div>
+    <details class="onde-cidade">
+      <summary>Prefere buscar pelo nome da cidade?</summary>
+      <label for="cidade-campo">Sua cidade</label>
+      <input type="search" id="cidade-campo" placeholder="Ex.: Contagem" autocomplete="off" aria-describedby="cidade-resumo">
+      <p id="cidade-resumo" role="status">Digite o nome da sua cidade.</p>
+      <ul id="cidade-lista"></ul>
+      <div class="onde-chips">${CIDADES.c.slice(0, 8).map((c) => `<button type="button" class="chip" data-cidade="${e(c[0])}">${e(c[0])}</button>`).join("")}</div>
+    </details>
   </div>
-  <div class="mapa-caixa"><canvas class="mapa" data-mapa role="img" aria-label="Mapa de pontos com as principais cidades atendidas pela DULAR"></canvas><p class="mapa-leg"><span><i></i>Fábrica, em Ribeirão das Neves</span><span><i class="p2"></i>Principais cidades atendidas</span></p></div>
+  <div class="mapa-caixa mapa-br-caixa">
+    <canvas class="mapa-br" data-brasil role="img" aria-label="Mapa do Brasil com os estados e as principais cidades onde a DULAR tem clientes"></canvas>
+    <div class="mapa-ctrl" role="group" aria-label="Aproximar o mapa"><button type="button" class="chip" data-ver="br" aria-pressed="true">Brasil</button><button type="button" class="chip" data-ver="mg" aria-pressed="false">Minas Gerais</button></div>
+    <p class="mapa-leg"><span><i></i>Fábrica, em Ribeirão das Neves</span><span><i class="p2"></i>Cidades com DULAR</span><span><i class="p3"></i>Estados atendidos</span></p>
+  </div>
 </div></section>
 <section class="onde-uf"><div class="wrap">
   <div class="cab"><div><p class="eyebrow verm">Por estado</p><h2>Onde a DULAR chega.</h2><p>Minas Gerais concentra a maior parte dos clientes. A lista segue a ordem de presença.</p></div></div>
@@ -616,90 +653,168 @@ const ondeEncontrar = () => `<section class="pg-topo"><div class="wrap">
   <div class="acoes"><a class="btn azul" href="/seja-distribuidor/">Quero revender</a><a class="btn linha-escura" href="/contato/">Contato e SAC</a></div>
 </div></section>`;
 
-function listaProdutos(produtos) {
-  const por = (slug) => produtos.find((p) => p.slug === slug);
-  const linhas = LINHAS.map((l, i) => ({ ...l, n: String(i + 1).padStart(2, "0"), chefe: por(l.chefe), itens: produtos.filter((p) => p.cat === l.nome) })).filter((l) => l.chefe);
-  const cats = ["Todos", ...linhas.map((l) => l.nome)];
-  return `<section class="pg-topo"><div class="wrap">
-  <p class="eyebrow verm">Catálogo DULAR</p>
-  <h1>Produtos para a casa inteira.</h1>
-  <p class="lead">Seis linhas para o lar, o comércio e o uso profissional. Cada produto traz embalagens, modo de uso e documentos técnicos.</p>
-  <nav class="ancoras" aria-label="Linhas de produto">${linhas.map((l) => `<a href="#${l.id}">${e(l.nome)}</a>`).join("")}<a href="#todos">Todos os produtos</a></nav>
-</div></section>
-${linhas.map((l) => {
-    const outros = l.itens.filter((p) => p.slug !== l.chefe.slug);
-    return `<section class="linha-palco c-${l.cor}" id="${l.id}">
-  <span class="fantasma" data-px="0.22" aria-hidden="true">${e(l.palavra)}</span>
-  <div class="wrap">
-    <div class="linha-texto" data-rev>
-      <p class="eyebrow">Linha ${l.n} · ${e(l.nome)}</p>
-      <h2>${e(l.chefe.nome)}</h2>
-      <p class="lead">${e(l.chefe.desc || l.frase)}</p>
-      <p class="emb">${e(resumo(l.chefe))}</p>
-      <div class="acoes"><a class="btn" href="/produtos/${e(l.chefe.slug)}/">Ver ${e(l.chefe.nome)}</a></div>
-      ${outros.length ? `<div class="tambem"><span>Também nesta linha</span>${outros.map((p) => `<a href="/produtos/${e(p.slug)}/">${e(p.nome)}</a>`).join("")}</div>` : ""}
-    </div>
-    <div class="linha-foto">
-      <span class="disco" data-px="0.10" aria-hidden="true"></span>
-      ${foto(l.chefe.slug, l.chefe.nome, ' data-px="-0.09"')}
-    </div>
+// ---------- Produtos: seletor de linha e de produto, com a página completa logo abaixo ----------
+const VARIANTES = JSON.parse(await readFile("data/variantes.json", "utf8"));
+const DOCS = JSON.parse(await readFile("data/documentos.json", "utf8"));
+const linhaDe = (p) => LINHAS.find((l) => l.nome === p.cat) || LINHAS[0];
+const curto = (p) => p.emb.length ? p.emb.join(" · ") : p.versoes.length ? `${p.versoes.length} versões` : "Consulte o comercial";
+const img = (f, alt, extra = "") => FOTOS[f] ? `<img src="/assets/img/${f}.webp" alt="${e(alt)}" width="${FOTOS[f][0]}" height="${FOTOS[f][1]}" loading="lazy" decoding="async"${extra}>` : "";
+const fotoDe = (p) => FOTOS[p.slug] ? p.slug : ((VARIANTES[p.slug] || [])[0] || {}).f || "";
+const rotVar = (v) => [v.v, v.emb].filter(Boolean).join(" · ");
+const peso = (kb) => kb >= 1024 ? (kb / 1024).toFixed(1).replace(".", ",") + " MB" : kb + " KB";
+// Grafismos da marca: anéis do sol nascendo, bolhas e o divisor de linha com ponto do manual.
+const ANEIS = `<span class="g-aneis" aria-hidden="true"><i></i><i></i><i></i></span>`;
+const BOLHAS = `<span class="g-bolhas" aria-hidden="true"><i data-px="0.05"></i><i data-px="-0.08"></i><i data-px="0.11"></i><i data-px="-0.05"></i></span>`;
+const DIVISOR = `<span class="divisor" aria-hidden="true"></span>`;
+const TRES = `<span class="linhas tres" aria-hidden="true"><i></i><i></i><i></i></span>`;
+
+function explorador(produtos, atual = null) {
+  const linhas = LINHAS.map((l, i) => ({ ...l, n: String(i + 1).padStart(2, "0"), itens: produtos.filter((p) => p.cat === l.nome) })).filter((l) => l.itens.length);
+  const ativa = atual ? linhaDe(atual).id : linhas[0].id;
+  const ambs = AMBIENTES.map((a) => ({ ...a, itens: a.itens.map((s) => produtos.find((p) => p.slug === s)).filter(Boolean) }));
+  const pilula = (p, vt) => {
+    const f = fotoDe(p), eh = atual && atual.slug === p.slug;
+    return `<a class="exp-prod" href="/produtos/${e(p.slug)}/#explorador"${eh ? ' aria-current="page"' : ""}><span class="mini-f">${f ? img(f, "", vt && !eh ? ` style="view-transition-name:p-${p.slug}"` : "") : ""}</span><span class="tx"><b>${e(p.nome)}</b><small>${e(curto(p))}</small></span></a>`;
+  };
+  const item = (p, k, vt) => {
+    const f = fotoDe(p);
+    return `<a class="pr-item" href="/produtos/${e(p.slug)}/#explorador"><span class="pr-foto" data-px="${(k % 2 ? 0.04 : -0.04).toFixed(2)}">${f ? img(f, `${p.nome} DULAR`, vt ? ` style="view-transition-name:p-${p.slug}"` : "") : `<span class="sem">Foto em produção</span>`}</span><b>${e(p.nome)}</b><small>${e(curto(p))}</small><span class="seta" aria-hidden="true">Abrir a página</span></a>`;
+  };
+  const abas = `<div class="exp-linhas" data-grupo-modo="linha" role="group" aria-label="Linhas de produto">${linhas.map((l) => `<button type="button" class="exp-linha t-${l.cor}" data-linha="${l.id}" aria-pressed="${l.id === ativa}"><span class="n">${l.n}</span><b>${e(l.nome)}</b><small>${l.itens.length} ${l.itens.length === 1 ? "produto" : "produtos"}</small></button>`).join("")}</div>
+  <div class="exp-linhas exp-ambs" data-grupo-modo="amb" role="group" aria-label="Ambientes da casa" hidden>${ambs.map((a) => `<button type="button" class="exp-linha t-areia" data-linha="amb-${a.id}" aria-pressed="false"><b>${e(a.nome)}</b><small>${e(a.frase)}</small></button>`).join("")}</div>`;
+  const cab = `<div class="exp-cab">
+    <div class="exp-modo" role="group" aria-label="Como navegar pelo catálogo"><button type="button" data-modo="linha" aria-pressed="true">Por linha</button><button type="button" data-modo="amb" aria-pressed="false">Por ambiente</button></div>
+    <button type="button" class="exp-busca" data-abrir-busca>${ICONE.lupa}<span>Buscar produto</span></button>
+  </div>`;
+  if (atual) return `<section class="exp compacto" id="explorador" data-exp data-inicial="${ativa}"><div class="wrap">
+  <div class="exp-topo-c"><p class="eyebrow verm">Catálogo DULAR</p><p class="exp-dica">Escolha a linha e o produto. A página completa abre logo abaixo.</p></div>
+  ${cab}
+  ${abas}
+  <div class="exp-grupos">
+    ${linhas.map((l) => `<div class="exp-produtos" data-de="${l.id}"${l.id === ativa ? "" : " hidden"}>${l.itens.map((p) => pilula(p, true)).join("")}</div>`).join("")}
+    ${ambs.map((a) => `<div class="exp-produtos" data-de="amb-${a.id}" hidden>${a.itens.map((p) => pilula(p, false)).join("")}</div>`).join("")}
   </div>
-</section>`;
-  }).join("\n")}
-<section id="todos"><div class="wrap">
-  <div class="cab"><div><p class="eyebrow verm">Catálogo completo</p><h2>Todos os produtos.</h2></div></div>
-  <div class="filtros" id="filtros">
-    ${cats.map((c, i) => `<button type="button" class="chip" data-filtro="${e(c)}" aria-pressed="${i === 0}">${e(c)}</button>`).join("")}
-    <input type="search" class="busca" id="busca-produto" placeholder="Buscar produto" aria-label="Buscar produto">
-  </div>
-  <div class="filtros filtros-amb"><span class="rot">Por ambiente</span>${AMBIENTES.map((a) => `<button type="button" class="chip" data-amb="${a.id}" aria-pressed="false">${e(a.nome)}</button>`).join("")}</div>
-  <div class="grade" id="grade-produtos">${produtos.map(card).join("")}</div>
-  <p id="sem-produto" hidden>Nenhum produto encontrado. Tente outro termo ou limpe o filtro.</p>
+</div></section>`;
+  const palco = (id, cor, olho, nome, frase, itens, vt) => `<div class="exp-palco t-${cor}" id="${id}" data-de="${id}"${id === ativa ? "" : " hidden"}>
+    ${ANEIS}${BOLHAS}
+    <div class="wrap">
+      <div class="exp-palco-tx"><p class="eyebrow">${e(olho)}</p><h2>${e(nome)}</h2><p>${e(frase)}</p>${DIVISOR}<p class="toque">Toque em um produto para abrir a página completa dele.</p></div>
+      <div class="prateleira">${itens.map((p, k) => item(p, k, vt)).join("")}</div>
+    </div>
+  </div>`;
+  return `<section class="exp grande" id="explorador" data-exp data-inicial="${ativa}"><div class="wrap">
+  ${cab}
+  ${abas}
+</div>
+<div class="exp-palcos">
+  ${linhas.map((l) => palco(l.id, l.cor, `Linha ${l.n}`, l.nome, l.frase, l.itens, true)).join("")}
+  ${ambs.map((a) => palco(`amb-${a.id}`, "areia", "Limpeza por ambiente", a.nome, a.frase, a.itens, false)).join("")}
 </div></section>`;
 }
 
+function listaProdutos(produtos) {
+  return `<section class="pg-topo exp-topo"><div class="wrap">
+  <p class="eyebrow verm">Catálogo DULAR</p>
+  <h1>Produtos para a casa inteira.</h1>
+  <p class="lead">Escolha a linha e, depois, o produto. Cada um abre a sua página completa, com as embalagens, o modo de uso e os documentos.</p>
+</div></section>
+${explorador(produtos)}`;
+}
+
 function produto(p, produtos = []) {
-  const linhas = [["Categoria", p.tipo]];
-  if (p.versoes.length) linhas.push(["Versões", p.versoes.join(", ")]);
-  linhas.push(["Embalagens", p.emb.length ? p.emb.join(" e ") : "Consulte o comercial"]);
-  const amb = ambientesDe(p.slug);
-  if (amb.length) linhas.push(["Ambientes", amb.map((a) => a.nome).join(", ")]);
-  const irmaos = produtos.filter((x) => x.cat === p.cat && x.slug !== p.slug);
-  const mais = irmaos.length ? `<section class="mais-linha"><div class="wrap"><div class="cab"><div><p class="eyebrow verm">Linha ${e(p.cat)}</p><h2>Mais produtos desta linha.</h2></div><a class="btn linha" href="/produtos/">Ver o catálogo</a></div><div class="trilho">${irmaos.map(card).join("")}</div></div></section>` : "";
-  if (p.reg && p.anvisa) linhas.push([p.reg + " na Anvisa", p.anvisa]);
-  const docs = [];
-  if (p.fds) docs.push(`<div class="doc"><span>Ficha com Dados de Segurança (${e(p.fds)})</span><a class="tag" href="/contato/">Solicitar PDF</a></div>`);
-  if (p.ficha) docs.push(`<div class="doc"><span>Ficha técnica</span><a class="tag" href="/contato/">Solicitar PDF</a></div>`);
+  const l = linhaDe(p), vars = VARIANTES[p.slug] || [], docs = DOCS[p.slug] || [], amb = ambientesDe(p.slug), t = p.tec || {};
+  const f0 = vars[0] ? vars[0].f : fotoDe(p);
+  const principal = f0
+    ? img(f0, `${p.nome} DULAR${vars[0] && rotVar(vars[0]) ? ", " + rotVar(vars[0]) : ""}`, ` fetchpriority="high" data-foto style="view-transition-name:p-${p.slug}"`).replace(' loading="lazy"', "")
+    : `<span class="sem-foto"><b>${e(p.nome)}</b><small>Foto em produção</small></span>`;
+  const minis = vars.length > 1 ? `<div class="pp-minis" role="group" aria-label="Embalagens e versões de ${e(p.nome)}">${vars.map((v, i) => `<button type="button" class="pp-mini" data-var="${v.f}" data-w="${FOTOS[v.f][0]}" data-h="${FOTOS[v.f][1]}" data-rot="${e(rotVar(v))}" aria-pressed="${i === 0}">${img(v.f, "")}<span>${e(rotVar(v))}</span></button>`).join("")}</div>` : "";
+  const fatos = [["Categoria", p.tipo]];
+  if (p.emb.length) fatos.push(["Embalagens", p.emb.join(", ")]);
+  if (p.versoes.length) fatos.push(["Versões", p.versoes.join(", ")]);
+  if (t.ativo) fatos.push(["Princípio ativo", t.ativo]);
+  if (t.ph) fatos.push(["pH", t.ph]);
+  if (t.aspecto) fatos.push(["Aspecto", t.aspecto]);
+  if (t.cor) fatos.push(["Cor", t.cor]);
+  if (t.odor) fatos.push(["Odor", t.odor]);
+  if (t.validade) fatos.push(["Validade", `${t.validade} a partir da fabricação`]);
+  if (p.reg && p.anvisa) fatos.push([`${p.reg} na Anvisa`, p.anvisa]);
+  const grupos = [];
+  for (const v of vars) { const k = v.v || ""; let g = grupos.find((x) => x.k === k); if (!g) grupos.push(g = { k, itens: [] }); g.itens.push(v); }
+  const familia = vars.length > 1 ? `<section class="pp-familia"><div class="wrap">
+  <div class="cab"><div><p class="eyebrow verm">Embalagens</p><h2>${grupos.length > 1 ? "Cada versão, em cada tamanho." : "Todos os tamanhos, lado a lado."}</h2></div></div>
+  <div class="pp-grupos${grupos.length > 1 ? " varios" : ""}">${grupos.map((g) => `<div class="pp-grupo"${g.k ? ` role="group" aria-label="${e(g.k)}"` : ""}>${g.k ? `<h3>${e(g.k)}</h3>` : ""}<div class="pp-fila">${g.itens.map((v) => `<button type="button" class="pp-tam" data-var="${v.f}" data-sobe aria-label="Ver ${e(p.nome)} ${e(rotVar(v))} em destaque"><span class="im">${img(v.f, `${p.nome} DULAR ${rotVar(v)}`, ` style="--h:${FOTOS[v.f][1]}"`)}</span><b>${e(v.emb || v.v || "")}</b>${v.nota ? `<small>${e(v.nota)}</small>` : ""}</button>`).join("")}</div></div>`).join("")}</div>
+  ${TRES}
+</div></section>` : "";
+  const grade = p.grade ? `<section class="pp-grade"><div class="wrap">
+  <div class="cab"><div><p class="eyebrow verm">Tamanhos</p><h2>Capacidades e quantidades.</h2></div></div>
+  <div class="tabela"><table><thead><tr><th scope="col">Capacidade</th><th scope="col">Linha</th><th scope="col">Quantidade por pacote</th></tr></thead><tbody>${p.grade.map((r) => `<tr>${r.map((c) => `<td>${e(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+</div></section>` : "";
+  const calc = p.dil ? `<div class="calc" data-calc data-ml="${p.dil.ml}" data-l="${p.dil.litros}" data-nome="${e(p.nome)}">
+      <b>Calculadora de diluição</b>
+      <p>Medida do rótulo para ${e(p.dil.uso)}: ${p.dil.ml} ml de produto para cada ${p.dil.litros} ${p.dil.litros === 1 ? "litro" : "litros"} de água.</p>
+      <label>Quantos litros de água você vai usar? <input type="number" min="1" max="200" step="1" value="${p.dil.litros}" inputmode="numeric" data-calc-l></label>
+      <output data-calc-r aria-live="polite">${p.dil.ml} ml de ${e(p.nome)}</output>
+    </div>` : "";
+  const uso = p.ind || p.uso ? `<section class="pp-uso"><div class="wrap pp-duas">
+  ${p.ind ? `<div class="pp-bloco"><p class="eyebrow verm">Para que serve</p><h2>Indicações.</h2><p>${e(p.ind)}</p>${amb.length ? `<div class="notas">${amb.map((a) => `<span>${e(a.nome)}</span>`).join("")}</div>` : ""}</div>` : ""}
+  ${p.uso ? `<div class="pp-bloco"><p class="eyebrow verm">Passo a passo</p><h2>Modo de uso.</h2><p>${e(p.uso)}</p>${calc}<p class="mini">Leia sempre as instruções do rótulo antes de usar.</p></div>` : ""}
+</div></section>` : "";
+  const cuidados = p.prec ? `<section class="pp-cuidados"><div class="wrap"><div class="pp-aviso"><p class="eyebrow">Cuidados</p><h2>Use com segurança.</h2><p>${e(p.prec)}</p></div></div></section>` : "";
+  const documentos = `<section class="pp-docs"><img class="marca-dagua" src="/assets/logo.svg" alt="" width="151" height="88" loading="lazy" aria-hidden="true"><div class="wrap">
+  <div class="cab"><div><p class="eyebrow verm">Documentos</p><h2>Ficha de segurança e ficha técnica.</h2>${p.reg && p.anvisa ? `<p>${e(p.reg)} na Anvisa: ${e(p.anvisa)}.</p>` : ""}</div></div>
+  <p class="nota" data-so-previa hidden style="margin-bottom:14px">Na prévia os PDFs não baixam. O download fica ativo no site publicado.</p>
+  ${docs.length ? `<ul class="pp-lista-docs">${docs.map((d) => `<li class="doc"><span><b>${e(d.titulo)}</b><small>PDF · ${peso(d.kb)}</small></span><a class="tag baixar" href="/assets/docs/${d.arq}" download data-doc>Baixar PDF</a></li>`).join("")}</ul>` : `<p class="nota">Os documentos deste produto são enviados sob consulta. <a href="/contato/">Peça pelo formulário de contato</a>.</p>`}
+</div></section>`;
   const video = existsSync(`assets/video/${p.slug}.mp4`)
     ? `<section class="video-produto"><div class="wrap"><p class="eyebrow verm">Veja em ação</p><h2>${e(p.nome)} em vídeo.</h2><video controls playsinline preload="metadata"${existsSync(`assets/video/${p.slug}.jpg`) ? ` poster="/assets/video/${p.slug}.jpg"` : ""}><source src="/assets/video/${p.slug}.mp4" type="video/mp4"></video></div></section>`
     : `<section class="video-produto" data-so-previa hidden><div class="wrap"><p class="eyebrow verm">Veja em ação</p><h2>${e(p.nome)} em vídeo.</h2><div class="video-vaga"><span>▶</span><p>Espaço reservado para o vídeo do produto. Este bloco só aparece na prévia e some do site enquanto não houver vídeo.</p></div></div></section>`;
-  return `<div class="sub-barra" data-sub><div class="wrap"><b>${e(p.nome)}</b><span>${e(p.cat)}</span><a class="btn cheio" href="/seja-distribuidor/">Quero revender</a></div></div><section class="pg-produto"><span class="fantasma" data-px="0.2" aria-hidden="true">${e(p.nome.split(" ")[0])}</span><div class="wrap">
-  <p class="migalha"><a href="/produtos/">Produtos</a> / ${e(p.nome)}</p>
-  <div class="duas" style="margin-top:18px">
-    <div class="foto-produto" data-tilt><span class="disco-p" data-px="0.1" aria-hidden="true"></span>${foto(p.slug, p.nome, ` fetchpriority="high" style="view-transition-name:p-${p.slug}"`).replace(' loading="lazy"', "") || `<span>${e(p.nome)}</span><small>Foto em produção</small>`}</div>
-    <div style="display:flex;flex-direction:column;gap:18px">
-      <div><p class="eyebrow" style="color:var(--vermelho)">${e(p.cat)}</p><h1>${e(p.nome)}</h1></div>
-      ${p.desc ? `<p class="lead-produto">${e(p.desc)}</p>` : ""}
-      <div class="ficha">${dl(linhas)}</div>
-      ${p.ind ? `<div class="bloco"><h2>Indicações</h2><p>${e(p.ind)}</p></div>` : ""}
-      ${p.uso ? `<div class="bloco"><h2>Modo de uso</h2><p>${e(p.uso)}</p><p class="mini">Leia sempre as instruções do rótulo antes de usar.</p></div>` : ""}
-      ${p.prec ? `<div class="bloco"><h2>Cuidados</h2><p class="nota">${e(p.prec)}</p></div>` : ""}
-      ${docs.length ? `<div><h2 style="font-size:22px;margin-bottom:10px">Documentos</h2><div class="docs">${docs.join("")}</div></div>` : ""}
-      <div class="acoes" style="margin-top:0"><a class="btn azul" href="/seja-distribuidor/">Pedir cotação</a><a class="btn linha" href="/contato/">Falar com o SAC</a></div>
+  return `${explorador(produtos, p)}
+<div class="sub-barra" data-sub><div class="wrap"><b>${e(p.nome)}</b><span>${e(p.cat)}</span><button type="button" class="btn vazado" data-ir="explorador">Trocar produto</button><a class="btn cheio" href="/seja-distribuidor/">Quero revender</a></div></div>
+<section class="pp-capa t-${l.cor}">
+  <div class="pp-capa-grade">
+    <div class="pp-cab"><p class="eyebrow">${e(p.cat)}</p><h1>${e(p.nome)}</h1></div>
+    <div class="pp-palco" data-tilt>${ANEIS}${BOLHAS}<span class="pp-arco" aria-hidden="true"></span><div class="pp-foto" data-px="-0.04">${principal}</div><p class="pp-legenda" data-legenda>${vars[0] && rotVar(vars[0]) ? e(rotVar(vars[0])) : ""}</p>${minis}</div>
+    <div class="pp-tx">
+      ${p.desc ? `<p class="pp-lead">${e(p.desc)}</p>` : ""}
+      ${p.selos ? `<ul class="pp-selos" aria-label="Destaques do rótulo">${p.selos.map((s) => `<li>${e(s)}</li>`).join("")}</ul>` : ""}
+      ${p.rodape ? `<p class="pp-rodape">${e(p.rodape)}</p>` : ""}
+      <div class="acoes"><a class="btn pp-b1" href="/onde-encontrar/">Onde encontrar</a><a class="btn pp-b2" href="/seja-distribuidor/">Quero revender</a></div>
     </div>
   </div>
+  <svg class="pp-onda" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46c180-34 380-44 600-22s420 54 620 40 160-30 220-40v56H0z"/></svg>
+</section>
+<section class="pp-fatos"><div class="wrap">
+  <div class="cab"><div><p class="eyebrow verm">Ficha rápida</p><h2>${e(p.nome)} em detalhes.</h2></div></div>
+  <dl class="pp-grade-fatos">${fatos.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join("")}</dl>
 </div></section>
-${video}${mais}`;
+${familia}${grade}${uso}${cuidados}${documentos}${video}
+<section class="pp-fim t-${l.cor}"><div class="wrap">
+  <h2>Quer ${e(p.nome)} DULAR?</h2>
+  <div class="pp-fim-grade">
+    <a class="pp-fim-cartao" href="/onde-encontrar/"><span class="eyebrow">Para a sua casa</span><b>Veja onde encontrar</b><small>Busque pelo seu CEP.</small></a>
+    <a class="pp-fim-cartao" href="/seja-distribuidor/"><span class="eyebrow">Para o seu negócio</span><b>Peça uma cotação</b><small>Pedido mínimo, tabela e prazo.</small></a>
+  </div>
+  <button type="button" class="btn pp-voltar" data-ir="explorador">Escolher outro produto</button>
+</div></section>`;
 }
 
 function biblioteca(produtos) {
-  const linhas = produtos.filter((p) => p.fds).map((p) => `<tr data-busca="${e((p.nome + " " + p.fds + " " + p.anvisa).toLowerCase())}">
-    <td><a href="/produtos/${e(p.slug)}/">${e(p.nome)}</a></td><td>${e(p.fds)}</td><td>${p.ficha ? "Disponível" : "Sob consulta"}</td><td>${e(p.reg && p.anvisa ? p.reg + " " + p.anvisa : p.reg || "Sob consulta")}</td></tr>`);
+  const de = (p, tipo) => (DOCS[p.slug] || []).filter((d) => d.tipo === tipo);
+  const linhas = produtos.filter((p) => p.fds || (DOCS[p.slug] || []).length).map((p) => {
+    const fds = de(p, "FDS"), ft = de(p, "Ficha técnica");
+    const versao = (d) => d.titulo.includes("(") ? d.titulo.slice(d.titulo.indexOf("(") + 1, -1) : "Ficha";
+    return `<tr data-busca="${e((p.nome + " " + p.fds + " " + p.anvisa).toLowerCase())}">
+    <td><a href="/produtos/${e(p.slug)}/">${e(p.nome)}</a></td>
+    <td>${fds.length ? fds.map((d) => `<a class="tag baixar" href="/assets/docs/${d.arq}" download data-doc aria-label="Baixar a ${e(p.fds)} de ${e(p.nome)} em PDF">${e(p.fds)} · PDF</a>`).join(" ") : e(p.fds || "Sob consulta")}</td>
+    <td>${ft.length ? ft.map((d) => `<a class="tag baixar" href="/assets/docs/${d.arq}" download data-doc aria-label="Baixar a ficha técnica de ${e(p.nome)}${versao(d) === "Ficha" ? "" : " " + e(versao(d))} em PDF">${e(versao(d))} · PDF</a>`).join(" ") : "Sob consulta"}</td>
+    <td>${e(p.reg && p.anvisa ? p.reg + " " + p.anvisa : p.reg || "Sob consulta")}</td></tr>`;
+  });
   return `<section><div class="wrap">
   <div class="cab"><div><h1>Biblioteca técnica</h1><p>Fichas com Dados de Segurança (FDS), fichas técnicas e situação na Anvisa de cada produto, para compradores, fiscais e processos de licitação.</p></div>
   <input type="search" class="busca" id="busca-doc" placeholder="Buscar por produto ou código" aria-label="Buscar documento"></div>
-  <div class="tabela"><table><thead><tr><th>Produto</th><th>FDS</th><th>Ficha técnica</th><th>Anvisa</th></tr></thead><tbody id="linhas-doc">${linhas.join("")}</tbody></table></div>
-  <p class="nota" style="margin-top:16px">Precisa de um documento em PDF? <a href="/contato/">Peça pelo formulário de contato</a> e informe o produto.</p>
+  <div class="tabela"><table><thead><tr><th scope="col">Produto</th><th scope="col">FDS</th><th scope="col">Ficha técnica</th><th scope="col">Anvisa</th></tr></thead><tbody id="linhas-doc">${linhas.join("")}</tbody></table></div>
+  <p class="nota" data-so-previa hidden style="margin-top:16px">Na prévia os PDFs não baixam. O download fica ativo no site publicado.</p>
+  <p class="nota" style="margin-top:16px">Precisa de outro documento? <a href="/contato/">Peça pelo formulário de contato</a> e informe o produto.</p>
 </div></section>`;
 }
 
@@ -710,7 +825,7 @@ const sobre = () => `<section class="pg-topo historia-topo"><span class="fantasm
 </div></section>
 <section class="historia"><div class="wrap">
   <div class="marcos">
-    <div data-rev><span>1988</span><h3>O começo</h3><p>A DULAR começa a fabricar produtos de limpeza em Minas Gerais.</p></div>
+    <div data-rev><span>1988</span><h2 class="so-leitor">A trajetória da DULAR</h2><h3>O começo</h3><p>A DULAR começa a fabricar produtos de limpeza em Minas Gerais.</p></div>
     <div data-rev><span>Hoje</span><h3>Estrutura própria</h3><p>Fábrica, centro de distribuição e frota reunidos em Ribeirão das Neves, na Grande Belo Horizonte.</p></div>
     <div data-rev><span>MG e ES</span><h3>Onde estamos</h3><p>Produtos nas redes de supermercado, no atacado e no atacarejo de Minas Gerais e do Espírito Santo.</p></div>
   </div>
@@ -757,25 +872,30 @@ const sobre = () => `<section class="pg-topo historia-topo"><span class="fantasm
 const trabalhe = () => `<section class="pg-topo"><div class="wrap">
   <p class="eyebrow verm">Trabalhe Conosco</p>
   <h1>Venha cuidar da casa de muita gente.</h1>
-  <p class="lead">A DULAR é uma indústria mineira com fábrica, centro de distribuição e frota próprios. Se você quer crescer com a gente, deixe o seu contato.</p>
+  <p class="lead">A DULAR é uma indústria mineira com fábrica, centro de distribuição e frota próprios. Se você quer crescer com a gente, envie o seu currículo.</p>
 </div></section>
 <section><div class="wrap duas">
   <div class="texto">
     <h2>Áreas da empresa</h2>
     <div class="areas"><span>Produção</span><span>Qualidade</span><span>Logística e entrega</span><span>Comercial</span><span>Administrativo</span></div>
     <h2>Como funciona</h2>
-    <ol class="lista-passos"><li>Você preenche o formulário e conta a área em que quer trabalhar.</li><li>O seu cadastro fica guardado por até 12 meses.</li><li>Quando surgir uma vaga com o seu perfil, a DULAR entra em contato.</li></ol>
-    <p class="mini">Tem currículo ou perfil publicado na internet? Cole o link na mensagem. Os seus dados são usados só para processos seletivos, conforme a <a href="/privacidade/">política de privacidade</a>.</p>
+    <ol class="lista-passos"><li>Você preenche o formulário e envia o seu currículo.</li><li>O seu cadastro fica guardado por até 12 meses.</li><li>Quando surgir uma vaga com o seu perfil, a DULAR entra em contato.</li></ol>
+    <p class="mini">O currículo pode ser um arquivo PDF, DOC ou DOCX de até 5 MB, ou um link do Google Drive. Os seus dados são usados só para processos seletivos, conforme a <a href="/privacidade/">política de privacidade</a>.</p>
   </div>
-  ${formulario("contatos", [
-    `<input type="hidden" name="motivo" value="Trabalhe conosco">`,
-    campo("t-nome", "Nome completo", { nome: "nome", obrigatorio: true, max: 120 }),
-    campo("t-tel", "Telefone ou WhatsApp", { nome: "telefone", tipo: "tel", obrigatorio: true, max: 30 }),
-    campo("t-email", "E-mail", { nome: "email", tipo: "email" }),
-    campo("t-cidade", "Cidade", { nome: "cidade", obrigatorio: true, max: 120 }),
+  ${formulario("candidaturas", [
+    campo("t-nome", "Nome completo", { nome: "nome", obrigatorio: true, max: 120, auto: "name" }),
+    campo("t-email", "E-mail", { nome: "email", tipo: "email", obrigatorio: true, auto: "email" }),
+    campo("t-tel", "Telefone ou WhatsApp", { nome: "telefone", tipo: "tel", obrigatorio: true, max: 30, auto: "tel" }),
+    campo("t-cidade", "Cidade", { nome: "cidade", obrigatorio: true, max: 120, auto: "address-level2" }),
     campo("t-uf", "Estado", { nome: "uf", opcoes: UFS }),
-    campo("t-msg", "Área de interesse e um resumo da sua experiência", { nome: "mensagem", tipo: "area", inteiro: true, obrigatorio: true, max: 3000 }),
-  ], "Enviar cadastro")}
+    campo("t-area", "Área de interesse", { nome: "area", obrigatorio: true, opcoes: ["Produção", "Qualidade", "Logística e entrega", "Comercial", "Administrativo", "Outra"] }),
+    `<fieldset class="campo inteiro curriculo"><legend>Currículo</legend>
+      <div class="campo"><label for="t-arquivo">Arquivo em PDF, DOC ou DOCX, até 5 MB</label><input id="t-arquivo" name="arquivo" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
+      <div class="campo"><label for="t-link">Ou cole o link do currículo no Google Drive</label><input id="t-link" name="curriculo_link" type="url" inputmode="url" maxlength="300" placeholder="https://drive.google.com/..." autocomplete="off"></div>
+      <p class="mini">Envie o arquivo ou o link. Um dos dois é obrigatório.</p>
+    </fieldset>`,
+    campo("t-msg", "Resumo da sua experiência", { nome: "mensagem", tipo: "area", inteiro: true, max: 3000 }),
+  ], "Enviar cadastro", " data-curriculo")}
 </div></section>`;
 
 const contato = (produtos) => `<section><div class="wrap"><div class="duas">
@@ -784,14 +904,14 @@ const contato = (produtos) => `<section><div class="wrap"><div class="duas">
     <p>Escolha o motivo do contato e preencha o formulário. A mensagem chega direto à equipe responsável.</p>
     <p>Para dúvida ou reclamação sobre um produto, tenha a embalagem em mãos: o lote e a validade ficam impressos nela e ajudam a equipe a responder mais rápido.</p>
     <p class="mini">Em caso de ingestão ou contato do produto com os olhos, siga as orientações do rótulo e procure atendimento médico levando a embalagem.</p>
-    <div class="ficha">${dl([["SAC", "(31) 3627-8199 e 3627-7958"], ["E-mail", "sac@dularlimpeza.com.br"], ["Instagram", "@dularlimpeza"]])}</div>
+    <div class="ficha"><dl><dt>SAC</dt><dd>${FONES.map(([n, t]) => `<a href="tel:${t}">${n}</a>`).join(" e ")}</dd>${WHATS ? `<dt>WhatsApp</dt><dd><a href="https://wa.me/${WHATS}" rel="noopener">${WHATS_FMT}</a></dd>` : ""}<dt>E-mail</dt><dd><a href="mailto:sac@dularlimpeza.com.br">sac@dularlimpeza.com.br</a></dd><dt>Instagram</dt><dd><a href="https://www.instagram.com/dularlimpeza/" rel="noopener">@dularlimpeza</a></dd></dl></div>
   </div>
   ${formulario("contatos", [
     campo("c-motivo", "Motivo do contato", { nome: "motivo", obrigatorio: true, opcoes: ["Comprar para minha casa", "Mercado ou varejo", "Distribuidor ou licitação", "SAC", "Trabalhe conosco", "Outro"] }),
-    campo("c-nome", "Nome", { nome: "nome", obrigatorio: true, max: 120 }),
-    campo("c-tel", "Telefone ou WhatsApp", { nome: "telefone", tipo: "tel", obrigatorio: true, max: 30 }),
-    campo("c-email", "E-mail", { nome: "email", tipo: "email" }),
-    campo("c-cidade", "Cidade", { nome: "cidade", max: 120 }),
+    campo("c-nome", "Nome", { nome: "nome", obrigatorio: true, max: 120, auto: "name" }),
+    campo("c-tel", "Telefone ou WhatsApp", { nome: "telefone", tipo: "tel", obrigatorio: true, max: 30, auto: "tel" }),
+    campo("c-email", "E-mail", { nome: "email", tipo: "email", obrigatorio: true, auto: "email" }),
+    campo("c-cidade", "Cidade", { nome: "cidade", obrigatorio: true, max: 120, auto: "address-level2" }),
     campo("c-uf", "Estado", { nome: "uf", opcoes: UFS }),
     `<div class="campos campo inteiro" id="campos-sac" hidden>${campo("c-produto", "Produto", { nome: "produto", opcoes: produtos.map((p) => p.nome) })}${campo("c-lote", "Número do lote", { nome: "lote", max: 60 })}${campo("c-validade", "Data de validade", { nome: "validade", max: 20 })}</div>`,
     campo("c-msg", "Mensagem", { nome: "mensagem", tipo: "area", inteiro: true, max: 3000 }),
@@ -806,14 +926,14 @@ const parceiro = () => `<section><div class="wrap"><div class="duas">
     <div class="ficha"><h2 style="font-size:22px">O que você recebe</h2><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px"><li>Condições comerciais da sua região</li><li>Linha completa, da água sanitária ao amaciante</li><li>Documentação técnica de cada produto</li><li>Acompanhamento de um representante</li></ul></div>
   </div>
   ${formulario("parceiros_leads", [
-    campo("d-nome", "Nome", { nome: "nome", obrigatorio: true, max: 120 }),
-    campo("d-empresa", "Empresa", { nome: "empresa", obrigatorio: true }),
+    campo("d-nome", "Nome", { nome: "nome", obrigatorio: true, max: 120, auto: "name" }),
+    campo("d-empresa", "Empresa", { nome: "empresa", obrigatorio: true, auto: "organization" }),
     campo("d-cnpj", "CNPJ", { nome: "cnpj", max: 20 }),
     campo("d-perfil", "Perfil do negócio", { nome: "perfil", obrigatorio: true, opcoes: ["Distribuidor", "Atacadista", "Atacarejo", "Rede de supermercados", "Mercado ou loja", "Representante comercial"] }),
-    campo("d-cidade", "Cidade", { nome: "cidade", obrigatorio: true, max: 120 }),
+    campo("d-cidade", "Cidade", { nome: "cidade", obrigatorio: true, max: 120, auto: "address-level2" }),
     campo("d-uf", "Estado", { nome: "uf", obrigatorio: true, opcoes: UFS }),
-    campo("d-tel", "WhatsApp", { nome: "telefone", tipo: "tel", obrigatorio: true, max: 30 }),
-    campo("d-email", "E-mail", { nome: "email", tipo: "email" }),
+    campo("d-tel", "Telefone ou WhatsApp", { nome: "telefone", tipo: "tel", obrigatorio: true, max: 30, auto: "tel" }),
+    campo("d-email", "E-mail", { nome: "email", tipo: "email", obrigatorio: true, auto: "email" }),
     campo("d-msg", "Volume mensal estimado ou observações", { nome: "mensagem", tipo: "area", inteiro: true, max: 2000 }),
   ], "Quero receber as condições")}
 </div></div></section>
@@ -840,6 +960,8 @@ const privacidade = () => documento("Privacidade e cookies", `
 <ul>
 <li><b style="font-weight:500">Contato e SAC:</b> nome, telefone, e-mail, cidade, estado e mensagem, para responder à sua solicitação. Em atendimentos sobre produto, também o produto, o lote e a validade informados.</li>
 <li><b style="font-weight:500">Seja distribuidor:</b> nome, empresa, CNPJ, cidade, estado, perfil do negócio, telefone e e-mail, para o contato comercial que você pediu.</li>
+<li><b style="font-weight:500">Trabalhe Conosco:</b> nome, e-mail, telefone, cidade, estado, área de interesse e o currículo, enviado em arquivo ou por link, para processos seletivos. O cadastro fica guardado por até 12 meses.</li>
+<li><b style="font-weight:500">Onde encontrar:</b> o CEP digitado serve só para localizar a sua região no mapa. Ele é consultado em um serviço público de CEP e não fica guardado pela DULAR.</li>
 <li><b style="font-weight:500">Área do representante:</b> quando estiver disponível, nome, e-mail, empresa e região, para dar acesso a tabelas e materiais.</li>
 </ul>
 <p>Usamos esses dados com base no seu consentimento, dado ao enviar o formulário, e para atender a pedidos feitos por você. Não pedimos dados além do necessário para cada finalidade.</p>
@@ -899,6 +1021,8 @@ async function escrever(caminho, html) {
 
 const produtos = await carregarProdutos();
 BUSCA = produtos.map((p) => [p.slug, p.nome, p.cat, FOTOS[p.slug] ? 1 : 0]);
+const semRede = REDES.filter((r) => !r.url).map((r) => r.nome);
+if (semRede.length) console.log(`Redes sem endereço confirmado (ícone sem link): ${semRede.join(", ")}`);
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 await cp("assets", path.join(OUT, "assets"), { recursive: true });
@@ -925,9 +1049,9 @@ const paginas = [
 for (const p of produtos) {
   paginas.push([`/produtos/${p.slug}/`, {
     titulo: `${p.nome} | DULAR Produtos de Limpeza`,
-    descricao: p.desc || p.ind || `${p.nome} DULAR: ${p.tipo}. ${resumo(p)}.`,
+    descricao: (() => { const d = [p.desc, p.emb.length ? `Embalagens: ${p.emb.join(", ")}.` : "", p.ind].filter(Boolean).join(" "); return d.length > 158 ? d.slice(0, 155).replace(/\s+\S*$/, "") + "…" : d || `${p.nome} DULAR: ${p.tipo}.`; })(),
     corpo: produto(p, produtos), nav: "produtos",
-    schema: { "@context": "https://schema.org", "@type": "Product", name: `${p.nome} DULAR`, category: p.tipo, brand: { "@type": "Brand", name: "DULAR" }, ...(p.desc || p.ind ? { description: p.desc || p.ind } : {}), url: `${SITE_URL}/produtos/${p.slug}/` },
+    schema: { "@context": "https://schema.org", "@type": "Product", name: `${p.nome} DULAR`, category: p.tipo, brand: { "@type": "Brand", name: "DULAR" }, ...(p.desc || p.ind ? { description: p.desc || p.ind } : {}), url: `${SITE_URL}/produtos/${p.slug}/`, ...(fotoDe(p) ? { image: `${SITE_URL}/assets/img/${fotoDe(p)}.webp` } : {}) },
   }]);
 }
 for (const [caminho, dados] of paginas) await escrever(caminho, pagina({ caminho, ...dados }));

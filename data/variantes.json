@@ -1,0 +1,187 @@
+{
+ "agua-sanitaria": [
+  {
+   "f": "agua-sanitaria-1l",
+   "emb": "1 L"
+  },
+  {
+   "f": "agua-sanitaria-2l",
+   "emb": "2 L"
+  },
+  {
+   "f": "agua-sanitaria-5l",
+   "emb": "5 L"
+  }
+ ],
+ "super-cloro": [
+  {
+   "f": "super-cloro-1l",
+   "emb": "1 L"
+  },
+  {
+   "f": "super-cloro-2l",
+   "emb": "2 L"
+  },
+  {
+   "f": "super-cloro-5l",
+   "emb": "5 L"
+  }
+ ],
+ "desinfetante": [
+  {
+   "f": "desinfetante",
+   "emb": "2 L",
+   "v": "Floral"
+  },
+  {
+   "f": "desinfetante-floral-5l",
+   "emb": "5 L",
+   "v": "Floral"
+  },
+  {
+   "f": "desinfetante-lavanda-5l",
+   "emb": "5 L",
+   "v": "Lavanda"
+  },
+  {
+   "f": "desinfetante-capim-limao-5l",
+   "emb": "5 L",
+   "v": "Capim-limão"
+  },
+  {
+   "f": "desinfetante-eucalipto-5l",
+   "emb": "5 L",
+   "v": "Eucalipto"
+  }
+ ],
+ "amaciante-de-roupas": [
+  {
+   "f": "amaciante-de-roupas",
+   "emb": "2 L",
+   "v": "Azul Intenso"
+  },
+  {
+   "f": "amaciante-azul-intenso-5l",
+   "emb": "5 L",
+   "v": "Azul Intenso"
+  },
+  {
+   "f": "amaciante-carinho",
+   "emb": "2 L",
+   "v": "Carinho"
+  },
+  {
+   "f": "amaciante-carinho-5l",
+   "emb": "5 L",
+   "v": "Carinho"
+  },
+  {
+   "f": "amaciante-encanto",
+   "emb": "2 L",
+   "v": "Encanto"
+  },
+  {
+   "f": "amaciante-encanto-5l",
+   "emb": "5 L",
+   "v": "Encanto"
+  },
+  {
+   "f": "amaciante-tradicional",
+   "emb": "2 L",
+   "v": "Tradicional"
+  },
+  {
+   "f": "amaciante-tradicional-5l",
+   "emb": "5 L",
+   "v": "Tradicional"
+  }
+ ],
+ "detergente-lava-loucas": [
+  {
+   "f": "detergente-lava-loucas-neutro-5l",
+   "emb": "5 L",
+   "v": "Neutro"
+  },
+  {
+   "f": "detergente-lava-loucas-clear-5l",
+   "emb": "5 L",
+   "v": "Clear"
+  }
+ ],
+ "limpa-tudo": [
+  {
+   "f": "limpa-tudo-1l",
+   "emb": "1 L"
+  },
+  {
+   "f": "limpa-tudo",
+   "emb": "5 L"
+  }
+ ],
+ "sabonete-liquido-erva-doce": [
+  {
+   "f": "sabonete-liquido-erva-doce-2l",
+   "emb": "2 L"
+  },
+  {
+   "f": "sabonete-liquido-erva-doce-5l",
+   "emb": "5 L"
+  }
+ ],
+ "sabonete-liquido-neutro": [
+  {
+   "f": "sabonete-liquido-neutro-2l",
+   "emb": "2 L"
+  },
+  {
+   "f": "sabonete-liquido-neutro-5l",
+   "emb": "5 L"
+  }
+ ],
+ "sabonete-liquido-pessego": [
+  {
+   "f": "sabonete-liquido-pessego",
+   "emb": "2 L"
+  }
+ ],
+ "lava-roupas-liquido": [
+  {
+   "f": "lava-roupas-liquido",
+   "emb": "3 L",
+   "v": "Multiblue"
+  }
+ ],
+ "lava-roupas-de-coco": [
+  {
+   "f": "lava-roupas-de-coco",
+   "emb": "1 L"
+  }
+ ],
+ "limpa-aluminio": [
+  {
+   "f": "limpa-aluminio",
+   "emb": "500 ml"
+  }
+ ],
+ "acido-muriatico": [
+  {
+   "f": "acido-muriatico",
+   "emb": "1 L"
+  }
+ ],
+ "limpador-perfumado": [
+  {
+   "f": "limpador-perfumado",
+   "emb": "2 L",
+   "v": "Flor de Rubi"
+  }
+ ],
+ "saco-de-lixo": [
+  {
+   "f": "saco-de-lixo",
+   "emb": "50 L",
+   "v": "Reforçado",
+   "nota": "30 unidades · 63 cm x 80 cm"
+  }
+ ]
+}

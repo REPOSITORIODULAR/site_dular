@@ -1,0 +1,188 @@
+{
+ "acido-muriatico": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-002)",
+   "arq": "fds-002-acido-muriatico.pdf",
+   "kb": 434
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-acido-muriatico.pdf",
+   "kb": 187
+  }
+ ],
+ "super-cloro": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-004)",
+   "arq": "fds-004-super-cloro.pdf",
+   "kb": 614
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-super-cloro.pdf",
+   "kb": 224
+  }
+ ],
+ "agua-sanitaria": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-007)",
+   "arq": "fds-007-agua-sanitaria.pdf",
+   "kb": 651
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-agua-sanitaria.pdf",
+   "kb": 185
+  }
+ ],
+ "desinfetante": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-011)",
+   "arq": "fds-011-desinfetante.pdf",
+   "kb": 667
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-desinfetante.pdf",
+   "kb": 230
+  }
+ ],
+ "limpa-aluminio": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-012)",
+   "arq": "fds-012-limpa-aluminio.pdf",
+   "kb": 1114
+  }
+ ],
+ "amaciante-de-roupas": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-013)",
+   "arq": "fds-013-amaciante-de-roupas.pdf",
+   "kb": 663
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-amaciante-de-roupas.pdf",
+   "kb": 230
+  }
+ ],
+ "detergente-lava-loucas": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-015)",
+   "arq": "fds-015-detergente-lava-loucas.pdf",
+   "kb": 425
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica (Neutro)",
+   "arq": "ficha-tecnica-detergente-lava-loucas-neutro.pdf",
+   "kb": 234
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica (Clear)",
+   "arq": "ficha-tecnica-detergente-lava-loucas-clear.pdf",
+   "kb": 234
+  }
+ ],
+ "lava-roupas-liquido": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-016)",
+   "arq": "fds-016-lava-roupas-liquido.pdf",
+   "kb": 672
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica (Multiblue)",
+   "arq": "ficha-tecnica-lava-roupas-liquido-multiblue.pdf",
+   "kb": 232
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica (Multigreen)",
+   "arq": "ficha-tecnica-lava-roupas-liquido-multigreen.pdf",
+   "kb": 232
+  }
+ ],
+ "lava-roupas-de-coco": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-017)",
+   "arq": "fds-017-lava-roupas-de-coco.pdf",
+   "kb": 667
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-lava-roupas-de-coco.pdf",
+   "kb": 231
+  }
+ ],
+ "limpador-perfumado": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-018)",
+   "arq": "fds-018-limpador-perfumado.pdf",
+   "kb": 713
+  }
+ ],
+ "limpa-tudo": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-019)",
+   "arq": "fds-019-limpa-tudo.pdf",
+   "kb": 668
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-limpa-tudo.pdf",
+   "kb": 242
+  }
+ ],
+ "amaciante-concentrado": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-020)",
+   "arq": "fds-020-amaciante-concentrado.pdf",
+   "kb": 708
+  }
+ ],
+ "sabonete-liquido-erva-doce": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-021)",
+   "arq": "fds-021-sabonete-liquido-erva-doce.pdf",
+   "kb": 306
+  }
+ ],
+ "sabonete-liquido-neutro": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-022)",
+   "arq": "fds-022-sabonete-liquido-neutro.pdf",
+   "kb": 285
+  }
+ ],
+ "sabonete-liquido-pessego": [
+  {
+   "tipo": "FDS",
+   "titulo": "Ficha com Dados de Segurança (FDS-023)",
+   "arq": "fds-023-sabonete-liquido-pessego.pdf",
+   "kb": 349
+  }
+ ]
+}

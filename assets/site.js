@@ -77,25 +77,45 @@
   }
 
   // Envio dos formulários para o Supabase. O banco só aceita inserção, nunca leitura.
+  // Nome, e-mail, telefone e cidade são obrigatórios em todos; o Trabalhe Conosco leva o currículo em arquivo ou link.
+  var TIPOS = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
   document.querySelectorAll("form[data-tabela]").forEach(function (form) {
     var status = form.querySelector(".status");
     var botao = form.querySelector('button[type="submit"]');
+    var tabela = form.getAttribute("data-tabela");
+    var comCurriculo = form.hasAttribute("data-curriculo");
     var aberto = Date.now();
+    var erro = function (texto, campo) {
+      status.classList.add("erro");
+      status.textContent = texto;
+      if (campo) { campo.setAttribute("aria-invalid", "true"); campo.focus(); }
+    };
+    form.addEventListener("input", function (ev) { if (ev.target.removeAttribute) ev.target.removeAttribute("aria-invalid"); });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       status.classList.remove("erro");
       if (!form.checkValidity()) {
-        status.classList.add("erro");
-        status.textContent = "Preencha os campos obrigatórios e marque a concordância para enviar.";
         var invalido = form.querySelector(":invalid");
-        if (invalido) invalido.focus();
+        var nomeCampo = invalido && invalido.id ? form.querySelector('label[for="' + invalido.id + '"]') : null;
+        erro(invalido && invalido.name === "consentimento" ? "Marque a concordância com a política de privacidade para enviar."
+          : "Confira o campo " + (nomeCampo ? '"' + nomeCampo.textContent.replace(" (opcional)", "") + '"' : "em destaque") + ". Nome, e-mail, telefone e cidade são obrigatórios.", invalido);
         return;
       }
-      var dados = {};
+      var tel = form.querySelector('input[type="tel"]');
+      if (tel && tel.value.replace(/\D/g, "").length < 10) { erro("Informe o telefone com o DDD.", tel); return; }
+      var dados = {}, arquivo = null;
       new FormData(form).forEach(function (valor, nome) {
-        var v = String(valor).trim();
+        if (typeof valor !== "string") { if (valor && valor.size) arquivo = valor; return; }
+        var v = valor.trim();
         if (v) dados[nome] = v;
       });
+      var ext = arquivo ? (arquivo.name.split(".").pop() || "").toLowerCase() : "";
+      if (comCurriculo) {
+        if (!arquivo && !dados.curriculo_link) { erro("Envie o currículo em arquivo ou cole o link do Google Drive.", form.querySelector('[name="arquivo"]')); return; }
+        if (arquivo && !TIPOS[ext]) { erro("O currículo precisa ser um arquivo PDF, DOC ou DOCX.", form.querySelector('[name="arquivo"]')); return; }
+        if (arquivo && arquivo.size > 5 * 1024 * 1024) { erro("O arquivo passa de 5 MB. Envie um arquivo menor ou cole o link.", form.querySelector('[name="arquivo"]')); return; }
+        if (dados.curriculo_link && !/^https?:\/\/\S+$/i.test(dados.curriculo_link)) { erro("O link do currículo precisa começar com https://", form.querySelector('[name="curriculo_link"]')); return; }
+      }
       // Campo-isca: pessoas não o veem; robôs costumam preenchê-lo.
       if (dados.site || Date.now() - aberto < 3000) {
         status.textContent = "Mensagem enviada. Obrigado pelo contato.";
@@ -104,27 +124,41 @@
       }
       delete dados.site;
       dados.consentimento = true;
-      if (form.getAttribute("data-tabela") === "contatos" && dados.motivo !== "SAC") {
+      if (tabela === "contatos" && dados.motivo !== "SAC") {
         delete dados.produto; delete dados.lote; delete dados.validade;
       }
       if (cfg.previa) {
-        status.textContent = "Prévia do site: aqui o envio está desligado. No site publicado, a mensagem chega à equipe da DULAR.";
+        status.textContent = "Prévia do site: aqui o envio está desligado. No site publicado, " + (comCurriculo ? "o cadastro e o currículo chegam" : "a mensagem chega") + " à equipe da DULAR.";
         return;
       }
       botao.disabled = true;
-      status.textContent = "Enviando...";
-      fetch(cfg.url + "/rest/v1/" + form.getAttribute("data-tabela"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: cfg.chave, Prefer: "return=minimal" },
-        body: JSON.stringify(dados)
+      status.textContent = arquivo ? "Enviando o currículo..." : "Enviando...";
+      var antes = Promise.resolve();
+      if (comCurriculo && arquivo) {
+        var id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+        var caminho = "site/" + new Date().toISOString().slice(0, 7) + "/" + id + "." + ext;
+        antes = fetch(cfg.url + "/storage/v1/object/curriculos/" + caminho, {
+          method: "POST",
+          headers: { apikey: cfg.chave, "Content-Type": TIPOS[ext], "x-upsert": "false" },
+          body: arquivo
+        }).then(function (r) {
+          if (!r.ok) throw new Error("arquivo " + r.status);
+          dados.curriculo_arquivo = caminho;
+        });
+      }
+      antes.then(function () {
+        return fetch(cfg.url + "/rest/v1/" + tabela, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: cfg.chave, Prefer: "return=minimal" },
+          body: JSON.stringify(dados)
+        });
       }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
-        status.textContent = "Mensagem enviada. O time da DULAR retorna pelo contato informado.";
+        status.textContent = comCurriculo ? "Cadastro enviado. Quando surgir uma vaga com o seu perfil, a DULAR entra em contato." : "Mensagem enviada. O time da DULAR retorna pelo contato informado.";
         form.reset();
         if (camposSac) camposSac.hidden = true;
       }).catch(function () {
-        status.classList.add("erro");
-        status.textContent = "Não foi possível enviar agora. Tente de novo em instantes ou ligue para (31) 3627-8199.";
+        erro("Não foi possível enviar agora. Tente de novo em instantes ou ligue para (31) 3627-8199.");
       }).then(function () { botao.disabled = false; });
     });
   });

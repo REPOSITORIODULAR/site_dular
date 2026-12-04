@@ -17,7 +17,7 @@ async function paginas(dir, base = "/") {
 const todas = (await paginas("dist")).sort((a, b) => (a[0] === "/" ? -1 : b[0] === "/" ? 1 : a[0].localeCompare(b[0])));
 const rotas = new Map(todas.map(([c]) => [c, nomeDe(c)]));
 const ligar = (html) => html
-  .replace(/href="\/([^"#]*)(#[^"]*)?"/g, (m, c, h) => h ? `href="${h}"` : rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}"` : m)
+  .replace(/href="\/([^"#]*)(#[^"]*)?"/g, (m, c, h) => h === "#explorador" && rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}" data-fica` : h ? `href="${h}"` : rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}"` : m)
   .replace(/(src|href)="\/assets\//g, '$1="assets/');
 
 let casca = "", vistas = "", titulos = {};
@@ -28,18 +28,19 @@ for (const [c, arq] of todas) {
   const [antes, resto] = html.split('<main id="conteudo">');
   const [miolo, depois] = resto.split("</main>");
   if (c === "/") casca = [antes, depois];
-  vistas += `<div data-rota="${nome}"${c === "/" ? "" : " hidden"}>${nome === "trabalhe-conosco" ? miolo.replace(/contatos-site/g, "contatos-site-2") : miolo}</div>\n`;
+  vistas += `<div data-rota="${nome}"${c === "/" ? "" : " hidden"}>${miolo}</div>\n`;
 }
 const roteador = `<script>
 (function(){
   var titulos=${JSON.stringify(titulos)};
-  var primeira=true;
+  var primeira=true, ficar=false;
+  document.addEventListener("click",function(ev){var a=ev.target.closest?ev.target.closest("a[data-fica]"):null; ficar=!!a;},true);
   var nav={"inicio":"inicio","produtos":"produtos","nossa-historia":"nossa-historia","trabalhe-conosco":"trabalhe-conosco","contato":"contato","representante":"representante"};
   function mostrar(){
     var h=(location.hash||"").replace("#","")||"inicio", alvo=null;
     var vista=document.querySelector('[data-rota="'+h+'"]');
     if(!vista){ alvo=document.getElementById(h); vista=alvo&&alvo.closest("[data-rota]"); if(!vista){ if(alvo) return; vista=document.querySelector('[data-rota="inicio"]'); } }
-    var trocar=function(){document.querySelectorAll("[data-rota]").forEach(function(v){v.hidden=v!==vista;});if(alvo) alvo.scrollIntoView(); else window.scrollTo({top:0,left:0,behavior:"instant"});};
+    var trocar=function(){document.querySelectorAll("[data-rota]").forEach(function(v){v.hidden=v!==vista;});var exp=ficar&&vista.querySelector("[data-exp]"); ficar=false; if(alvo) alvo.scrollIntoView(); else if(exp) exp.scrollIntoView({behavior:"instant",block:"start"}); else window.scrollTo({top:0,left:0,behavior:"instant"});};
     if(document.startViewTransition&&primeira===false&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){ var vt=document.startViewTransition(trocar); if(vt&&vt.ready) vt.ready.catch(function(){}); } else trocar();
     primeira=false;
     var nome=vista.getAttribute("data-rota"), topo=nome.indexOf("produto-")===0?"produtos":nome;
@@ -54,11 +55,13 @@ const roteador = `<script>
 const saida = ligar(casca[0]).replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<meta property="og:[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, "")
   .replace("<title>", '<meta name="robots" content="noindex">\n<title>')
   + '<main id="conteudo">\n' + ligar(vistas) + "</main>"
-  + ligar(casca[1]).replace(/window\.DULAR=(\{.*?\});<\/script>/s, (m, j) => `window.DULAR=${JSON.stringify({ previa: true, produtos: JSON.parse(j).produtos || [], cidades: CIDADES }).replace(/</g, "\\u003c")};</script>`)
+  + ligar(casca[1]).replace(/window\.DULAR=(\{.*?\});<\/script>/s, (m, j) => `window.DULAR=${JSON.stringify({ ...JSON.parse(j), url: undefined, chave: undefined, previa: true, cidades: CIDADES }).replace(/</g, "\\u003c")};</script>`)
     .replace('<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>', '<p class="wrap" style="font-size:13px;padding-bottom:18px;color:#8D99B5">Prévia para aprovação. Os formulários estão desligados nesta versão.</p>\n<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>')
     .replace("</body>", roteador + "\n</body>");
 await rm("previa", { recursive: true, force: true });
 await mkdir("previa", { recursive: true });
 await cp("dist/assets", "previa/assets", { recursive: true });
+// Os PDFs da biblioteca técnica não entram na prévia: lá os documentos aparecem listados, sem download.
+await rm("previa/assets/docs", { recursive: true, force: true });
 await writeFile("previa/index.html", saida);
 console.log(`Prévia gerada em previa/ com ${todas.length} telas.`);

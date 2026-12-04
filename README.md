@@ -65,3 +65,14 @@ Basta salvar o arquivo em `assets/video/<slug>.mp4` (16:9) e gerar o site de nov
 ## Fotos dos produtos
 
 As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das fotos oficiais do Drive, feito com `ferramentas/recorte.py`). `data/fotos.json` guarda largura e altura de cada uma. Produto sem foto aparece com o nome no lugar da imagem.
+
+## Catálogo em seletor, documentos e formulários (dezembro de 2026)
+
+- **Produtos**: `/produtos/` abre com o seletor (linha ou ambiente) e a prateleira da linha escolhida. Cada produto tem a sua página, com o seletor compacto no topo e a página completa logo abaixo. O seletor e a página saem de `explorador()` e `produto()` em `build.mjs`; os comportamentos ficam em `assets/produtos.js`.
+- **Fotos por embalagem**: `data/variantes.json` liga cada produto às suas fotos (`f` é o nome do arquivo em `assets/img`, `emb` a embalagem, `v` a versão). `data/fotos.json` guarda largura e altura. Para incluir fotos novas: recorte com `ferramentas/recorte.py`, salve em `assets/img` e registre nos dois arquivos (o script `ferramentas/dados_0412.py` mostra o caminho completo).
+- **Dados técnicos**: `data/produtos.json` leva, além dos textos, `tec` (aspecto, cor, odor, pH, princípio ativo e validade, tirados das fichas técnicas e FDS), `selos` (frases do rótulo), `dil` (diluição do rótulo, usada na calculadora) e `grade` (tabela de tamanhos).
+- **Documentos**: os PDFs de FDS e ficha técnica ficam em `assets/docs` e estão listados em `data/documentos.json`. A prévia não leva os PDFs.
+- **Redes sociais**: os ícones vêm do Font Awesome Free (licença CC BY 4.0, crédito dentro de cada arquivo em `assets/redes`). Os endereços entram pelas variáveis `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_YOUTUBE` e `URL_TIKTOK`. Sem endereço, o ícone aparece sem link e a geração avisa.
+- **Onde encontrar**: `assets/mapa.js` desenha o mapa do Brasil e resolve o CEP. O contorno dos estados vem do pacote público Datamaps (MIT), carregado do cdnjs; para tirar essa dependência, salve o TopoJSON em `assets/brasil.json` e a geração passa a usar o arquivo local. No site publicado o CEP é consultado na AwesomeAPI e, se ela falhar, no ViaCEP; a prévia usa só a tabela de faixas de CEP. As lojas aprovadas pela DULAR entram em `data/lojas.json`, no formato `[nome, bairro, cidade, UF]`.
+- **Formulários**: nome, e-mail, telefone e cidade são obrigatórios em todos, no site e no banco. O Trabalhe Conosco grava na tabela `candidaturas` e envia o currículo (PDF, DOC ou DOCX até 5 MB) para o bucket privado `curriculos` do Supabase, ou guarda o link informado.
+- **Auditoria**: `python3 ferramentas/auditoria.py` confere títulos, descrições, links, âncoras, ids, rótulos de campos e pesos em `dist/`.

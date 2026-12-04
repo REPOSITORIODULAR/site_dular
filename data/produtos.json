@@ -6,7 +6,9 @@
   "tipo": "Desinfetante para uso geral",
   "versoes": [],
   "emb": [
-   "2 L"
+   "1 L",
+   "2 L",
+   "5 L"
   ],
   "anvisa": "301260002",
   "reg": "Registro",
@@ -15,7 +17,23 @@
   "ind": "Limpeza e desinfecção de banheiros, cozinhas, pisos e superfícies. Também pode ser usada na lavagem de roupas brancas, conforme as orientações do rótulo.",
   "prec": "Use luvas de borracha. Não misture com outros produtos: a mistura com ácidos ou produtos à base de amônia produz gases tóxicos. Não use em recipientes e objetos metálicos, nem em tecidos de seda, lã, couro, lycra, acetinados ou roupas coloridas. Mantenha fora do alcance de crianças e animais domésticos.",
   "desc": "Para a limpeza e a desinfecção de toda a casa, do banheiro à lavanderia.",
-  "uso": "Para a limpeza geral, dilua 200 ml do produto para cada 5 litros de água. Aplique e, se necessário, deixe agir por 15 minutos. Enxágue em seguida. Para outros usos, siga as medidas indicadas no rótulo."
+  "uso": "Para a limpeza geral, dilua 200 ml do produto para cada 5 litros de água. Aplique e, se necessário, deixe agir por 15 minutos. Enxágue em seguida. Para outros usos, siga as medidas indicadas no rótulo.",
+  "tec": {
+   "aspecto": "Líquido límpido",
+   "cor": "Amarelo pardo a esverdeado",
+   "odor": "Característico de cloro",
+   "ativo": "Hipoclorito de sódio, com 2,2 a 2,5% de cloro ativo",
+   "validade": "12 meses"
+  },
+  "selos": [
+   "Cloro ativo",
+   "Elimina bactérias, desinfeta e alveja"
+  ],
+  "dil": {
+   "ml": 200,
+   "litros": 5,
+   "uso": "limpeza geral"
+  }
  },
  {
   "slug": "desinfetante",
@@ -23,12 +41,13 @@
   "cat": "Cloro e desinfecção",
   "tipo": "Desinfetante de uso geral",
   "versoes": [
+   "Floral",
    "Lavanda",
    "Capim-limão",
-   "Eucalipto",
-   "Floral"
+   "Eucalipto"
   ],
   "emb": [
+   "2 L",
    "5 L"
   ],
   "anvisa": "301260005",
@@ -38,7 +57,24 @@
   "ind": "Desinfecção e perfumação de superfícies laváveis em banheiros, cozinhas e áreas de serviço. Ajuda a remover odores de ralos, vasos sanitários e lixeiras.",
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
   "desc": "Desinfeta e perfuma a casa, em quatro fragrâncias: Lavanda, Capim-limão, Eucalipto e Floral.",
-  "uso": "Aplique conforme a diluição e o tempo de ação indicados no rótulo."
+  "uso": "Aplique conforme a diluição e o tempo de ação indicados no rótulo.",
+  "tec": {
+   "aspecto": "Líquido límpido",
+   "cor": "Conforme a versão",
+   "odor": "Característico de cada versão",
+   "ativo": "Quaternários de amônio, 0,38% p/p",
+   "validade": "24 meses"
+  },
+  "selos": [
+   "3 em 1: limpa, desinfeta e perfuma",
+   "Elimina 99,9% dos germes e bactérias testadas*"
+  ],
+  "rodape": "*Ação bactericida frente às cepas Salmonella choleraesuis e Staphylococcus aureus, conforme o rótulo.",
+  "dil": {
+   "ml": 30,
+   "litros": 1,
+   "uso": "limpeza"
+  }
  },
  {
   "slug": "super-cloro",
@@ -46,7 +82,11 @@
   "cat": "Cloro e desinfecção",
   "tipo": "Desinfetante para uso geral",
   "versoes": [],
-  "emb": [],
+  "emb": [
+   "1 L",
+   "2 L",
+   "5 L"
+  ],
   "anvisa": "301260006",
   "reg": "Registro",
   "fds": "FDS-004",
@@ -54,7 +94,18 @@
   "ind": "Limpeza e desinfecção de superfícies, sanitários, ralos e pisos, diluído conforme indicado no rótulo.",
   "prec": "Produto corrosivo. Não misture com outros produtos, especialmente ácidos e amoníaco. Evite contato com os olhos e a pele. Mantenha fora do alcance de crianças e animais domésticos.",
   "desc": "Cloro com teor de 4,5% a 5,5% de cloro ativo, para limpeza e desinfecção.",
-  "uso": "Dilua e aplique conforme as medidas indicadas no rótulo."
+  "uso": "Dilua e aplique conforme as medidas indicadas no rótulo.",
+  "tec": {
+   "aspecto": "Líquido límpido",
+   "cor": "Amarelo pardo a esverdeado",
+   "odor": "Característico de cloro",
+   "ativo": "Hipoclorito de sódio, com 4,5 a 5,5% de cloro ativo",
+   "validade": "12 meses"
+  },
+  "selos": [
+   "Extra forte 5%",
+   "Desinfetante para uso geral e alvejante"
+  ]
  },
  {
   "slug": "lava-roupas-liquido",
@@ -76,7 +127,17 @@
   "ind": "Lavagem de roupas brancas, coloridas e delicadas, em lavadoras automáticas, semiautomáticas ou à mão. Indicado para algodão, poliéster, jeans, microfibra e tecidos mistos.",
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
   "desc": "Lava roupas líquido para o dia a dia, nas versões Multiblue e Multigreen.",
-  "uso": "Use a medida indicada no rótulo para a quantidade de roupa e o tipo de lavagem."
+  "uso": "Use a medida indicada no rótulo para a quantidade de roupa e o tipo de lavagem.",
+  "tec": {
+   "aspecto": "Líquido viscoso",
+   "cor": "Azul (Multiblue) e verde (Multigreen)",
+   "ph": "6,5 a 7,5",
+   "ativo": "Tensoativo aniônico",
+   "validade": "24 meses"
+  },
+  "selos": [
+   "3 L rende até 37 lavagens"
+  ]
  },
  {
   "slug": "amaciante-de-roupas",
@@ -100,7 +161,19 @@
   "ind": "Deixa os tecidos macios e perfumados, facilita o passar e reduz a estática.",
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
   "desc": "Roupa macia e perfumada, em quatro fragrâncias: Azul Intenso, Carinho, Encanto e Tradicional.",
-  "uso": "Use a medida indicada no rótulo, no compartimento de amaciante da lavadora ou no último enxágue. Não aplique diretamente sobre as roupas."
+  "uso": "Use a medida indicada no rótulo, no compartimento de amaciante da lavadora ou no último enxágue. Não aplique diretamente sobre as roupas.",
+  "tec": {
+   "aspecto": "Líquido opaco viscoso",
+   "cor": "Conforme a versão",
+   "odor": "Característico de cada versão",
+   "ativo": "Quaternários de amônio",
+   "validade": "24 meses"
+  },
+  "selos": [
+   "Com cápsulas de perfume",
+   "Fácil de passar",
+   "5 L rende até 62 lavagens"
+  ]
  },
  {
   "slug": "amaciante-concentrado",
@@ -114,14 +187,19 @@
   "emb": [
    "1 L"
   ],
-  "anvisa": "",
-  "reg": "",
+  "anvisa": "25351.163046/2026-27",
+  "reg": "Notificação",
   "fds": "FDS-020",
   "ficha": false,
   "desc": "Lançamento: amaciante concentrado nas fragrâncias Sublime e Pétalas de Verão. 1 litro rende 4 litros.",
   "ind": "Deixa as roupas macias e perfumadas. Indicado para todos os tipos de tecidos laváveis. Por ser concentrado, 1 litro rende 4 litros de amaciante.",
   "uso": "Para máquinas de 6 kg a 8 kg ou lavagem manual, use meia tampa (20 ml). Para mais perfume ou máquinas maiores, use uma tampa (40 ml). Coloque no compartimento de amaciante da lavadora ou dilua em água limpa. Nunca aplique diretamente sobre as roupas.",
-  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância."
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
+  "tec": {
+   "aspecto": "Líquido viscoso opaco",
+   "cor": "Branco (Sublime) e azul-escuro (Pétalas de Verão)",
+   "ph": "3,0 a 6,0"
+  }
  },
  {
   "slug": "lava-roupas-de-coco",
@@ -129,7 +207,9 @@
   "cat": "Roupas",
   "tipo": "Lava roupas",
   "versoes": [],
-  "emb": [],
+  "emb": [
+   "1 L"
+  ],
   "anvisa": "25351380884202159",
   "reg": "Notificação",
   "fds": "FDS-017",
@@ -137,7 +217,14 @@
   "ind": "Indicado para roupas de bebê, íntimas, delicadas e tecidos sensíveis.",
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
   "desc": "Lava roupas líquido de coco, para as peças que pedem mais cuidado.",
-  "uso": "Use a medida indicada no rótulo para a quantidade de roupa e o tipo de lavagem."
+  "uso": "Use a medida indicada no rótulo para a quantidade de roupa e o tipo de lavagem.",
+  "tec": {
+   "aspecto": "Líquido viscoso opaco",
+   "cor": "Branco",
+   "ph": "6,5 a 7,5",
+   "ativo": "Tensoativo aniônico",
+   "validade": "24 meses"
+  }
  },
  {
   "slug": "limpa-aluminio",
@@ -155,7 +242,12 @@
   "ind": "Limpeza de panelas, formas e outros utensílios de alumínio, inclusive com marcas de fritura.",
   "prec": "Recomenda-se o uso de luvas. Não use sobre metais ferrosos, inox ou superfícies pintadas. Não aplique em superfícies aquecidas e não misture com outros produtos químicos. Mantenha fora do alcance de crianças e animais domésticos.",
   "desc": "Desenvolvido para devolver o brilho aos utensílios de alumínio e remover a sujeira impregnada.",
-  "uso": "Remova o excesso de gordura e, com uma esponja, espalhe o produto por toda a superfície. Deixe agir por alguns minutos e enxágue. Para sujeira incrustada, aplique diretamente no recipiente, deixe agir por alguns minutos, enxágue e lave de novo com detergente."
+  "uso": "Remova o excesso de gordura e, com uma esponja, espalhe o produto por toda a superfície. Deixe agir por alguns minutos e enxágue. Para sujeira incrustada, aplique diretamente no recipiente, deixe agir por alguns minutos, enxágue e lave de novo com detergente.",
+  "tec": {
+   "aspecto": "Líquido",
+   "cor": "Roxo",
+   "odor": "Característico"
+  }
  },
  {
   "slug": "detergente-lava-loucas",
@@ -176,7 +268,18 @@
   "ind": "Remove gorduras e sujeiras de louças, copos, talheres e utensílios, na lavagem manual.",
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
   "desc": "Detergente para a louça de todo dia, nas versões Neutro e Clear, em embalagem de 5 litros.",
-  "uso": "Aplique na esponja úmida, lave e enxágue bem."
+  "uso": "Aplique na esponja úmida, lave e enxágue bem.",
+  "tec": {
+   "aspecto": "Líquido límpido viscoso",
+   "cor": "Amarelo (Neutro) e incolor (Clear)",
+   "ph": "6,5 a 7,5",
+   "ativo": "Tensoativo aniônico",
+   "validade": "24 meses"
+  },
+  "selos": [
+   "Eficaz na remoção de gorduras",
+   "Dermatologicamente testado"
+  ]
  },
  {
   "slug": "limpa-tudo",
@@ -195,7 +298,23 @@
   "ind": "Remoção de gorduras, óleos, graxas e sujeiras em superfícies como porcelanato, mármore, granito, fórmicas e paredes, em cozinhas, banheiros e pisos. Também pode ser usado na lavagem de roupas, conforme as orientações do rótulo.",
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
   "desc": "Limpador concentrado de uso geral. Na diluição indicada no rótulo, 5 litros rendem até 400 litros.",
-  "uso": "Em superfícies, dilua 2,5 tampas (50 ml) para cada 4 litros de água, umedeça o pano e passe sobre a superfície. Para sujeiras mais severas, pode ser usado puro: aplique, deixe agir por 5 minutos, esfregue e lave com água em abundância. Para roupas, siga as medidas indicadas no rótulo."
+  "uso": "Em superfícies, dilua 2,5 tampas (50 ml) para cada 4 litros de água, umedeça o pano e passe sobre a superfície. Para sujeiras mais severas, pode ser usado puro: aplique, deixe agir por 5 minutos, esfregue e lave com água em abundância. Para roupas, siga as medidas indicadas no rótulo.",
+  "tec": {
+   "aspecto": "Líquido límpido viscoso",
+   "cor": "Amarelo fluorescente",
+   "ph": "7,5 a 8,2",
+   "validade": "24 meses"
+  },
+  "selos": [
+   "Linha Premium",
+   "Alto poder de limpeza",
+   "1 L rende até 80 litros"
+  ],
+  "dil": {
+   "ml": 50,
+   "litros": 4,
+   "uso": "limpeza geral"
+  }
  },
  {
   "slug": "limpador-perfumado",
@@ -218,7 +337,16 @@
   "desc": "Linha DULAR Perfumes: limpa e perfuma a casa, em quatro fragrâncias: Flor de Rubi, Brisa Botânica, Chá Branco e Flor do Mediterrâneo.",
   "ind": "Limpeza de pisos, azulejos, bancadas, pias, paredes e demais superfícies laváveis.",
   "uso": "Para a limpeza leve, dilua meio copo americano (100 ml) em até 3 litros de água e aplique com pano, mop ou esponja. Para sujeiras mais difíceis, pode ser usado puro. Não é necessário enxaguar.",
-  "prec": "Antes de usar em materiais sensíveis ou delicados, teste em uma pequena área pouco visível. Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância."
+  "prec": "Antes de usar em materiais sensíveis ou delicados, teste em uma pequena área pouco visível. Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
+  "tec": {
+   "aspecto": "Líquido",
+   "cor": "Conforme a fragrância",
+   "odor": "Conforme a fragrância",
+   "ph": "6,0 a 8,0"
+  },
+  "selos": [
+   "Seca rápido"
+  ]
  },
  {
   "slug": "acido-muriatico",
@@ -236,7 +364,14 @@
   "ind": "Remoção de incrustações em superfícies laváveis resistentes a ácidos, como pisos, rejuntes e paredes externas.",
   "prec": "Produto corrosivo. Use luvas, óculos de proteção e máscara. Não inale os vapores e não misture com outros produtos. Mantenha fora do alcance de crianças e animais domésticos.",
   "desc": "Desincrustante ácido para a limpeza pesada.",
-  "uso": "Dilua e aplique conforme as medidas indicadas no rótulo, sempre em ambiente ventilado."
+  "uso": "Dilua e aplique conforme as medidas indicadas no rótulo, sempre em ambiente ventilado.",
+  "tec": {
+   "aspecto": "Líquido límpido",
+   "cor": "Amarelo a amarelo escuro",
+   "odor": "Pungente, característico de ácido clorídrico",
+   "ativo": "Ácido clorídrico, com 13,16 a 14,84% de acidez",
+   "validade": "24 meses"
+  }
  },
  {
   "slug": "sabonete-liquido-erva-doce",
@@ -248,14 +383,23 @@
    "2 L",
    "5 L"
   ],
-  "anvisa": "",
-  "reg": "",
+  "anvisa": "25351.345676/2023-75",
+  "reg": "Notificação",
   "fds": "FDS-021",
   "ficha": false,
   "desc": "Sabonete líquido perolizado na fragrância Erva Doce, para a higiene das mãos.",
   "ind": "Higiene das mãos em casa, no comércio e em ambientes de grande circulação.",
   "uso": "Aplique sobre as mãos molhadas, massageie até formar espuma e enxágue.",
-  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância."
+  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância.",
+  "tec": {
+   "aspecto": "Líquido viscoso",
+   "cor": "Verde perolado",
+   "ph": "5,5 a 6,5"
+  },
+  "selos": [
+   "Perolizado",
+   "Dermatologicamente testado"
+  ]
  },
  {
   "slug": "sabonete-liquido-neutro",
@@ -267,14 +411,23 @@
    "2 L",
    "5 L"
   ],
-  "anvisa": "",
-  "reg": "",
+  "anvisa": "25351.349147/2023-41",
+  "reg": "Notificação",
   "fds": "FDS-022",
   "ficha": false,
   "desc": "Sabonete líquido perolizado neutro, para a higiene das mãos.",
   "ind": "Higiene das mãos em casa, no comércio e em ambientes de grande circulação.",
   "uso": "Aplique sobre as mãos molhadas, massageie até formar espuma e enxágue.",
-  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância."
+  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância.",
+  "tec": {
+   "aspecto": "Líquido viscoso",
+   "cor": "Branco perolado",
+   "ph": "5,5 a 6,5"
+  },
+  "selos": [
+   "Perolizado",
+   "Dermatologicamente testado"
+  ]
  },
  {
   "slug": "sabonete-liquido-pessego",
@@ -283,16 +436,26 @@
   "tipo": "Sabonete líquido perolizado",
   "versoes": [],
   "emb": [
-   "2 L"
+   "2 L",
+   "5 L"
   ],
-  "anvisa": "",
-  "reg": "",
+  "anvisa": "25351.349054/2023-16",
+  "reg": "Notificação",
   "fds": "FDS-023",
   "ficha": false,
   "desc": "Sabonete líquido perolizado na fragrância Pêssego, para a higiene das mãos.",
   "ind": "Higiene das mãos em casa, no comércio e em ambientes de grande circulação.",
   "uso": "Aplique sobre as mãos molhadas, massageie até formar espuma e enxágue.",
-  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância."
+  "prec": "Uso externo. Mantenha fora do alcance de crianças. Evite contato com os olhos; se acontecer, lave com água em abundância.",
+  "tec": {
+   "aspecto": "Líquido viscoso",
+   "cor": "Laranja perolado",
+   "odor": "Pêssego",
+   "ph": "5,5 a 6,5"
+  },
+  "selos": [
+   "Perolizado"
+  ]
  },
  {
   "slug": "saco-de-lixo",
@@ -315,6 +478,33 @@
   "ind": "Para o descarte de lixo doméstico e comercial.",
   "prec": "",
   "desc": "Sacos para lixo nas linhas Econômico e Reforçado, em 50, 100 e 200 litros.",
-  "uso": ""
+  "uso": "",
+  "grade": [
+   [
+    "50 L",
+    "Econômico",
+    "50 unidades"
+   ],
+   [
+    "50 L",
+    "Reforçado",
+    "30 unidades"
+   ],
+   [
+    "100 L",
+    "Econômico",
+    "25 unidades"
+   ],
+   [
+    "100 L",
+    "Reforçado",
+    "18 unidades"
+   ],
+   [
+    "200 L",
+    "Reforçado",
+    "15 unidades"
+   ]
+  ]
  }
 ]
