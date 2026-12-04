@@ -156,6 +156,36 @@
     pedir();
   }
 
+  // Zoom ao rolar: a imagem cresce e sobe conforme o bloco entra na tela.
+  var zooms = [].slice.call(document.querySelectorAll("[data-zoom]"));
+  if (zooms.length && !calmo) {
+    var zPend = false;
+    var zoom = function () {
+      zPend = false;
+      var vh = window.innerHeight;
+      zooms.forEach(function (el) {
+        var r = el.parentNode.getBoundingClientRect();
+        if (!r.height || r.bottom < -200 || r.top > vh + 200) return;
+        var p = Math.max(0, Math.min(1, (vh - el.getBoundingClientRect().top + 40) / (vh * 0.85)));
+        el.style.setProperty("--z", (0.8 + 0.2 * p).toFixed(3));
+        el.style.setProperty("--y", ((1 - p) * 50).toFixed(1) + "px");
+      });
+    };
+    var zPedir = function () { if (!zPend) { zPend = true; requestAnimationFrame(zoom); } };
+    window.addEventListener("scroll", zPedir, { passive: true });
+    window.addEventListener("resize", zPedir);
+    window.addEventListener("dular:tela", zPedir);
+    zPedir();
+  }
+
+  // Trilho de destaques: botões e setas do teclado.
+  var trilho = document.getElementById("trilho");
+  if (trilho) {
+    var passo = function (d) { var c = trilho.querySelector(".d-card"); trilho.scrollBy({ left: d * (c.offsetWidth + 16), behavior: calmo ? "auto" : "smooth" }); };
+    document.querySelectorAll("[data-trilho]").forEach(function (b) { b.addEventListener("click", function () { passo(parseInt(b.getAttribute("data-trilho"), 10)); }); });
+    trilho.addEventListener("keydown", function (ev) { if (ev.key === "ArrowRight") { passo(1); ev.preventDefault(); } if (ev.key === "ArrowLeft") { passo(-1); ev.preventDefault(); } });
+  }
+
   // Entrada suave das seções ao rolar.
   var entradas = [].slice.call(document.querySelectorAll("[data-rev]"));
   if (entradas.length) {
