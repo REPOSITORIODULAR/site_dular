@@ -124,6 +124,18 @@
       }
       delete dados.site;
       dados.consentimento = true;
+      // Página de distribuidores: guarda de qual campanha veio o cadastro (só os parâmetros utm_ do endereço).
+      if (form.hasAttribute("data-origem")) {
+        var partes = [];
+        try {
+          var q = new URLSearchParams(location.search);
+          ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
+            var v = (q.get(k) || "").replace(/[^A-Za-z0-9_.\-]/g, "").slice(0, 60);
+            if (v) partes.push(k.slice(4) + "=" + v);
+          });
+        } catch (e) {}
+        if (partes.length) dados.origem = partes.join(" ");
+      }
       if (tabela === "contatos" && dados.motivo !== "SAC") {
         delete dados.produto; delete dados.lote; delete dados.validade;
       }
@@ -157,11 +169,28 @@
         status.textContent = comCurriculo ? "Cadastro enviado. Quando surgir uma vaga com o seu perfil, a DULAR entra em contato." : "Mensagem enviada. O time da DULAR retorna pelo contato informado.";
         form.reset();
         if (camposSac) camposSac.hidden = true;
+        // Sinal para medição de conversões (só tem efeito se houver ferramenta de análise ligada com consentimento).
+        try { (window.dataLayer = window.dataLayer || []).push({ event: "formulario_enviado", formulario: tabela }); } catch (e) {}
       }).catch(function () {
         erro("Não foi possível enviar agora. Tente de novo em instantes ou ligue para (31) 3627-8199.");
       }).then(function () { botao.disabled = false; });
     });
   });
+
+  // Botões "Falar com o comercial" chegam ao contato com o motivo já escolhido.
+  var comercial = function () {
+    if (location.hash !== "#comercial") return;
+    var m = document.getElementById("c-motivo");
+    if (m && !m.value) { m.value = "Mercado ou varejo"; m.dispatchEvent(new Event("change", { bubbles: true })); }
+  };
+  window.addEventListener("hashchange", comercial);
+  comercial();
+
+  // Página de distribuidores no celular: o botão fixo some quando o cadastro está na tela.
+  var fixo = document.querySelector("[data-lp-fixo]"), cadastro = document.getElementById("cadastro");
+  if (fixo && cadastro && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { fixo.classList.toggle("some", es[0].isIntersecting); }, { threshold: 0 }).observe(cadastro);
+  }
 
   // Blocos que só aparecem na prévia de aprovação (ex.: vaga do vídeo).
   if (cfg.previa) document.querySelectorAll("[data-so-previa]").forEach(function (el) { el.hidden = false; });

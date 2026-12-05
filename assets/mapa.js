@@ -210,7 +210,7 @@
     var lojas = (cfg.lojas || []).filter(function (l) { return cidade && norm(l[2]) === norm(cidade[0]) && l[3] === cidade[1]; }).slice(0, 5);
     if (lojas.length) {
       c.appendChild(el("p", "", "Lojas em " + cidade[0] + ":"));
-      var ul = el("ul"); lojas.forEach(function (l) { ul.appendChild(el("li", "", l[0] + (l[1] ? " · " + l[1] : ""))); }); c.appendChild(ul);
+      var ul = el("ul"); lojas.forEach(function (l) { ul.appendChild(el("li", "", l[0] + (l[1] ? ", " + l[1] : ""))); }); c.appendChild(ul);
     } else if (cidade && cfg.previa) c.appendChild(el("p", "", "Na prévia: os nomes das lojas de cada cidade entram aqui assim que a DULAR aprovar a lista."));
     var acoes = el("div", "acoes");
     if (cfg.whats) { var w = el("a", "btn sol", "Perguntar pelo WhatsApp"); w.href = "https://wa.me/" + cfg.whats + "?text=" + encodeURIComponent("Olá! Quero saber onde comprar DULAR" + (cidade ? " perto de " + cidade[0] + ", " + cidade[1] : "") + "."); w.rel = "noopener"; acoes.appendChild(w); }
@@ -226,7 +226,7 @@
     var exata = naLista(onde.cidade, uf);
     if (exata && (onde.lon === null || onde.lat === null)) {
       marca = perto = null;
-      cartao("CEP " + bonito + " · " + exata[0] + ", " + uf, "Tem DULAR em " + exata[0] + ".", ["Para saber a loja mais perto do seu endereço, fale com a gente."], exata);
+      cartao("CEP " + bonito + ", " + exata[0] + ", " + uf, "Tem DULAR em " + exata[0] + ".", ["Para saber a loja mais perto do seu endereço, fale com a gente."], exata);
       var est = (estados || []).filter(function (s) { return s.uf === uf; })[0];
       if (est) ver([est.caixa[0] / K - 1, -est.caixa[3] - 1, est.caixa[2] / K + 1, -est.caixa[1] + 1]);
       pedir(); return;
@@ -238,16 +238,16 @@
       enquadrar(perto ? [[onde.lon, onde.lat], [c[3], c[4]]] : [[onde.lon, onde.lat]], 1.2);
       var onde2 = (onde.cidade ? onde.cidade + ", " : "") + uf;
       var mesma = exata ? true : onde.cidade ? norm(onde.cidade) === norm(c[0]) && uf === c[1] : d < 12;
-      if (mesma) cartao("CEP " + bonito + " · " + onde2, "Tem DULAR em " + c[0] + ".", [onde.aprox ? "A posição no mapa é aproximada, pela faixa do CEP." : "", "Para saber a loja mais perto do seu endereço, fale com a gente."], c);
-      else cartao("CEP " + bonito + " · " + onde2, "A cidade mais próxima com DULAR é " + c[0] + ", " + c[1] + ".", ["Fica a cerca de " + Math.max(5, Math.round(d / 5) * 5) + " km" + (onde.aprox ? " da sua região" : " de você") + ".", "Para saber a loja mais perto do seu endereço, fale com a gente."], c);
+      if (mesma) cartao("CEP " + bonito + ", " + onde2, "Tem DULAR em " + c[0] + ".", [onde.aprox ? "A posição no mapa é aproximada, pela faixa do CEP." : "", "Para saber a loja mais perto do seu endereço, fale com a gente."], c);
+      else cartao("CEP " + bonito + ", " + onde2, "A cidade mais próxima com DULAR é " + c[0] + ", " + c[1] + ".", ["Fica a cerca de " + Math.max(5, Math.round(d / 5) * 5) + " km" + (onde.aprox ? " da sua região" : " de você") + ".", "Para saber a loja mais perto do seu endereço, fale com a gente."], c);
       return;
     }
     var lista = listaUf(uf); marca = perto = null;
     var st = (estados || []).filter(function (s) { return s.uf === uf; })[0];
     if (st) ver([st.caixa[0] / K - 1, -st.caixa[3] - 1, st.caixa[2] / K + 1, -st.caixa[1] + 1]);
     else if (CAPITAL[uf]) enquadrar([CAPITAL[uf]], 4);
-    if (lista.length) cartao("CEP " + bonito + " · " + nomeUf, "Tem DULAR em " + nomeUf + ".", ["Principais cidades: " + lista.slice(0, 6).map(function (c) { return c[0]; }).join(", ") + ".", "Busque pelo nome da sua cidade logo abaixo ou fale com a gente."], null);
-    else cartao("CEP " + bonito + " · " + nomeUf, "Ainda não temos clientes cadastrados em " + nomeUf + ".", ["Fale com o comercial: a DULAR pode indicar como comprar na sua região."], null, true);
+    if (lista.length) cartao("CEP " + bonito + ", " + nomeUf, "Tem DULAR em " + nomeUf + ".", ["Principais cidades: " + lista.slice(0, 6).map(function (c) { return c[0]; }).join(", ") + ".", "Busque pelo nome da sua cidade logo abaixo ou fale com a gente."], null);
+    else cartao("CEP " + bonito + ", " + nomeUf, "Ainda não temos clientes cadastrados em " + nomeUf + ".", ["Fale com o comercial: a DULAR pode indicar como comprar na sua região."], null, true);
     pedir();
   }
   var form = document.querySelector("form[data-cep]"), campo = document.getElementById("cep-campo");

@@ -40,7 +40,7 @@ const roteador = `<script>
     var h=(location.hash||"").replace("#","")||"inicio", alvo=null;
     var vista=document.querySelector('[data-rota="'+h+'"]');
     if(!vista){ alvo=document.getElementById(h); vista=alvo&&alvo.closest("[data-rota]"); if(!vista){ if(alvo) return; vista=document.querySelector('[data-rota="inicio"]'); } }
-    var trocar=function(){document.querySelectorAll("[data-rota]").forEach(function(v){v.hidden=v!==vista;});var exp=ficar&&vista.querySelector("[data-exp]"); ficar=false; if(alvo) alvo.scrollIntoView(); else if(exp) exp.scrollIntoView({behavior:"instant",block:"start"}); else window.scrollTo({top:0,left:0,behavior:"instant"});};
+    var trocar=function(){document.querySelectorAll("[data-rota]").forEach(function(v){v.hidden=v!==vista;});document.body.classList.toggle("lp",vista.getAttribute("data-rota")==="seja-distribuidor");var exp=ficar&&vista.querySelector("[data-exp]"); ficar=false; if(alvo) alvo.scrollIntoView(); else if(exp) exp.scrollIntoView({behavior:"instant",block:"start"}); else window.scrollTo({top:0,left:0,behavior:"instant"});};
     if(document.startViewTransition&&primeira===false&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){ var vt=document.startViewTransition(trocar); if(vt&&vt.ready) vt.ready.catch(function(){}); } else trocar();
     primeira=false;
     var nome=vista.getAttribute("data-rota"), topo=nome.indexOf("produto-")===0?"produtos":nome;

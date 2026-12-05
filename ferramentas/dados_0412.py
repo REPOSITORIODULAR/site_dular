@@ -30,7 +30,7 @@ variantes = {
  "limpa-aluminio": [V("limpa-aluminio", "500 ml")],
  "acido-muriatico": [V("acido-muriatico", "1 L")],
  "limpador-perfumado": [V("limpador-perfumado", "2 L", "Flor de Rubi")],
- "saco-de-lixo": [V("saco-de-lixo", "50 L", "Reforçado", "30 unidades · 63 cm x 80 cm")],
+ "saco-de-lixo": [V("saco-de-lixo", "50 L", "Reforçado", "30 unidades, 63 cm x 80 cm")],
 }
 json.dump(variantes, open("data/variantes.json", "w"), ensure_ascii=False, indent=1)
 
