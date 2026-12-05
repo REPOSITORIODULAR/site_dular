@@ -76,3 +76,13 @@ As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das f
 - **Onde encontrar**: `assets/mapa.js` desenha o mapa do Brasil e resolve o CEP. O contorno dos estados vem do pacote público Datamaps (MIT), carregado do cdnjs; para tirar essa dependência, salve o TopoJSON em `assets/brasil.json` e a geração passa a usar o arquivo local. No site publicado o CEP é consultado na AwesomeAPI e, se ela falhar, no ViaCEP; a prévia usa só a tabela de faixas de CEP. As lojas aprovadas pela DULAR entram em `data/lojas.json`, no formato `[nome, bairro, cidade, UF]`.
 - **Formulários**: nome, e-mail, telefone e cidade são obrigatórios em todos, no site e no banco. O Trabalhe Conosco grava na tabela `candidaturas` e envia o currículo (PDF, DOC ou DOCX até 5 MB) para o bucket privado `curriculos` do Supabase, ou guarda o link informado.
 - **Auditoria**: `python3 ferramentas/auditoria.py` confere títulos, descrições, links, âncoras, ids, rótulos de campos e pesos em `dist/`.
+
+## Geração, prévia e publicação (revisão de 05/12/2026)
+
+- `node build.mjs` gera `dist/` com 29 páginas, `sitemap.xml` (com a data real de alteração de cada página, guardada em `data/lastmod.json`), `robots.txt` e `_headers` (CSP por hash, HSTS, cache) para Cloudflare Pages ou Netlify. Publique a pasta `dist/` inteira.
+- Com internet, a geração baixa a fonte Fraunces e o contorno do mapa do Brasil e passa a servir os dois pelo próprio site (o visitante não acessa Google Fonts nem cdnjs). Sem internet, mantém os endereços externos. `SEM_REDE=1` pula essa tentativa.
+- Variáveis: `SITE_URL` (endereço final, com ou sem www), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_YOUTUBE`, `URL_TIKTOK`. No site publicado só aparecem as redes com endereço.
+- `node previa.mjs` faz uma geração própria (`PREVIA=1`, pasta `.previa-dist/`) e junta tudo em `previa/index.html`. Só a prévia mostra os espaços reservados (filme, vídeos, Gente DULAR) e as redes ainda sem endereço.
+- Conferências: `python3 ferramentas/auditoria.py` (estrutura e SEO de todas as páginas) e `python3 ferramentas/purga_css.py` (regras de CSS sem uso; `--aplicar` remove).
+- `python3 ferramentas/limpar_base.py casco|base <arquivo.webp>` tira o chão branco que sobra em recortes de produto.
+- Banco: visitantes só inserem, campo a campo; a função `privado.limitar_envios` aceita um registro por envio e limita o volume por minuto e por dia em cada formulário.
