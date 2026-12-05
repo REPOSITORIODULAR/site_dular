@@ -1,9 +1,13 @@
 // Monta a prévia de aprovação: todas as páginas de dist/ num único index.html com rotas por #nome.
 // Uso: node build.mjs && node previa.mjs  (saída em previa/). Os formulários ficam desligados.
 import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 // Na prévia as cidades vão embutidas na página, para a busca funcionar mesmo onde o navegador não pode buscar arquivos.
 const CIDADES = JSON.parse(await readFile("assets/cidades.json", "utf8"));
+// A prévia sai de uma geração própria (PREVIA=1): só ela leva os espaços reservados e os perfis de redes ainda sem endereço.
+const FONTE = ".previa-dist";
+execFileSync(process.execPath, ["build.mjs"], { env: { ...process.env, PREVIA: "1", OUT: FONTE }, stdio: ["ignore", "ignore", "inherit"] });
 
 const nomeDe = (c) => c === "/" ? "inicio" : c.replace(/^\/|\/$/g, "").replace(/^produtos\/(.+)$/, "produto-$1").replace(/\//g, "-");
 async function paginas(dir, base = "/") {
@@ -14,7 +18,7 @@ async function paginas(dir, base = "/") {
   }
   return lista;
 }
-const todas = (await paginas("dist")).sort((a, b) => (a[0] === "/" ? -1 : b[0] === "/" ? 1 : a[0].localeCompare(b[0])));
+const todas = (await paginas(FONTE)).sort((a, b) => (a[0] === "/" ? -1 : b[0] === "/" ? 1 : a[0].localeCompare(b[0])));
 const rotas = new Map(todas.map(([c]) => [c, nomeDe(c)]));
 const ligar = (html) => html
   .replace(/href="\/([^"#]*)(#[^"]*)?"/g, (m, c, h) => h === "#explorador" && rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}" data-fica` : h ? `href="${h}"` : rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}"` : m)
@@ -28,11 +32,14 @@ for (const [c, arq] of todas) {
   const [antes, resto] = html.split('<main id="conteudo">');
   const [miolo, depois] = resto.split("</main>");
   if (c === "/") casca = [antes, depois];
-  vistas += `<div data-rota="${nome}"${c === "/" ? "" : " hidden"}>${miolo}</div>\n`;
+  // Páginas com barra e rodapé próprios (a de distribuidores) trazem esses blocos para dentro da tela.
+  const lpAntes = (antes.match(/<!--lp:antes-->([\s\S]*?)<!--\/lp:antes-->/) || [])[1] || "";
+  const lpDepois = (depois.match(/<!--lp:depois-->([\s\S]*?)<!--\/lp:depois-->/) || [])[1] || "";
+  vistas += `<div data-rota="${nome.replace(/[^a-z0-9-]/g, "")}"${c === "/" ? "" : " hidden"}>${lpAntes}${miolo}${lpDepois}</div>\n`;
 }
 const roteador = `<script>
 (function(){
-  var titulos=${JSON.stringify(titulos)};
+  var titulos=${JSON.stringify(titulos).replace(/</g, "\\u003c")};
   var primeira=true, ficar=false;
   document.addEventListener("click",function(ev){var a=ev.target.closest?ev.target.closest("a[data-fica]"):null; ficar=!!a;},true);
   var nav={"inicio":"inicio","produtos":"produtos","nossa-historia":"nossa-historia","trabalhe-conosco":"trabalhe-conosco","contato":"contato","representante":"representante"};
@@ -56,12 +63,12 @@ const saida = ligar(casca[0]).replace(/<link rel="canonical"[^>]*>\n?/, "").repl
   .replace("<title>", '<meta name="robots" content="noindex">\n<title>')
   // Na prévia os PDFs não baixam (o visor de artefatos não permite): os botões ficam só como indicação.
   + '<main id="conteudo">\n' + ligar(vistas.replace(/<a class="tag baixar" href="\/assets\/docs\/[^"]*" download data-doc/g, '<a class="tag baixar" data-doc role="link" aria-disabled="true" title="O download fica ativo no site publicado"')) + "</main>"
-  + ligar(casca[1]).replace(/window\.DULAR=(\{.*?\});<\/script>/s, (m, j) => `window.DULAR=${JSON.stringify({ ...JSON.parse(j), url: undefined, chave: undefined, previa: true, cidades: CIDADES }).replace(/</g, "\\u003c")};</script>`)
+  + ligar(casca[1]).replace(/(<script type="application\/json" id="dular-cfg">)(.*?)(<\/script>)/s, (m, a, j, b) => `${a}${JSON.stringify({ ...JSON.parse(j), url: undefined, chave: undefined, previa: true, cidades: CIDADES }).replace(/</g, "\\u003c")}${b}`)
     .replace('<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>', '<p class="wrap" style="font-size:13px;padding-bottom:18px;color:#8D99B5">Prévia para aprovação. Os formulários estão desligados nesta versão.</p>\n<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>')
     .replace("</body>", roteador + "\n</body>");
 await rm("previa", { recursive: true, force: true });
 await mkdir("previa", { recursive: true });
-await cp("dist/assets", "previa/assets", { recursive: true });
+await cp(`${FONTE}/assets`, "previa/assets", { recursive: true });
 // Os PDFs da biblioteca técnica não entram na prévia: lá os documentos aparecem listados, sem download.
 await rm("previa/assets/docs", { recursive: true, force: true });
 await writeFile("previa/index.html", saida);

@@ -108,38 +108,6 @@
   ]
  },
  {
-  "slug": "lava-roupas-liquido",
-  "nome": "Lava Roupas Líquido",
-  "cat": "Roupas",
-  "tipo": "Lava roupas",
-  "versoes": [
-   "Multiblue",
-   "Multigreen"
-  ],
-  "emb": [
-   "3 L",
-   "5 L"
-  ],
-  "anvisa": "25351384028202415",
-  "reg": "Notificação",
-  "fds": "FDS-016",
-  "ficha": true,
-  "ind": "Lavagem de roupas brancas, coloridas e delicadas, em lavadoras automáticas, semiautomáticas ou à mão. Indicado para algodão, poliéster, jeans, microfibra e tecidos mistos.",
-  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
-  "desc": "Lava roupas líquido para o dia a dia, nas versões Multiblue e Multigreen.",
-  "uso": "Use a medida indicada no rótulo para a quantidade de roupa e o tipo de lavagem.",
-  "tec": {
-   "aspecto": "Líquido viscoso",
-   "cor": "Azul (Multiblue) e verde (Multigreen)",
-   "ph": "6,5 a 7,5",
-   "ativo": "Tensoativo aniônico",
-   "validade": "24 meses"
-  },
-  "selos": [
-   "3 L rende até 37 lavagens"
-  ]
- },
- {
   "slug": "amaciante-de-roupas",
   "nome": "Amaciante de Roupas",
   "cat": "Roupas",
@@ -200,6 +168,38 @@
    "cor": "Branco (Sublime) e azul-escuro (Pétalas de Verão)",
    "ph": "3,0 a 6,0"
   }
+ },
+ {
+  "slug": "lava-roupas-liquido",
+  "nome": "Lava Roupas Líquido",
+  "cat": "Roupas",
+  "tipo": "Lava roupas",
+  "versoes": [
+   "Multiblue",
+   "Multigreen"
+  ],
+  "emb": [
+   "3 L",
+   "5 L"
+  ],
+  "anvisa": "25351384028202415",
+  "reg": "Notificação",
+  "fds": "FDS-016",
+  "ficha": true,
+  "ind": "Lavagem de roupas brancas, coloridas e delicadas, em lavadoras automáticas, semiautomáticas ou à mão. Indicado para algodão, poliéster, jeans, microfibra e tecidos mistos.",
+  "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
+  "desc": "Lava roupas líquido para o dia a dia, nas versões Multiblue e Multigreen.",
+  "uso": "Use a medida indicada no rótulo para a quantidade de roupa e o tipo de lavagem.",
+  "tec": {
+   "aspecto": "Líquido viscoso",
+   "cor": "Azul (Multiblue) e verde (Multigreen)",
+   "ph": "6,5 a 7,5",
+   "ativo": "Tensoativo aniônico",
+   "validade": "24 meses"
+  },
+  "selos": [
+   "3 L rende até 37 lavagens"
+  ]
  },
  {
   "slug": "lava-roupas-de-coco",

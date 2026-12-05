@@ -3,7 +3,7 @@
 // Quem pede menos movimento no sistema recebe a página sem cenas fixas e sem animação.
 (function () {
   "use strict";
-  var cfg = window.DULAR || {};
+  var cfg = window.DULAR || (window.DULAR = (function () { try { return JSON.parse(document.getElementById("dular-cfg").textContent); } catch (e) { return {}; } })());
   var doc = document.documentElement;
   var mm = window.matchMedia;
   var calmo = mm("(prefers-reduced-motion: reduce)").matches;
@@ -270,7 +270,7 @@
     chaves.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-publico") === p)); });
     $$("[data-so]").forEach(function (el) { el.hidden = el.getAttribute("data-so") !== p; if (!el.hidden && el.hasAttribute("data-palavras")) el.classList.add("visto"); });
     if (mover) {
-      var ref = $(".faixa-m");
+      var ref = $(".video-inst") || $(".capa-c");
       if (ref) $$('[data-grupo="' + p + '"]').forEach(function (s) { ref.after(s); ref = s; });
     }
     try { localStorage.setItem("dular-publico", p); } catch (e) {}
@@ -361,7 +361,15 @@
   var tela = $("#busca"), bCampo = $("#busca-campo"), bLista = $("#busca-lista");
   if (tela && bCampo && bLista) {
     var quemAbriu = null;
-    var fecharBusca = function () { tela.hidden = true; doc.classList.remove("travado"); if (quemAbriu && quemAbriu.focus) quemAbriu.focus(); };
+    // Com a busca aberta, o resto da página fica inerte: o Tab não sai da janela.
+    var inerte = function (sim) {
+      Array.prototype.forEach.call(document.body.children, function (el) {
+        if (el === tela) return;
+        if (sim && !el.hasAttribute("inert")) { el.setAttribute("inert", ""); el.setAttribute("data-inerte", ""); }
+        if (!sim && el.hasAttribute("data-inerte")) { el.removeAttribute("inert"); el.removeAttribute("data-inerte"); }
+      });
+    };
+    var fecharBusca = function () { tela.hidden = true; inerte(false); doc.classList.remove("travado"); if (quemAbriu && quemAbriu.focus) quemAbriu.focus(); };
     var mostrarBusca = function (texto) {
       var t = norm(texto); bLista.textContent = "";
       (cfg.produtos || []).filter(function (p) { return !t || norm(p[1] + " " + p[2]).indexOf(t) !== -1; }).slice(0, 8).forEach(function (p) {
@@ -373,7 +381,7 @@
       });
       if (!bLista.children.length) { var v = document.createElement("li"); v.className = "vazio"; v.textContent = "Nenhum produto encontrado."; bLista.appendChild(v); }
     };
-    var abrirBusca = function () { quemAbriu = document.activeElement; tela.hidden = false; doc.classList.add("travado"); bCampo.value = ""; mostrarBusca(""); setTimeout(function () { bCampo.focus(); }, 40); };
+    var abrirBusca = function () { quemAbriu = document.activeElement; tela.hidden = false; inerte(true); doc.classList.add("travado"); bCampo.value = ""; mostrarBusca(""); setTimeout(function () { bCampo.focus(); }, 40); };
     $$(".busca-botao").forEach(function (b) { b.addEventListener("click", abrirBusca); });
     $(".busca-fechar", tela).addEventListener("click", fecharBusca);
     tela.addEventListener("click", function (ev) { if (ev.target === tela) fecharBusca(); });

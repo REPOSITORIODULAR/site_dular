@@ -1,7 +1,8 @@
 // Comportamentos do site DULAR: seletor de perfil, filtros, formulários e aviso de cookies.
 (function () {
   "use strict";
-  var cfg = window.DULAR || {};
+  // Configuração do site: bloco JSON no fim da página (não é script executável).
+  var cfg = window.DULAR || (window.DULAR = (function () { try { return JSON.parse(document.getElementById("dular-cfg").textContent); } catch (e) { return {}; } })());
 
   // Seletor "Para o seu negócio / Para sua casa" na capa.
   document.querySelectorAll("[data-perfil]").forEach(function (botao) {
@@ -60,10 +61,13 @@
   var buscaDoc = document.getElementById("busca-doc");
   if (buscaDoc) {
     buscaDoc.addEventListener("input", function () {
-      var termo = buscaDoc.value.trim().toLowerCase();
+      var termo = buscaDoc.value.trim().toLowerCase(), achados = 0;
       document.querySelectorAll("#linhas-doc tr").forEach(function (tr) {
         tr.hidden = Boolean(termo) && tr.getAttribute("data-busca").indexOf(termo) === -1;
+        if (!tr.hidden) achados++;
       });
+      var vazio = document.getElementById("doc-vazio");
+      if (vazio) vazio.textContent = achados ? "" : "Nenhum documento encontrado. Tente o nome do produto ou o código da FDS.";
     });
   }
 
@@ -85,24 +89,51 @@
     var tabela = form.getAttribute("data-tabela");
     var comCurriculo = form.hasAttribute("data-curriculo");
     var aberto = Date.now();
+    // Erro de cada campo fica logo abaixo dele e é lido junto com o campo (aria-describedby).
+    var marcar = function (c, msg) {
+      var id = "erro-" + (c.id || c.name), p = document.getElementById(id);
+      if (!p) {
+        p = document.createElement("p"); p.className = "erro-campo"; p.id = id;
+        var depois = c.type === "checkbox" ? c.closest("label") || c : c;
+        depois.insertAdjacentElement("afterend", p);
+      }
+      p.textContent = msg;
+      c.setAttribute("aria-invalid", "true");
+      c.setAttribute("aria-describedby", id);
+    };
+    var desmarcar = function (c) {
+      if (!c.getAttribute || !c.getAttribute("aria-invalid")) return;
+      var p = document.getElementById(c.getAttribute("aria-describedby") || "");
+      if (p && p.classList.contains("erro-campo")) p.remove();
+      c.removeAttribute("aria-invalid"); c.removeAttribute("aria-describedby");
+    };
     var erro = function (texto, campo) {
       status.classList.add("erro");
       status.textContent = texto;
-      if (campo) { campo.setAttribute("aria-invalid", "true"); campo.focus(); }
+      if (campo) { marcar(campo, texto); campo.focus(); }
     };
-    form.addEventListener("input", function (ev) { if (ev.target.removeAttribute) ev.target.removeAttribute("aria-invalid"); });
+    form.addEventListener("input", function (ev) { desmarcar(ev.target); });
+    form.addEventListener("change", function (ev) { desmarcar(ev.target); });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       status.classList.remove("erro");
-      if (!form.checkValidity()) {
-        var invalido = form.querySelector(":invalid");
-        var nomeCampo = invalido && invalido.id ? form.querySelector('label[for="' + invalido.id + '"]') : null;
-        erro(invalido && invalido.name === "consentimento" ? "Marque a concordância com a política de privacidade para enviar."
-          : "Confira o campo " + (nomeCampo ? '"' + nomeCampo.textContent.replace(" (opcional)", "") + '"' : "em destaque") + ". Nome, e-mail, telefone e cidade são obrigatórios.", invalido);
+      form.querySelectorAll("[aria-invalid]").forEach(desmarcar);
+      var problemas = [];
+      form.querySelectorAll("input, select, textarea").forEach(function (c) {
+        if (!c.name || c.type === "hidden" || c.closest(".pote") || c.disabled || c.closest("[hidden]")) return;
+        var msg = "";
+        if (c.validity.valueMissing) msg = c.type === "checkbox" ? "Marque a concordância com a política de privacidade para enviar." : "Preencha este campo.";
+        else if (c.type === "email" && c.validity.typeMismatch) msg = "Use um e-mail completo, como nome@empresa.com.br.";
+        else if (c.type === "tel" && c.value && c.value.replace(/\D/g, "").length < 10) msg = "Informe o telefone com o DDD.";
+        else if (!c.validity.valid) msg = "Confira este campo.";
+        if (msg) { marcar(c, msg); problemas.push(c); }
+      });
+      if (problemas.length) {
+        status.classList.add("erro");
+        status.textContent = problemas.length === 1 ? "Confira o campo destacado." : "Confira os " + problemas.length + " campos destacados.";
+        problemas[0].focus();
         return;
       }
-      var tel = form.querySelector('input[type="tel"]');
-      if (tel && tel.value.replace(/\D/g, "").length < 10) { erro("Informe o telefone com o DDD.", tel); return; }
       var dados = {}, arquivo = null;
       new FormData(form).forEach(function (valor, nome) {
         if (typeof valor !== "string") { if (valor && valor.size) arquivo = valor; return; }
@@ -112,17 +143,20 @@
       var ext = arquivo ? (arquivo.name.split(".").pop() || "").toLowerCase() : "";
       if (comCurriculo) {
         if (!arquivo && !dados.curriculo_link) { erro("Envie o currículo em arquivo ou cole o link do Google Drive.", form.querySelector('[name="arquivo"]')); return; }
-        if (arquivo && !TIPOS[ext]) { erro("O currículo precisa ser um arquivo PDF, DOC ou DOCX.", form.querySelector('[name="arquivo"]')); return; }
+        if (arquivo && !Object.prototype.hasOwnProperty.call(TIPOS, ext)) { erro("O currículo precisa ser um arquivo PDF, DOC ou DOCX.", form.querySelector('[name="arquivo"]')); return; }
         if (arquivo && arquivo.size > 5 * 1024 * 1024) { erro("O arquivo passa de 5 MB. Envie um arquivo menor ou cole o link.", form.querySelector('[name="arquivo"]')); return; }
-        if (dados.curriculo_link && !/^https?:\/\/\S+$/i.test(dados.curriculo_link)) { erro("O link do currículo precisa começar com https://", form.querySelector('[name="curriculo_link"]')); return; }
+        if (dados.curriculo_link && !/^https:\/\/\S+$/i.test(dados.curriculo_link)) { erro("O link do currículo precisa começar com https://", form.querySelector('[name="curriculo_link"]')); return; }
       }
-      // Campo-isca: pessoas não o veem; robôs costumam preenchê-lo.
-      if (dados.site || Date.now() - aberto < 3000) {
-        status.textContent = "Mensagem enviada. Obrigado pelo contato.";
-        form.reset();
+      // Campo-isca (pessoas não o veem) ou envio rápido demais para ser de uma pessoa:
+      // nada é gravado e o site pede um novo envio, sem fingir sucesso. O segundo envio de uma pessoa passa.
+      if (dados.dular_x || Date.now() - aberto < 2500) {
+        var isca = form.querySelector('[name="dular_x"]');
+        if (isca) isca.value = "";
+        aberto = Date.now() - 2500;
+        erro("Confira os dados e toque em enviar de novo.");
         return;
       }
-      delete dados.site;
+      delete dados.dular_x;
       dados.consentimento = true;
       // Página de distribuidores: guarda de qual campanha veio o cadastro (só os parâmetros utm_ do endereço).
       if (form.hasAttribute("data-origem")) {

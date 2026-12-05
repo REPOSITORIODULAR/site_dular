@@ -3,7 +3,8 @@
   "use strict";
   var cv = document.querySelector("canvas[data-brasil]");
   if (!cv || !cv.getContext) return;
-  var cfg = window.DULAR || {}, ctx = cv.getContext("2d");
+  var cfg = window.DULAR || (window.DULAR = (function () { try { return JSON.parse(document.getElementById("dular-cfg").textContent); } catch (e) { return {}; } })());
+  var ctx = cv.getContext("2d");
   var calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var meu = document.querySelector('script[src*="mapa.js"]');
   var base = meu ? meu.getAttribute("src").replace(/mapa\.js.*$/, "") : "/assets/";
@@ -16,7 +17,7 @@
   var VISTAS = { br: [-74.3, -34.2, -34.4, 5.7], mg: [-51.6, -23.4, -39.4, -13.8] };   // oeste, sul, leste, norte
   var vista = VISTAS.br.slice(), de = null, para = null, t0 = 0, DUR = 900;
   var W = 0, H = 0, D = 1, dados = cfg.cidades || null, estados = null, atendidos = {}, pontos = [];
-  var marca = null, perto = null, quadro = 0, semGeo = false;
+  var marca = null, perto = null, quadro = 0, semGeo = false, pertoVisto = null, pertoDesde = 0;
   var FABRICA = [-44.09, -19.77];
   var NOMES = { AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MT: "Mato Grosso", MS: "Mato Grosso do Sul", MG: "Minas Gerais", PA: "Pará", PB: "Paraíba", PR: "Paraná", PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe", TO: "Tocantins" };
   function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
@@ -60,7 +61,10 @@
     var pronto = function (t) { try { estados = decodificar(t); } catch (e) { estados = null; } pedir(); };
     if (cfg.geo && window.fetch) { fetch(base + "brasil.json").then(function (r) { return r.json(); }).then(pronto).catch(function () {}); return; }
     var s = document.createElement("script");
-    s.src = GEO; s.async = true; s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
+    // Contorno servido pelo próprio site quando a geração conseguiu baixá-lo; senão, do cdnjs (com verificação de integridade se houver).
+    if (cfg.geoLocal) s.src = base + "geo/datamaps.bra.min.js";
+    else { s.src = GEO; s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer"; if (cfg.geoSri) s.integrity = cfg.geoSri; }
+    s.async = true;
     s.onload = function () { var d = window.Datamap; if (d && d.prototype && d.prototype.braTopo) pronto(d.prototype.braTopo); else { semGeo = true; pedir(); } };
     s.onerror = function () { semGeo = true; pedir(); };
     document.head.appendChild(s);
@@ -136,14 +140,17 @@
     var fb = px(FABRICA[0], FABRICA[1]);
     ctx.beginPath(); ctx.arc(fb[0], fb[1], 5.5, 0, 6.2832); ctx.fillStyle = "#E73337"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
     var vivo = false;
-    var pulso = calmo ? .5 : (agora % 1600) / 1600, m = marca ? px(marca.lon, marca.lat) : null;
+    // O pulso em volta da cidade dura 5 segundos e para (nada pisca sem fim na tela).
+    if (perto !== pertoVisto) { pertoVisto = perto; pertoDesde = agora; }
+    var tempo = agora - pertoDesde, pulsando = !calmo && tempo < 5000;
+    var pulso = pulsando ? (tempo % 1600) / 1600 : .5, m = marca ? px(marca.lon, marca.lat) : null;
     if (perto) {
       var c2 = px(perto[3], perto[4]);
       if (m) { ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(c2[0], c2[1]); ctx.strokeStyle = "#14213D"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
       ctx.beginPath(); ctx.arc(c2[0], c2[1], 9 + pulso * 12, 0, 6.2832); ctx.strokeStyle = "rgba(10,63,168," + (1 - pulso).toFixed(2) + ")"; ctx.lineWidth = 2; ctx.stroke();
       ctx.beginPath(); ctx.arc(c2[0], c2[1], 7, 0, 6.2832); ctx.fillStyle = "#0A3FA8"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
       ctx.font = "500 12.5px Poppins, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#072C78"; ctx.fillText(perto[0], c2[0], c2[1] + 12);
-      vivo = !calmo;
+      vivo = pulsando;
     }
     if (m) {
       ctx.beginPath(); ctx.arc(m[0], m[1], 8, 0, 6.2832); ctx.fillStyle = "#FFCC29"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#14213D"; ctx.stroke();
@@ -190,13 +197,13 @@
     return ler("https://cep.awesomeapi.com.br/json/" + cep, 3500).then(function (j) {
       var lat = parseFloat(j.lat), lon = parseFloat(j.lng);
       if (!j.city || !isFinite(lat) || !isFinite(lon)) throw new Error("sem posição");
-      return { uf: j.state || uf, cidade: j.city, lon: lon, lat: lat, aprox: false };
+      return { uf: NOMES[j.state] ? j.state : uf, cidade: String(j.city).slice(0, 60), lon: lon, lat: lat, aprox: false };
     }).catch(function () {
       return ler("https://viacep.com.br/ws/" + cep + "/json/", 3500).then(function (j) {
         if (!j || j.erro || !j.localidade) throw new Error("não achou");
         var c = dados.c.filter(function (x) { return norm(x[0]) === norm(j.localidade) && x[1] === j.uf; })[0];
         var tem = c && c.length > 4;
-        return { uf: j.uf, cidade: j.localidade, lon: tem ? c[3] : local.lon, lat: tem ? c[4] : local.lat, aprox: !tem };
+        return { uf: NOMES[j.uf] ? j.uf : uf, cidade: String(j.localidade).slice(0, 60), lon: tem ? c[3] : local.lon, lat: tem ? c[4] : local.lat, aprox: !tem };
       });
     }).catch(function () { return local; });
   }

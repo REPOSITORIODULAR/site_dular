@@ -59,12 +59,13 @@ for url, p in todas.items():
     if p.lang != "pt-BR": e("lang ausente ou diferente de pt-BR")
     if not p.title: e("sem <title>")
     elif len(p.title) > 65: w(f"title com {len(p.title)} caracteres")
+    fora = "noindex" in p.meta.get("robots", "")  # páginas fora do índice não levam canonical nem og:url
     d = p.meta.get("description", "")
     if not d: e("sem meta description")
-    elif not 50 <= len(d) <= 165: w(f"description com {len(d)} caracteres")
+    elif not fora and not 50 <= len(d) <= 165: w(f"description com {len(d)} caracteres")
     if "viewport" not in p.meta: e("sem viewport")
-    if url != "/404.html" and not p.meta.get("canonical"): e("sem canonical")
-    for og in ("og:title", "og:description", "og:url"):
+    if not fora and not p.meta.get("canonical"): e("sem canonical")
+    for og in ("og:title", "og:description") + (() if fora else ("og:url",)):
         if og not in p.meta: w(f"sem {og}")
     if "og:image" not in p.meta: w("sem og:image (imagem de compartilhamento)")
     h1 = [t for t in p.h if t[0] == "h1"]

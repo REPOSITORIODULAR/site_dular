@@ -1,7 +1,7 @@
 // Catálogo em seletor: linha ou ambiente, produto, embalagens e calculadora de diluição.
 (function () {
   "use strict";
-  var cfg = window.DULAR || {};
+  var cfg = window.DULAR || (window.DULAR = (function () { try { return JSON.parse(document.getElementById("dular-cfg").textContent); } catch (e) { return {}; } })());
   var calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   function raizDe(el) { return el.closest("[data-rota]") || document.getElementById("conteudo") || document; }
