@@ -111,8 +111,7 @@ ${indexavel ? `<meta property="og:url" content="${e(url)}">` : ""}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/fontes/poppins-700.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="/assets/fontes/poppins-300.woff" as="font" type="font/woff" crossorigin>
+${["700", "300", "400", "500"].map((w) => `<link rel="preload" href="/assets/fontes/poppins-${w}.woff" as="font" type="font/woff" crossorigin>`).join("\n")}
 ${FRAUNCES
     ? (caminho === "/" || lp ? "" : `<link rel="preload" href="/assets/fontes/${FRAUNCES.principal}" as="font" type="font/woff2" crossorigin>`)
     : `<link rel="preconnect" href="https://fonts.googleapis.com">

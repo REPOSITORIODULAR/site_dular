@@ -119,6 +119,7 @@
       var n = Math.round(p * (etapas.length - 1));
       etapas.forEach(function (li, k) { li.classList.toggle("ativa", k <= n); });
     };
+    if (calmo) aplicar(1);
     cenas.push(function (vh) {
       var r = el.getBoundingClientRect(); if (!r.height) return;
       if (fixo()) {
@@ -128,7 +129,7 @@
         aplicar(p);
       } else {
         via.style.transform = "";
-        if (fmt === "celular") { var rv = via.getBoundingClientRect(); aplicar(clamp((vh * 0.62 - rv.top) / rv.height)); }
+        if (fmt === "celular" && !calmo) { var rv = via.getBoundingClientRect(); aplicar(clamp((vh * 0.62 - rv.top) / rv.height)); }
       }
     });
     via.addEventListener("scroll", function () {

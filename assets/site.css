@@ -575,7 +575,7 @@ html.cenas[data-formato=computador] .am-base .lancamento .seta::after{content:"�
 .painel.b-nevoa .eyebrow{color:var(--vermelho-texto)}
 .painel.b-amarelo .eyebrow{color:var(--noite)}
 .painel-img{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:320px;width:100%}
-.painel-img img{position:relative;width:auto;height:auto;max-height:62vh;max-width:78vw;filter:drop-shadow(0 30px 30px rgba(4,20,60,.3))}
+.painel-img img{position:relative;width:auto;height:auto;max-height:62vh;max-width:78vw}
 .painel .halo{left:50%;margin-left:0;translate:-50% 0;bottom:6%;width:auto;height:min(88%,520px,80vw)}
 html.cenas .painel{position:sticky;top:0;height:100svh;min-height:0;border-radius:calc((1 - var(--p))*50vw) calc((1 - var(--p))*50vw) 0 0/calc((1 - var(--p))*32vh) calc((1 - var(--p))*32vh) 0 0}
 html.cenas .painel-in{height:100%;min-height:0;transform:scale(calc(1 - var(--q)*.07));opacity:calc(1 - var(--q)*.6);transform-origin:50% 28%}
@@ -633,7 +633,7 @@ html.cenas .painel .halo{transform:scale(calc(.5 + var(--p)*.5))}
 .forca .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
 .forca-txt{display:flex;flex-direction:column;gap:10px}
 .forca-txt h2{max-width:15ch}
-.forca-nums{display:grid;grid-template-columns:1fr 1fr;gap:28px 20px}
+.forca-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}
 .forca-nums b{display:block;font-family:var(--texto);font-weight:600;letter-spacing:-.045em;font-size:clamp(46px,6.4vw,96px);line-height:1;color:var(--azul);font-variant-numeric:tabular-nums}
 .forca-nums div:nth-child(2) b{color:var(--vermelho)}
 .forca-nums div:nth-child(4) b{color:var(--grafite)}
@@ -654,9 +654,9 @@ canvas.mapa{display:block;width:100%;aspect-ratio:1.08}
 .j-topo h2{font-family:var(--texto);font-weight:600;letter-spacing:-.035em;font-size:clamp(30px,4.4vw,62px);line-height:1.06;max-width:18ch}
 .j-via{position:relative}
 /* celular: linha do tempo em pé, o caminhão desce com a rolagem */
-.j-linha{position:absolute;left:42px;top:8px;bottom:8px;width:3px;background:rgba(255,255,255,.18);border-radius:3px}
-.j-fill{position:absolute;left:0;top:0;width:100%;height:calc(var(--p)*100%);background:var(--amarelo);border-radius:3px}
-.j-caminhao{position:absolute;left:50%;top:calc(var(--p)*100%);width:52px;translate:-50% -50%;rotate:90deg}
+.j-linha{position:absolute;left:42px;top:8px;bottom:8px;width:3px;background:rgba(255,255,255,.18);border-radius:3px;container-type:size}
+.j-fill{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 0;transform:scaleY(var(--p));background:var(--amarelo);border-radius:3px}
+.j-caminhao{position:absolute;left:50%;top:0;width:52px;translate:-50% calc(var(--p)*100cqh - 50%);rotate:90deg}
 .j-etapas{list-style:none;margin:0;padding:0 0 0 62px;display:flex;flex-direction:column;gap:38px}
 .j-etapas li{transition:opacity .45s,transform .6s var(--suave)}
 .cenas .j-etapas li{opacity:.7;transform:translateX(14px)}
@@ -666,8 +666,8 @@ canvas.mapa{display:block;width:100%;aspect-ratio:1.08}
 .j-etapas p{color:#C9D2E6;max-width:34ch}
 /* tablet: cartões para deslizar de lado, o caminhão acompanha o dedo */
 html[data-formato=tablet] .j-linha,html[data-formato=computador] .j-linha{left:24px;right:24px;top:0;bottom:auto;width:auto;height:3px}
-html[data-formato=tablet] .j-fill,html[data-formato=computador] .j-fill{width:calc(var(--p)*100%);height:100%}
-html[data-formato=tablet] .j-caminhao,html[data-formato=computador] .j-caminhao{left:calc(var(--p)*100%);top:50%;rotate:0deg;translate:-50% -62%;width:84px}
+html[data-formato=tablet] .j-fill,html[data-formato=computador] .j-fill{width:100%;height:100%;transform-origin:0 50%;transform:scaleX(var(--p))}
+html[data-formato=tablet] .j-caminhao,html[data-formato=computador] .j-caminhao{left:0;top:50%;rotate:0deg;translate:calc(var(--p)*100cqw - 50%) -62%;width:84px}
 html[data-formato=tablet] .j-etapas,html[data-formato=computador] .j-etapas{flex-direction:row;padding:64px 0 8px;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 html[data-formato=tablet] .j-etapas::-webkit-scrollbar,html[data-formato=computador] .j-etapas::-webkit-scrollbar{display:none}
 html[data-formato=tablet] .j-etapas li,html[data-formato=computador] .j-etapas li{flex:0 0 min(360px,72vw);background:rgba(255,255,255,.07);border-radius:var(--raio);padding:28px;transform:none;scroll-snap-align:start}
@@ -1111,3 +1111,15 @@ body.lp .zap{display:none}
 /* Home e página de distribuidores falam com a mesma voz nos títulos (Poppins forte); a Fraunces fica nas páginas de conteúdo e na frase de prova da landing. */
 .b2b-c h2,.responde-c h2,body.lp main h2{font-family:var(--texto);font-weight:600;letter-spacing:-.03em;line-height:1.08;font-size:clamp(30px,3.6vw,52px)}
 body.lp .lp-form h2{font-size:24px;letter-spacing:-.02em}
+/* Rolagem leve na pilha da home: a sombra do frasco é uma mancha fixa (sem filtro recalculado a cada quadro)
+   e a transição suave fica só para a inclinação com o mouse. */
+.painel-img::after{content:"";position:absolute;left:50%;bottom:-6px;width:min(58%,330px);height:30px;translate:-50% 0;background:radial-gradient(closest-side,rgba(4,20,60,.32),rgba(4,20,60,0));pointer-events:none}
+html.cenas .painel-img img{transition:none}
+html.cenas .painel-img:hover img{transition:transform .12s linear}
+.forca-nums b{white-space:nowrap}
+/* Botões de produto do seletor compacto: colunas pela largura da tela (não pelo texto), então nada muda de linha quando a fonte termina de carregar. */
+@media (min-width:700px){
+  .exp.compacto .exp-produtos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+  .exp.compacto .exp-produtos[hidden]{display:none}
+  .exp.compacto .exp-prod b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
