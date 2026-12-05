@@ -503,7 +503,7 @@ function explorador(produtos, atual = null) {
     ${ANEIS}${BOLHAS}
     <div class="wrap">
       <div class="exp-palco-tx"><h2>${e(nome)}</h2><p>${e(frase)}</p>${DIVISOR}<p class="toque">Toque em um produto para abrir a página completa dele.</p></div>
-      <div class="prateleira">${itens.map((p, k) => item(p, k, vt)).join("")}</div>
+      <div class="prateleira">${itens.map((p, k) => (id === ativa ? item(p, k, vt).replace(' loading="lazy"', "") : item(p, k, vt))).join("")}</div>
     </div>
   </div>`;
   return `<section class="exp grande" id="explorador" data-exp data-inicial="${ativa}"><div class="wrap">
