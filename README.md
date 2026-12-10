@@ -86,3 +86,33 @@ As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das f
 - Conferências: `python3 ferramentas/auditoria.py` (estrutura e SEO de todas as páginas) e `python3 ferramentas/purga_css.py` (regras de CSS sem uso; `--aplicar` remove).
 - `python3 ferramentas/limpar_base.py casco|base <arquivo.webp>` tira o chão branco que sobra em recortes de produto.
 - Banco: visitantes só inserem, campo a campo; a função `privado.limitar_envios` aceita um registro por envio e limita o volume por minuto e por dia em cada formulário.
+
+## Portal do representante (dezembro de 2026)
+
+A página `/representante/` é o portal com acesso individual. Ela não leva o cabeçalho, o rodapé nem os scripts do site: só `assets/portal.css`, `assets/portal.js` e `assets/portal-telas.js`. O arquivo `assets/portal-gestao.js` só é baixado quando quem entrou é da gestão da DULAR.
+
+**O que tem**
+
+- Representante: início com comunicados, tabelas de preço da própria região (com faixas por volume), pedido em três passos, meus pedidos, materiais de venda, documentos de licitação com validade, contatos encaminhados e minha conta.
+- Gestão: painel, pedidos, representantes (com convite), regiões, tabelas de preço (arquivo e itens colados do Excel), materiais e documentos, comunicados, atendimento dos formulários do site e registros de acesso.
+
+**Segurança, em resumo**
+
+- A senha vai do campo direto para o Supabase Auth. O site não guarda, não registra e não envia senha a nenhum outro lugar. Mínimo de 12 caracteres, conferência com vazamentos conhecidos (só os 5 primeiros caracteres do resumo SHA-1 saem do navegador) e bloqueio de senhas óbvias.
+- Ninguém cria conta sozinho: só por convite da gestão (função `portal-convite` mais um gatilho no banco).
+- Verificação em duas etapas por aplicativo: obrigatória para a gestão, opcional para representantes.
+- Sessão guardada só na aba, encerrada sozinha depois de 30 minutos sem uso; a gestão nunca fica com a sessão guardada no aparelho.
+- Todas as regras de quem vê o quê ficam no banco (RLS). O navegador nunca decide preço nem acesso.
+- A página tem política de conteúdo própria (`_headers`): só scripts do próprio site, sem estilo embutido, conexões só com o Supabase e com a conferência de senhas.
+
+**Testar**
+
+```
+SUPABASE_URL=http://127.0.0.1:8799 SUPABASE_PUBLISHABLE_KEY=teste OUT=.teste-dist SEM_REDE=1 node build.mjs
+node ferramentas/portal/mock-portal.js .teste-dist &
+node ferramentas/portal/teste-portal.js     # precisa do Playwright instalado
+```
+
+O servidor de teste imita o Supabase com dados inventados e serve o site com os cabeçalhos de produção. O roteiro confere 96 pontos: login, troca de senha, convite, duas etapas, pedido com preço por volume, downloads, gestão, inatividade e telas no celular.
+
+**Para ligar em produção** (feito por quem administra a conta Supabase da DULAR): desligar o cadastro público, pôr o mínimo de senha em 12, ligar a verificação em duas etapas (TOTP), configurar o envio de e-mails (SMTP próprio), cadastrar o endereço do site nas URLs de retorno e trocar os modelos de e-mail para português. O passo a passo está no guia de ativação entregue com o projeto. Na prévia de aprovação o portal abre com dados de exemplo (`assets/portal-demo.js`, que não entra no site publicado).

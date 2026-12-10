@@ -5,3 +5,4 @@ node_modules/
 previa/
 .previa-dist/
 __pycache__/
+.teste-dist/

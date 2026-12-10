@@ -84,10 +84,11 @@ async function carregarProdutos() {
 }
 
 let BUSCA = [];
+let CATALOGO = [];
 const FILME = existsSync("assets/video/institucional.mp4");
 // Pontos de venda aprovados pela DULAR para aparecer na busca por CEP: [nome, bairro, cidade, UF]. Vazio enquanto a lista não for aprovada.
 const LOJAS = existsSync("data/lojas.json") ? JSON.parse(await readFile("data/lojas.json", "utf8")) : [];
-function pagina({ caminho, titulo, descricao, corpo, nav = "", schema = null, lp = false, robots = "", scripts = [], trilha = null }) {
+function pagina({ caminho, titulo, descricao, corpo, nav = "", schema = null, lp = false, robots = "", scripts = [], trilha = null, portal = false }) {
   const url = SITE_URL + caminho;
   const indexavel = !robots.includes("noindex");
   const estruturados = [].concat(schema || [], trilha ? [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Início", "/"], ...trilha].map(([nome, c], k) => ({ "@type": "ListItem", position: k + 1, name: nome, item: SITE_URL + c })) }] : []);
@@ -113,18 +114,18 @@ ${indexavel ? `<meta property="og:url" content="${e(url)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 ${["700", "300", "400", "500"].map((w) => `<link rel="preload" href="/assets/fontes/poppins-${w}.woff" as="font" type="font/woff" crossorigin>`).join("\n")}
 ${FRAUNCES
-    ? (caminho === "/" || lp ? "" : `<link rel="preload" href="/assets/fontes/${FRAUNCES.principal}" as="font" type="font/woff2" crossorigin>`)
-    : `<link rel="preconnect" href="https://fonts.googleapis.com">
+    ? (caminho === "/" || lp || portal ? "" : `<link rel="preload" href="/assets/fontes/${FRAUNCES.principal}" as="font" type="font/woff2" crossorigin>`)
+    : portal ? "" : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${e(FONTES_URL)}" rel="stylesheet">`}
-<link rel="stylesheet" href="/assets/site.css">
-<meta name="theme-color" content="#0A3FA8">
-<script>(function(d){var m=window.matchMedia,c=m("(prefers-reduced-motion: reduce)").matches,f=m("(hover: hover) and (pointer: fine)").matches,w=window.innerWidth;d.className="js"+(c?"":" cenas");d.setAttribute("data-formato",w<700?"celular":(w<1100||!f||window.innerHeight<600)?"tablet":"computador");})(document.documentElement);</script>
+<link rel="stylesheet" href="/assets/site.css">${portal || PREVIA ? '\n<link rel="stylesheet" href="/assets/portal.css">' : ""}
+<meta name="theme-color" content="${portal ? "#072C78" : "#0A3FA8"}">
+${portal ? "" : `<script>(function(d){var m=window.matchMedia,c=m("(prefers-reduced-motion: reduce)").matches,f=m("(hover: hover) and (pointer: fine)").matches,w=window.innerWidth;d.className="js"+(c?"":" cenas");d.setAttribute("data-formato",w<700?"celular":(w<1100||!f||window.innerHeight<600)?"tablet":"computador");})(document.documentElement);</script>`}
 ${estruturados.map((d) => `<script type="application/ld+json">${json(d)}</script>`).join("\n")}
 </head>
-<body${lp ? ' class="lp"' : ""}>
+<body${lp ? ' class="lp"' : portal ? ' class="portal-pg"' : ""}>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div class="cookies" id="cookies" role="dialog" aria-label="Aviso de cookies" hidden>
+${portal ? "" : `<div class="cookies" id="cookies" role="dialog" aria-label="Aviso de cookies" hidden>
   <span><b style="font-weight:500">Sua privacidade importa.</b> Usamos recursos essenciais para o site funcionar e, com o seu consentimento, cookies de análise para medir as visitas e melhorar a sua experiência. Saiba mais na <a href="/privacidade/">política de privacidade</a>.</span>
   <div class="acoes">
     <button class="btn azul" type="button" data-cookie="todos">Aceitar todos</button>
@@ -146,12 +147,12 @@ ${estruturados.map((d) => `<script type="application/ld+json">${json(d)}</script
     </nav>
     <button class="busca-botao" type="button" aria-label="Buscar produtos" aria-haspopup="dialog">${ICONE.lupa}</button>
   </div>
-</header>
+</header>`}
 ${lp ? `<!--lp:antes-->${lp.antes}<!--/lp:antes-->\n` : ""}<main id="conteudo">
 ${corpo}
 </main>
 ${lp ? `<!--lp:depois-->${lp.depois}<!--/lp:depois-->` : ""}
-${lp ? "" : `<footer class="rodape">
+${lp || portal ? "" : `<footer class="rodape">
   <div class="wrap">
     <div class="rodape-marca">
       <img src="/assets/logo-branca.svg" alt="DULAR Produtos de Limpeza" width="151" height="88" loading="lazy">
@@ -167,22 +168,22 @@ ${lp ? "" : `<footer class="rodape">
   </div>
   <div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>
 </footer>`}
-<div class="busca-tela" id="busca" role="dialog" aria-modal="true" aria-label="Buscar produtos" hidden>
+${portal ? "" : `<div class="busca-tela" id="busca" role="dialog" aria-modal="true" aria-label="Buscar produtos" hidden>
   <div class="busca-caixa"><div class="busca-linha">${ICONE.lupa}<input type="search" id="busca-campo" placeholder="O que você procura?" aria-label="Buscar produtos" autocomplete="off"><button type="button" class="busca-fechar" aria-label="Fechar a busca">✕</button></div><ul id="busca-lista"></ul></div>
-</div>
-${lp ? "" : `<nav class="barra-m" aria-label="Atalhos">
+</div>`}
+${lp || portal ? "" : `<nav class="barra-m" aria-label="Atalhos">
   <a href="/"${nav === "inicio" ? ' aria-current="page"' : ""}>${ICONE.inicio}<span>Início</span></a>
   <a href="/produtos/"${nav === "produtos" ? ' aria-current="page"' : ""}>${ICONE.produtos}<span>Produtos</span></a>
   <a href="/onde-encontrar/"${nav === "onde" ? ' aria-current="page"' : ""}>${ICONE.onde}<span>Onde achar</span></a>
   <a href="/contato/"${nav === "contato" ? ' aria-current="page"' : ""}>${ICONE.loja}<span>Contato</span></a>
   ${WHATS ? `<a href="https://wa.me/${WHATS}" rel="noopener">${ICONE.conversa}<span>WhatsApp</span></a>` : `<a href="/contato/"${nav === "contato" ? ' aria-current="page"' : ""}>${ICONE.conversa}<span>Contato</span></a>`}
 </nav>`}
-${WHATS ? `<a class="zap" href="https://wa.me/${WHATS}" rel="noopener" aria-label="Falar com a DULAR no WhatsApp">${ICONE.conversa}<span>WhatsApp</span></a>` : ""}
+${WHATS && !portal ? `<a class="zap" href="https://wa.me/${WHATS}" rel="noopener" aria-label="Falar com a DULAR no WhatsApp">${ICONE.conversa}<span>WhatsApp</span></a>` : ""}
 
-<script type="application/json" id="dular-cfg">${json({ url: SUPABASE_URL, chave: SUPABASE_KEY, produtos: BUSCA, whats: WHATS, fone: FONES[0], lojas: LOJAS, geo: existsSync("assets/brasil.json"), geoLocal: GEO.local, geoSri: GEO.sri })}</script>
-<script src="/assets/site.js" defer></script>
-<script src="/assets/imersao.js" defer></script>
-${(PREVIA ? ["produtos", "mapa"] : scripts).map((nome) => `<script src="/assets/${nome}.js" defer></script>`).join("\n")}
+<script type="application/json" id="dular-cfg">${json(portal && !PREVIA ? { url: SUPABASE_URL, chave: SUPABASE_KEY } : { url: SUPABASE_URL, chave: SUPABASE_KEY, produtos: BUSCA, whats: WHATS, fone: FONES[0], lojas: LOJAS, geo: existsSync("assets/brasil.json"), geoLocal: GEO.local, geoSri: GEO.sri, ...(PREVIA ? { catalogo: CATALOGO } : {}) })}</script>
+${portal && !PREVIA ? "" : `<script src="/assets/site.js" defer></script>
+<script src="/assets/imersao.js" defer></script>`}
+${(PREVIA ? ["produtos", "mapa", "portal-demo", "portal", "portal-telas"] : scripts).map((nome) => `<script src="/assets/${nome}.js" defer></script>`).join("\n")}
 </body>
 </html>
 `;
@@ -880,13 +881,10 @@ const termos = () => documento("Termos de uso", `
 <h2>7. Lei aplicável</h2>
 <p>Estes termos seguem as leis brasileiras. Fica eleito o foro da comarca de Ribeirão das Neves, MG, sem prejuízo do direito do consumidor de acionar o foro do seu domicílio.</p>`);
 
-const representante = () => `<section><div class="wrap"><div class="texto">
-  <h1>O portal do representante está chegando.</h1>
-  <p>Em breve, os representantes comerciais da DULAR terão um espaço com acesso por login para trabalhar com mais agilidade.</p>
-  <ul><li>Tabelas de preço atualizadas por região.</li><li>Materiais de campanha e fotos dos produtos.</li><li>Fichas de segurança e documentos para licitação.</li></ul>
-  <p>Já é representante e precisa de algum material agora? Peça pelo <a href="/contato/">formulário de contato</a>.</p>
-  <p>Quer representar a DULAR na sua região? Use o mesmo formulário, escolha o motivo "Distribuidor ou licitação" e conte onde você atua.</p>
-</div></div></section>`;
+// Portal do representante: a página entrega só a moldura. As telas são montadas por assets/portal*.js depois do login.
+const representante = () => `<div id="portal" class="pt">
+  <noscript><div class="wrap texto"><h1>Portal do representante</h1><p>O portal precisa de JavaScript para funcionar. Ative o JavaScript no navegador e recarregue a página.</p><p><a href="/">Voltar ao site da DULAR</a></p></div></noscript>
+</div>`;
 
 const simples = (titulo, paragrafos) => `<section><div class="wrap"><div style="max-width:70ch;display:flex;flex-direction:column;gap:16px"><h1>${e(titulo)}</h1>${paragrafos.map((p) => `<p>${p}</p>`).join("")}</div></div></section>`;
 
@@ -965,9 +963,11 @@ async function cabecalhos() {
     `font-src 'self'${fontesFora ? " https://fonts.gstatic.com" : ""}`,
     "img-src 'self' data:",
     "media-src 'self'",
-    `connect-src 'self' ${new URL(SUPABASE_URL).origin} https://cep.awesomeapi.com.br https://viacep.com.br`,
+    `connect-src 'self' ${new URL(SUPABASE_URL).origin} https://cep.awesomeapi.com.br https://viacep.com.br https://api.pwnedpasswords.com`,
     "form-action 'self'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'", "manifest-src 'self'", "upgrade-insecure-requests",
   ].join("; ");
+  const cspPortal = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
+    `connect-src ${new URL(SUPABASE_URL).origin} https://api.pwnedpasswords.com`, "form-action 'self'", "base-uri 'none'", "frame-ancestors 'none'", "manifest-src 'self'"].join("; ");
   const cache = (caminho, valor) => `${caminho}\n  Cache-Control: ${valor}\n`;
   return `# Gerado pelo build.mjs. Formato Cloudflare Pages e Netlify.
 # style-src-attr 'unsafe-inline' cobre os atributos style="" da marcação; não há <style> nem script inline além do registrado no hash.
@@ -981,16 +981,22 @@ async function cabecalhos() {
   Permissions-Policy: accelerometer=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=(), xr-spatial-tracking=()
   Cross-Origin-Opener-Policy: same-origin
 
-${cache("/assets/fontes/*", "public, max-age=31536000, immutable")}${["/assets/img/*", "/assets/redes/*", "/assets/geo/*", "/assets/video/*", "/assets/logo.svg", "/assets/logo-branca.svg", "/assets/og.jpg", "/assets/brasil.json"].map((c) => cache(c, "public, max-age=604800, stale-while-revalidate=86400")).join("")}${cache("/assets/docs/*", "public, max-age=86400")}${["/assets/site.css", "/assets/site.js", "/assets/imersao.js", "/assets/produtos.js", "/assets/mapa.js", "/assets/cidades.json"].map((c) => cache(c, "public, max-age=600, stale-while-revalidate=86400")).join("")}`;
+# Portal do representante: nunca fica em cache, não é indexado e não envia o endereço de origem a outros sites.
+# A segunda política vale junto com a geral (o navegador aplica as duas): no portal só rodam scripts do próprio site,
+# não existe estilo embutido e as únicas conexões são com o Supabase e com a conferência de senhas vazadas.
+${["/representante", "/representante/*"].map((c) => `${c}\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: ${cspPortal}\n`).join("")}
+${cache("/assets/fontes/*", "public, max-age=31536000, immutable")}${["/assets/img/*", "/assets/redes/*", "/assets/geo/*", "/assets/video/*", "/assets/logo.svg", "/assets/logo-branca.svg", "/assets/og.jpg", "/assets/brasil.json"].map((c) => cache(c, "public, max-age=604800, stale-while-revalidate=86400")).join("")}${cache("/assets/docs/*", "public, max-age=86400")}${["/assets/site.css", "/assets/site.js", "/assets/imersao.js", "/assets/produtos.js", "/assets/mapa.js", "/assets/cidades.json", "/assets/portal.css", "/assets/portal.js", "/assets/portal-telas.js", "/assets/portal-gestao.js"].map((c) => cache(c, "public, max-age=600, stale-while-revalidate=86400")).join("")}`;
 }
 
 const produtos = await carregarProdutos();
 BUSCA = produtos.map((p) => [p.slug, p.nome, p.cat, FOTOS[p.slug] ? 1 : 0]);
+CATALOGO = produtos.map((p) => ({ slug: p.slug, nome: p.nome, embalagens: p.emb || [] }));
 const semRede = REDES.filter((r) => !r.url).map((r) => r.nome);
 if (semRede.length) console.log(`Redes sem endereço confirmado (ícone sem link): ${semRede.join(", ")}`);
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 await cp("assets", path.join(OUT, "assets"), { recursive: true });
+if (!PREVIA) await rm(path.join(OUT, "assets", "portal-demo.js"), { force: true });
 await trazerGeo();
 await trazerFontes();
 
@@ -1012,7 +1018,7 @@ const paginas = [
   ["/dular-responde/", { titulo: "Dúvidas sobre Produtos de Limpeza | Dular Responde", descricao: "Pode misturar água sanitária com outro produto? Como diluir? Respostas sobre o uso seguro dos produtos DULAR, conferidas com os rótulos.", corpo: responde(), trilha: [["Dular Responde", "/dular-responde/"]], schema: { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: RESPONDE.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) } }],
   ["/contato/", { titulo: "Contato e SAC | DULAR Produtos de Limpeza", descricao: "Fale com a DULAR: SAC, comercial, varejo e distribuidores. Telefones (31) 3627-8199 e 3627-7958.", corpo: contato(produtos), nav: "contato", trilha: [["Contato e SAC", "/contato/"]] }],
   ["/seja-distribuidor/", { titulo: "Seja Distribuidor DULAR | Produtos de limpeza para revenda", descricao: "Revenda produtos de limpeza DULAR, fabricados em Ribeirão das Neves (MG) desde 1988. Peça a tabela, o pedido mínimo e o prazo de entrega para a sua cidade.", corpo: parceiro(produtos), lp: { antes: lpTopo(), depois: lpRodape() }, nav: "parceiro", trilha: [["Seja distribuidor", "/seja-distribuidor/"]] }],
-  ["/representante/", { titulo: "Área do representante | DULAR", descricao: "Portal do representante comercial DULAR, com tabelas, materiais de campanha e documentos. Em preparação.", corpo: representante(), nav: "representante", robots: "noindex,follow" }],
+  ["/representante/", { titulo: "Portal do Representante | DULAR", descricao: "Acesso individual dos representantes comerciais da DULAR a tabelas de preço, pedidos, materiais de venda e documentos de licitação.", corpo: representante(), nav: "representante", robots: "noindex,follow", portal: true, scripts: ["portal", "portal-telas"] }],
   ["/privacidade/", { titulo: "Privacidade e cookies | DULAR", descricao: "Como a DULAR trata os dados enviados pelo site e como o site usa cookies, de acordo com a LGPD.", corpo: privacidade(), trilha: [["Privacidade e cookies", "/privacidade/"]] }],
   ["/termos/", { titulo: "Termos de uso | DULAR", descricao: "Termos de uso do site da DULAR Produtos de Limpeza.", corpo: termos(), trilha: [["Termos de uso", "/termos/"]] }],
 ];
