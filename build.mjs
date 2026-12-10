@@ -368,7 +368,7 @@ ${FILME
 <section class="forca" data-grupo="negocio"><div class="wrap">
   <div class="forca-txt"><h2 data-palavras>Uma indústria mineira que chega longe.</h2></div>
   <div class="forca-nums">
-    <div><b data-conta="1988" data-cru>1988</b><span>Ano de fundação</span></div>
+    <div><b data-conta="1988" data-cru>1988</b><span>Início da nossa história</span></div>
     <div><b data-conta="${clientes}" data-suf="+">${numero(clientes)}+</b><span>Clientes na carteira</span></div>
     <div><b data-conta="${CIDADES.cidades}">${numero(CIDADES.cidades)}</b><span>Cidades com clientes DULAR</span></div>
     <div><b data-conta="${CIDADES.estados}">${CIDADES.estados}</b><span>Estados</span></div>
@@ -397,7 +397,7 @@ ${FILME
 </div></section>
 <section class="historia-b"><div class="wrap" data-rev>
   <img src="/assets/logo-branca.svg" alt="" width="220" height="128" loading="lazy" data-px="-0.1">
-  <h2>A DULAR nasceu em Minas, em 1988.</h2>
+  <h2>Uma história mineira que começou em 1988.</h2>
   <p>A casinha vermelha com o sol nascendo lembra o motivo de tudo: cuidar bem do lar, todos os dias.</p>
   <a class="btn cheio" href="/nossa-historia/">Conhecer a nossa história</a>
 </div></section>`;
@@ -627,11 +627,12 @@ function biblioteca(produtos) {
 
 const sobre = () => `<section class="pg-topo historia-topo"><span class="fantasma" data-px="0.2" aria-hidden="true">1988</span><div class="wrap">
   <h1>A história da DULAR começa em 1988.</h1>
-  <p class="lead">A DULAR nasceu em Minas Gerais e, há mais de 35 anos, fabrica produtos de limpeza para o dia a dia das famílias e do comércio da região.</p>
+  <p class="lead">A DULAR vem de uma indústria mineira que fabrica produtos de limpeza desde 1988. Em 2019 nasceu o Grupo LS, que une essa tradição à pesquisa de novos produtos.</p>
 </div></section>
 <section class="historia"><div class="wrap">
   <div class="marcos">
-    <div data-rev><span>1988</span><h2 class="so-leitor">A trajetória da DULAR</h2><h3>O começo</h3><p>A DULAR começa a fabricar produtos de limpeza em Minas Gerais.</p></div>
+    <div data-rev><span>1988</span><h2 class="so-leitor">A trajetória da DULAR</h2><h3>O começo</h3><p>A Condisbrás, empresa mineira, começa a fabricar e vender produtos de limpeza. É dessa origem que vem a DULAR.</p></div>
+    <div data-rev><span>2019</span><h3>Nasce o Grupo LS</h3><p>Uma fusão societária com a Condisbrás dá origem ao Grupo LS, que soma a tradição de três décadas ao investimento constante em pesquisa.</p></div>
     <div data-rev><span>Hoje</span><h3>Estrutura própria</h3><p>Produção, armazenagem e entrega ficam em Ribeirão das Neves, na Grande Belo Horizonte.</p></div>
     <div data-rev><span>MG e ES</span><h3>Onde estamos</h3><p>Produtos nas redes de supermercado, no atacado e no atacarejo de Minas Gerais e do Espírito Santo.</p></div>
   </div>
@@ -664,7 +665,7 @@ const sobre = () => `<section class="pg-topo historia-topo"><span class="fantasm
     <p>Todos os produtos têm Ficha com Dados de Segurança, e os saneantes são notificados ou registrados na Anvisa. A responsabilidade técnica é de químico registrado no CRQ-MG.</p>
     <p>Os documentos ficam abertos para consulta na <a href="/biblioteca-tecnica/">biblioteca técnica</a>.</p>
   </div>
-  <div class="ficha" data-rev><h3>A empresa em resumo</h3>${dl([["Fundação", "1988"], ["Sede", "Ribeirão das Neves, MG"], ["Atendimento", "Minas Gerais e Espírito Santo"], ["Estrutura", "Fábrica, centro de distribuição e frota próprios"], ["Razão social", "LS Produtos de Limpeza Ltda"]])}</div>
+  <div class="ficha" data-rev><h3>A empresa em resumo</h3>${dl([["Início da história", "1988, com a Condisbrás"], ["Grupo LS", "Criado em 2019"], ["Sede", "Ribeirão das Neves, MG"], ["Atendimento", "Minas Gerais e Espírito Santo"], ["Estrutura", "Fábrica, centro de distribuição e frota próprios"], ["Razão social", "LS Produtos de Limpeza Ltda"]])}</div>
 </div></section>
 ${soPrevia(`<section class="video-produto" data-so-previa hidden><div class="wrap"><h2>Gente DULAR: quem faz a marca todos os dias.</h2>${vaga("Gente DULAR.", "Espaço reservado para os retratos e as histórias da equipe, que entram depois da gravação de 18/12. Este bloco só aparece na prévia.")}</div></section>`)}
 <section class="chamada"><div class="wrap" data-rev>
@@ -995,7 +996,7 @@ await trazerFontes();
 
 const organizacao = {
   "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#organizacao`, name: "DULAR Produtos de Limpeza", legalName: "LS Produtos de Limpeza Ltda",
-  url: `${SITE_URL}/`, logo: `${SITE_URL}/assets/logo.svg`, foundingDate: "1988", email: "sac@dularlimpeza.com.br", telephone: "+55-31-3627-8199", taxID: "34.807.607/0001-08",
+  url: `${SITE_URL}/`, logo: `${SITE_URL}/assets/logo.svg`, email: "sac@dularlimpeza.com.br", telephone: "+55-31-3627-8199", taxID: "34.807.607/0001-08",
   contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", telephone: "+55-31-3627-8199", email: "sac@dularlimpeza.com.br", areaServed: "BR", availableLanguage: "pt-BR" }],
   ...(REDES.some((r) => r.url) ? { sameAs: REDES.filter((r) => r.url).map((r) => r.url) } : {}),
   address: { "@type": "PostalAddress", streetAddress: "Rodovia BR-040, km 505 ao 509, Vale das Acácias", postalCode: "33830-123", addressLocality: "Ribeirão das Neves", addressRegion: "MG", addressCountry: "BR" },
