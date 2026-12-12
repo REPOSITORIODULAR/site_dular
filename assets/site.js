@@ -310,6 +310,55 @@
     trilho.addEventListener("keydown", function (ev) { if (ev.key === "ArrowRight") { passo(1); ev.preventDefault(); } if (ev.key === "ArrowLeft") { passo(-1); ev.preventDefault(); } });
   }
 
+  // Destaque dos amaciantes na home: arrastar, setas, teclado ou os botões de nome trocam o modelo.
+  var dc = document.querySelector("[data-modelos]");
+  if (dc) {
+    var dcTr = dc.querySelector(".dc-trilho"), dcSl = [].slice.call(dcTr.children);
+    var dcBt = [].slice.call(document.querySelectorAll("[data-modelo]")), dcEst = [].slice.call(document.querySelectorAll("[data-estado]"));
+    var dcNome = dc.querySelector(".dc-nome"), dcAnt = dc.querySelector('[data-passo="-1"]'), dcProx = dc.querySelector('[data-passo="1"]');
+    var dcAtual = -1, dcPend = false;
+    var dcMarca = function (i) {
+      if (i === dcAtual) return;
+      dcAtual = i;
+      dcBt.forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-modelo") === i)); });
+      var s = dcSl[i]; dcNome.textContent = s.getAttribute("data-nome");
+      dcEst.forEach(function (x) { x.hidden = x.getAttribute("data-estado") !== s.getAttribute("data-grupo"); });
+      dcAnt.disabled = i === 0; dcProx.disabled = i === dcSl.length - 1;
+    };
+    var dcVai = function (i) {
+      i = Math.max(0, Math.min(dcSl.length - 1, i));
+      dcTr.scrollTo({ left: i * dcTr.clientWidth, behavior: calmo ? "auto" : "smooth" });
+      dcMarca(i);
+    };
+    dcTr.addEventListener("scroll", function () {
+      if (dcPend) return; dcPend = true;
+      requestAnimationFrame(function () { dcPend = false; if (!dcTr.classList.contains("arrastando")) dcMarca(Math.round(dcTr.scrollLeft / Math.max(1, dcTr.clientWidth))); });
+    }, { passive: true });
+    dcBt.forEach(function (b) { b.addEventListener("click", function () { dcVai(+b.getAttribute("data-modelo")); }); });
+    [dcAnt, dcProx].forEach(function (b) { b.addEventListener("click", function () { dcVai(dcAtual + +b.getAttribute("data-passo")); }); });
+    dcTr.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight") { dcVai(dcAtual + 1); ev.preventDefault(); }
+      if (ev.key === "ArrowLeft") { dcVai(dcAtual - 1); ev.preventDefault(); }
+    });
+    // Com o mouse, arrastar também troca o modelo (no toque, o próprio navegador desliza).
+    var dcX = 0, dcS = 0, dcArr = false;
+    dcTr.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+      dcArr = true; dcX = ev.clientX; dcS = dcTr.scrollLeft;
+      dcTr.classList.add("arrastando"); dcTr.setPointerCapture(ev.pointerId);
+    });
+    dcTr.addEventListener("pointermove", function (ev) { if (dcArr) dcTr.scrollLeft = dcS - (ev.clientX - dcX); });
+    var dcSolta = function (ev) {
+      if (!dcArr) return; dcArr = false; dcTr.classList.remove("arrastando");
+      var dx = ev.clientX - dcX;
+      dcVai(dx < -40 ? dcAtual + 1 : dx > 40 ? dcAtual - 1 : dcAtual);
+    };
+    dcTr.addEventListener("pointerup", dcSolta);
+    dcTr.addEventListener("pointercancel", dcSolta);
+    window.addEventListener("resize", function () { dcTr.scrollLeft = dcAtual * dcTr.clientWidth; });
+    dcMarca(0);
+  }
+
   // Entrada suave das seções ao rolar.
   var entradas = [].slice.call(document.querySelectorAll("[data-rev]"));
   if (entradas.length) {

@@ -276,7 +276,6 @@ function inicioC(produtos) {
   const por = (slug) => produtos.find((p) => p.slug === slug);
   const vt = (slug) => ` style="view-transition-name:p-${slug}"`;
   const semLazy = (h) => h.replace(' loading="lazy"', "");
-  const fragr = [["amaciante-de-roupas", "Azul Intenso"], ["amaciante-carinho", "Carinho"], ["amaciante-tradicional", "Tradicional"], ["amaciante-encanto", "Encanto"]];
   return `<section class="capa-c" data-cena="capa"><div class="capa-pin">
   <div class="wrap capa-grade">
     <div class="capa-txt">
@@ -312,20 +311,34 @@ ${FILME
   </div>
 </div></section>
 ${(() => {
-    const conc = FOTOS["amaciante-concentrado"] && por("amaciante-concentrado");
-    const am = conc || por("amaciante-de-roupas");
-    if (!am) return "";
-    const nomes = conc ? (am.versoes || []) : fragr.map(([, nome]) => nome);
+    // Destaque dos amaciantes: arrastar para o lado troca o modelo (Concentrado em lançamento primeiro, depois as quatro fragrâncias de 2 L).
+    const conc = por("amaciante-concentrado"), trad = por("amaciante-de-roupas");
+    const modelos = [
+      ...(conc ? [["amaciante-concentrado-sublime", "Sublime", "Concentrado Sublime, 1 L"], ["amaciante-concentrado-petalas-de-verao", "Pétalas de Verão", "Concentrado Pétalas de Verão, 1 L"]].map(([f, n, leg]) => ({ f, n, leg, g: "conc" })) : []),
+      ...(trad ? [["amaciante-de-roupas", "Azul Intenso"], ["amaciante-carinho", "Carinho"], ["amaciante-encanto", "Encanto"], ["amaciante-tradicional", "Tradicional"]].map(([f, n]) => ({ f, n, leg: `${n}, 2 L`, g: "trad" })) : []),
+    ].filter((m) => FOTOS[m.f]);
+    if (!modelos.length) return "";
+    const estado = (g, olho, titulo, texto, href, botao) => `<div class="dc-estado" data-estado="${g}"${modelos[0].g === g ? "" : " hidden"}>
+    <p class="eyebrow">${olho}</p>
+    <h2>${titulo}</h2>
+    <p>${texto}</p>
+    <div class="acoes"><a class="btn sol" href="${href}">${botao}</a><a class="btn claro" href="/onde-encontrar/">Onde encontrar</a></div>
+  </div>`;
     return `<section class="destaque-c" data-grupo="casa"><div class="wrap">
   <div class="dc-txt" data-rev>
-    <p class="eyebrow">${conc ? "Lançamento" : "Destaque"}</p>
-    <h2 data-palavras>${conc ? "Amaciante Concentrado. 1\u00a0litro rende 4\u00a0litros." : "Amaciante DULAR. Roupa macia e perfumada, em quatro fragrâncias."}</h2>
-    <p>${conc ? "Meia tampa basta para uma lavagem em máquinas de 6 a 8 kg." : "Com cápsulas de perfume, em embalagens de 2 e 5 litros."}</p>
-    <ul class="dc-chips" aria-label="Fragrâncias">${nomes.map((nome) => `<li>${e(nome)}</li>`).join("")}</ul>
-    <div class="acoes"><a class="btn sol" href="/produtos/${e(am.slug)}/">${conc ? "Conhecer o Concentrado" : "Ver as fragrâncias"}</a><a class="btn claro" href="/onde-encontrar/">Onde encontrar</a></div>
+  ${conc ? estado("conc", "Lançamento", "Amaciante Concentrado. 1 litro rende 4 litros.", "Meia tampa basta para uma lavagem em máquinas de 6 a 8 kg.", "/produtos/amaciante-concentrado/", "Conhecer o Concentrado") : ""}
+  ${trad ? estado("trad", "Amaciante de Roupas", "Roupa macia e perfumada, em quatro fragrâncias.", "Com cápsulas de perfume, em embalagens de 2 e 5 litros.", "/produtos/amaciante-de-roupas/", "Ver as fragrâncias") : ""}
+    <div class="dc-chips" role="group" aria-label="Escolha o modelo">${modelos.map((m, i) => `<button type="button" data-modelo="${i}" aria-pressed="${i === 0}">${e(m.n)}</button>`).join("")}</div>
   </div>
-  <div class="dc-img" data-rev>${foto(am.slug, am.nome, vt(am.slug))}</div>
-</div></section>`;
+  <div class="dc-img" data-rev data-modelos>
+    <div class="dc-trilho" tabindex="0" role="region" aria-roledescription="carrossel" aria-label="Modelos de amaciante DULAR">
+      ${modelos.map((m, i) => `<figure class="dc-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${modelos.length}: ${e(m.leg)}" data-grupo="${m.g}" data-nome="${e(m.leg)}">${foto(m.f, `Amaciante ${m.leg}`, i === 0 ? vt("amaciante-concentrado") : "").replace(i === 0 ? ' loading="lazy"' : "\u0000", "")}</figure>`).join("")}
+    </div>
+    <div class="dc-nav"><button type="button" class="dc-seta" data-passo="-1" aria-label="Modelo anterior">←</button><span class="dc-nome" aria-live="polite">${e(modelos[0].leg)}</span><button type="button" class="dc-seta" data-passo="1" aria-label="Próximo modelo">→</button></div>
+    <p class="dc-dica" aria-hidden="true">Arraste para o lado para ver os outros modelos</p>
+  </div>
+</div></section>
+`;
   })()}
 <section class="fabrica-c" data-grupo="negocio"><div class="wrap">
   <div class="fc-txt" data-rev>
@@ -828,7 +841,7 @@ const termos = () => documento("Termos de uso.", "Ao usar este site, você conco
 <p>As informações deste site são um resumo. O rótulo e a Ficha com Dados de Segurança de cada produto são os documentos oficiais de uso e de segurança e prevalecem em caso de diferença. Leia sempre o rótulo antes de usar.</p>
 <p>Embalagens, versões e disponibilidade podem mudar sem aviso e variar conforme a região.</p>
 <h2>3. Condições comerciais</h2>
-<p>Este site não faz vendas. Preços, pedido mínimo e prazos são informados pela equipe comercial e valem apenas quando confirmados por ela.</p>
+<p>Este site não faz vendas. Preços, pedido mínimo e prazos são informados pelo representante da região ou pela equipe comercial da DULAR e valem apenas quando confirmados por eles.</p>
 <h2>4. Marca e conteúdo</h2>
 <p>A marca DULAR, o logotipo, os textos, as fotos e os documentos deste site pertencem à empresa ou são usados com autorização. A reprodução para fins comerciais depende de autorização por escrito.</p>
 <h2>5. Uso dos formulários</h2>
