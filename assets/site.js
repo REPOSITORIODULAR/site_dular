@@ -204,6 +204,7 @@
           dados.curriculo_arquivo = caminho;
         });
       }
+      var perfilEnviado = dados.perfil || "", motivoEnviado = dados.motivo || "";
       antes.then(function () {
         return fetch(cfg.url + "/rest/v1/" + tabela, {
           method: "POST",
@@ -215,8 +216,9 @@
         status.textContent = comCurriculo ? "Cadastro enviado. Quando surgir uma vaga com o seu perfil, a DULAR entra em contato." : "Mensagem enviada. O time da DULAR retorna pelo contato informado.";
         form.reset();
         if (camposSac) camposSac.hidden = true;
-        // Sinal para medição de conversões (só tem efeito se houver ferramenta de análise ligada com consentimento).
-        try { (window.dataLayer = window.dataLayer || []).push({ event: "formulario_enviado", formulario: tabela }); } catch (e) {}
+        // Sinal para a medição de conversões (assets/medicao.js), que só age com as ferramentas ligadas e o consentimento dado.
+        // Vai só o tipo do formulário e, quando há, o perfil do negócio e o motivo do contato: nenhum dado pessoal.
+        try { document.dispatchEvent(new CustomEvent("dular:formulario", { detail: { formulario: tabela, perfil: perfilEnviado, motivo: motivoEnviado } })); } catch (e) {}
       }).catch(function () {
         erro("Não foi possível enviar agora. Tente de novo em instantes ou ligue para (31) 3627-8199.");
       }).then(function () { botao.disabled = false; });
@@ -394,6 +396,7 @@
       b.addEventListener("click", function () {
         try { localStorage.setItem("dular-cookies", b.getAttribute("data-cookie")); } catch (e) {}
         aviso.hidden = true;
+        try { document.dispatchEvent(new CustomEvent("dular:cookies", { detail: b.getAttribute("data-cookie") })); } catch (e) {}
       });
     });
   }

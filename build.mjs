@@ -14,9 +14,27 @@ const OUT = process.env.OUT || "dist";
 const PREVIA = process.env.PREVIA === "1";
 // Códigos de verificação dos buscadores (opcionais): entram só na página inicial. O Search Console também aceita a verificação por DNS.
 const soCodigo = (v) => (/^[A-Za-z0-9_-]{8,120}$/.test(v || "") ? v : "");
-const VERIFICACOES = [["google-site-verification", soCodigo(process.env.GOOGLE_SITE_VERIFICATION)], ["msvalidate.01", soCodigo(process.env.BING_SITE_VERIFICATION)]]
+const VERIFICACOES = [["google-site-verification", soCodigo(process.env.GOOGLE_SITE_VERIFICATION)], ["msvalidate.01", soCodigo(process.env.BING_SITE_VERIFICATION)],
+  ["facebook-domain-verification", soCodigo(process.env.META_DOMAIN_VERIFICATION)]]
   .filter(([, v]) => v).map(([n, v]) => `\n<meta name="${n}" content="${v}">`).join("");
 const soPrevia = (html) => (PREVIA ? html : "");
+// Medição de visitas e conversões (GA4, Google Ads e pixel da Meta). Fica desligada até a DULAR mandar os IDs; com eles,
+// o assets/medicao.js só carrega as ferramentas depois do "Aceitar todos" do aviso de cookies. Nunca roda na prévia nem no portal.
+// Variáveis: GA4_ID (G-...), GADS_ID (AW-...), GADS_ROTULO_CADASTRO, GADS_ROTULO_WHATSAPP, GADS_ROTULO_CONTATO e META_PIXEL_ID.
+const soId = (v, re) => (re.test(v || "") ? v : "");
+const ROTULO_ADS = /^[A-Za-z0-9_-]{6,40}$/;
+const MEDICAO = {
+  ga4: soId(process.env.GA4_ID, /^G-[A-Z0-9]{4,16}$/),
+  ads: soId(process.env.GADS_ID, /^AW-\d{6,14}$/),
+  adsCadastro: soId(process.env.GADS_ROTULO_CADASTRO, ROTULO_ADS),
+  adsWhats: soId(process.env.GADS_ROTULO_WHATSAPP, ROTULO_ADS),
+  adsContato: soId(process.env.GADS_ROTULO_CONTATO, ROTULO_ADS),
+  pixel: soId(process.env.META_PIXEL_ID, /^\d{10,20}$/),
+};
+for (const [k, v] of Object.entries({ GA4_ID: "ga4", GADS_ID: "ads", META_PIXEL_ID: "pixel" }))
+  if (process.env[k] && !MEDICAO[v]) throw new Error(`${k} fora do formato esperado: confira o valor.`);
+const MEDICAO_LIGADA = !PREVIA && Boolean(MEDICAO.ga4 || MEDICAO.ads || MEDICAO.pixel);
+const ANUNCIOS = MEDICAO_LIGADA && Boolean(MEDICAO.ads || MEDICAO.pixel);
 // A fonte dos títulos (Fraunces) vai junto com o site, em assets/fontes/fraunces.woff2: nada é pedido ao Google Fonts.
 const FRAUNCES = { principal: "fraunces.woff2" };
 // Mapa de ruas da página "Onde encontrar": endereço dos dados (formato TileJSON, esquema OpenMapTiles). Vazio desliga e fica só o mapa de base do próprio site.
@@ -132,7 +150,7 @@ ${estruturados.map((d) => `<script type="application/ld+json">${json(d)}</script
 <body${lp ? ' class="lp"' : portal ? ' class="portal-pg"' : ""}>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 ${portal ? "" : `<div class="cookies" id="cookies" role="dialog" aria-label="Aviso de cookies" hidden>
-  <span><b style="font-weight:500">Sua privacidade importa.</b> Usamos recursos essenciais para o site funcionar e, com o seu consentimento, cookies de análise para medir as visitas e melhorar a sua experiência. Saiba mais na <a href="/privacidade/">política de privacidade</a>.</span>
+  <span><b style="font-weight:500">Sua privacidade importa.</b> Usamos recursos essenciais para o site funcionar e, com o seu consentimento, cookies de análise${ANUNCIOS ? " e de anúncios" : ""} para medir as visitas${ANUNCIOS ? ", medir os resultados dos anúncios" : ""} e melhorar a sua experiência. Saiba mais na <a href="/privacidade/">política de privacidade</a>.</span>
   <div class="acoes">
     <button class="btn azul" type="button" data-cookie="todos">Aceitar todos</button>
     <button class="btn linha" type="button" data-cookie="essenciais">Só os essenciais</button>
@@ -180,9 +198,9 @@ ${portal ? "" : `<div class="busca-tela" id="busca" role="dialog" aria-modal="tr
 </div>`}
 ${WHATS && !portal ? `<a class="zap" href="https://wa.me/${WHATS}" rel="noopener" aria-label="Falar com a DULAR no WhatsApp">${ICONE.conversa}<span>WhatsApp</span></a>` : ""}
 
-<script type="application/json" id="dular-cfg">${json(portal && !PREVIA ? { url: SUPABASE_URL, chave: SUPABASE_KEY } : { url: SUPABASE_URL, chave: SUPABASE_KEY, produtos: BUSCA, whats: WHATS, fone: FONES[0], mapa: { ruas: MAPA_RUAS }, ...(PREVIA ? { catalogo: CATALOGO } : {}) })}</script>
+<script type="application/json" id="dular-cfg">${json(portal && !PREVIA ? { url: SUPABASE_URL, chave: SUPABASE_KEY } : { url: SUPABASE_URL, chave: SUPABASE_KEY, produtos: BUSCA, whats: WHATS, fone: FONES[0], mapa: { ruas: MAPA_RUAS }, ...(PREVIA ? { catalogo: CATALOGO } : {}), ...(MEDICAO_LIGADA ? { medicao: MEDICAO } : {}) })}</script>
 ${portal && !PREVIA ? "" : `<script src="/assets/site.js" defer></script>
-<script src="/assets/imersao.js" defer></script>`}
+<script src="/assets/imersao.js" defer></script>${MEDICAO_LIGADA ? '\n<script src="/assets/medicao.js" defer></script>' : ""}`}
 ${(PREVIA ? ["produtos", "mapa", "portal-demo", "portal", "portal-telas"] : scripts).map((nome) => `<script src="/assets/${nome}.js" defer></script>`).join("\n")}
 </body>
 </html>
@@ -829,8 +847,8 @@ const privacidade = () => documento("Privacidade e cookies.", "Esta política ex
 <p>Cookies são pequenos arquivos guardados no navegador para manter o site funcionando, lembrar preferências e medir visitas.</p>
 <ul>
 <li><b style="font-weight:500">Necessários:</b> indispensáveis para o funcionamento e a segurança do site e para guardar a sua escolha sobre cookies. Ficam sempre ativos.</li>
-<li><b style="font-weight:500">Análise:</b> ajudam a entender como o site é usado, para melhorar o conteúdo. Só são ativados com o seu consentimento.</li>
-<li><b style="font-weight:500">Marketing:</b> se forem ativadas ferramentas de anúncios, como as da Meta e do Google, elas só funcionarão com o seu consentimento, e esta página será atualizada com o nome de cada ferramenta.</li>
+<li><b style="font-weight:500">Análise:</b> ${MEDICAO_LIGADA && MEDICAO.ga4 ? "o Google Analytics 4, do Google, mostra quantas pessoas visitam o site, de onde vêm e quais páginas veem, para melhorar o conteúdo. Funciona sem os recursos de publicidade do Google Analytics" : "ajudam a entender como o site é usado, para melhorar o conteúdo"}. Só são ativados com o seu consentimento.</li>
+<li><b style="font-weight:500">Marketing:</b> ${ANUNCIOS ? `${[MEDICAO.ads ? "o Google Ads, do Google," : "", MEDICAO.pixel ? "o pixel da Meta (Facebook e Instagram)" : ""].filter(Boolean).join(" e ")} ${MEDICAO.ads && MEDICAO.pixel ? "medem" : "mede"} os resultados dos anúncios da DULAR, como cadastros enviados e cliques no WhatsApp, e ${MEDICAO.ads && MEDICAO.pixel ? "permitem" : "permite"} mostrar anúncios a quem já visitou o site. Só ${MEDICAO.ads && MEDICAO.pixel ? "funcionam" : "funciona"} com o seu consentimento. Nenhum dado digitado nos formulários é enviado a essas empresas, que tratam as informações de navegação também conforme as próprias políticas, inclusive fora do Brasil.` : "se forem ativadas ferramentas de anúncios, como as da Meta e do Google, elas só funcionarão com o seu consentimento, e esta página será atualizada com o nome de cada ferramenta."}</li>
 </ul>
 <p>Você pode mudar a sua escolha a qualquer momento, apagando os dados deste site nas configurações do navegador. O aviso de cookies volta a aparecer na visita seguinte.</p>
 <h2>4. WhatsApp e redes sociais</h2>
@@ -889,18 +907,29 @@ async function cabecalhos() {
   };
   await varrer(OUT);
   const mapaFora = MAPA_RUAS ? ` ${new URL(MAPA_RUAS).origin}` : "";
+  // Hosts das ferramentas de medição, só quando ligadas (lista do guia de CSP do Google e do pixel da Meta).
+  const google = MEDICAO_LIGADA && (MEDICAO.ga4 || MEDICAO.ads), meta = MEDICAO_LIGADA && MEDICAO.pixel, ads = MEDICAO_LIGADA && MEDICAO.ads;
+  const fora = (...l) => l.filter(Boolean).join(" ").replace(/^(.)/, " $1");
+  const med = {
+    script: fora(google && "https://www.googletagmanager.com", ads && "https://www.googleadservices.com https://www.google.com", meta && "https://connect.facebook.net"),
+    img: fora(google && "https://www.googletagmanager.com https://*.google-analytics.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br",
+      ads && "https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com", meta && "https://www.facebook.com"),
+    connect: fora(google && "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br https://pagead2.googlesyndication.com",
+      ads && "https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net", meta && "https://www.facebook.com https://connect.facebook.net"),
+    frame: google ? "https://www.googletagmanager.com" : "'none'",
+  };
   const csp = [
     "default-src 'self'",
-    `script-src 'self' ${[...hashes].join(" ")}`,
+    `script-src 'self' ${[...hashes].join(" ")}${med.script}`,
     "style-src 'self' 'unsafe-inline'",
     "style-src-elem 'self'",
     "style-src-attr 'unsafe-inline'",
     "font-src 'self'",
-    "img-src 'self' data:",
+    `img-src 'self' data:${med.img}`,
     "media-src 'self'",
-    `connect-src 'self' ${new URL(SUPABASE_URL).origin} https://cep.awesomeapi.com.br https://viacep.com.br https://api.pwnedpasswords.com${mapaFora}`,
+    `connect-src 'self' ${new URL(SUPABASE_URL).origin} https://cep.awesomeapi.com.br https://viacep.com.br https://api.pwnedpasswords.com${mapaFora}${med.connect}`,
     "worker-src 'self'",
-    "form-action 'self'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'", "manifest-src 'self'", "upgrade-insecure-requests",
+    "form-action 'self'", "base-uri 'none'", "object-src 'none'", `frame-src ${med.frame}`, "frame-ancestors 'none'", "manifest-src 'self'", "upgrade-insecure-requests",
   ].join("; ");
   const cspPortal = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
     `connect-src ${new URL(SUPABASE_URL).origin} https://api.pwnedpasswords.com`, "form-action 'self'", "base-uri 'none'", "frame-ancestors 'none'", "manifest-src 'self'"].join("; ");
@@ -921,7 +950,7 @@ async function cabecalhos() {
 # A segunda política vale junto com a geral (o navegador aplica as duas): no portal só rodam scripts do próprio site,
 # não existe estilo embutido e as únicas conexões são com o Supabase e com a conferência de senhas vazadas.
 ${["/representante", "/representante/*"].map((c) => `${c}\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: ${cspPortal}\n`).join("")}
-${cache("/assets/fontes/*", "public, max-age=31536000, immutable")}${["/assets/img/*", "/assets/redes/*", "/assets/vendor/*", "/assets/mapa/*", "/assets/video/*", "/assets/logo.svg", "/assets/logo-branca.svg", "/assets/og.jpg", "/assets/og/*", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/icone-192.png", "/icone-512.png"].map((c) => cache(c, "public, max-age=604800, stale-while-revalidate=86400")).join("")}${cache("/assets/docs/*", "public, max-age=86400")}${["/assets/site.css", "/assets/site.js", "/assets/imersao.js", "/assets/produtos.js", "/assets/mapa.js", "/assets/lojas.json", "/assets/portal.css", "/assets/portal.js", "/assets/portal-telas.js", "/assets/portal-gestao.js"].map((c) => cache(c, "public, max-age=600, stale-while-revalidate=86400")).join("")}`;
+${cache("/assets/fontes/*", "public, max-age=31536000, immutable")}${["/assets/img/*", "/assets/redes/*", "/assets/vendor/*", "/assets/mapa/*", "/assets/video/*", "/assets/logo.svg", "/assets/logo-branca.svg", "/assets/og.jpg", "/assets/og/*", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/icone-192.png", "/icone-512.png"].map((c) => cache(c, "public, max-age=604800, stale-while-revalidate=86400")).join("")}${cache("/assets/docs/*", "public, max-age=86400")}${["/assets/site.css", "/assets/site.js", "/assets/imersao.js", "/assets/medicao.js", "/assets/produtos.js", "/assets/mapa.js", "/assets/lojas.json", "/assets/portal.css", "/assets/portal.js", "/assets/portal-telas.js", "/assets/portal-gestao.js"].map((c) => cache(c, "public, max-age=600, stale-while-revalidate=86400")).join("")}`;
 }
 
 const produtos = await carregarProdutos();

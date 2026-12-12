@@ -26,6 +26,26 @@ Variáveis opcionais: `SITE_URL` (endereço final do site), `SUPABASE_URL`, `SUP
 
 Depois de publicar ou despublicar um produto no Supabase, gere o site de novo para a mudança aparecer.
 
+## Medição (GA4, Google Ads e pixel da Meta)
+
+Desligada até a DULAR mandar os IDs. Para ligar, defina no build e publique de novo:
+
+| Variável | Formato | Quem gera |
+| --- | --- | --- |
+| `GA4_ID` | `G-XXXXXXX` | DULAR, ao criar o GA4 |
+| `GADS_ID` | `AW-1234567890` | Eric, na conta do Google Ads |
+| `GADS_ROTULO_CADASTRO`, `GADS_ROTULO_WHATSAPP`, `GADS_ROTULO_CONTATO` | rótulo de cada conversão | Eric, ao criar as conversões |
+| `META_PIXEL_ID` | só números | portfólio da DULAR na Meta |
+| `META_DOMAIN_VERIFICATION` | código da meta-tag | portfólio da DULAR na Meta |
+
+Com qualquer um dos três IDs, o build:
+
+- põe `assets/medicao.js` nas páginas do site (nunca no portal do representante nem na prévia);
+- abre a política de segurança (CSP) só para os endereços do Google e da Meta que estiverem ligados;
+- cita as ferramentas no aviso de cookies e na página Privacidade e cookies.
+
+O `medicao.js` só carrega as ferramentas depois do "Aceitar todos". Eventos: `view_item` e ViewContent nas páginas de produto; `generate_lead`, conversão de cadastro e Lead no cadastro de distribuidor; `clique_whatsapp`, conversão de WhatsApp e Contact no clique em qualquer link de WhatsApp; `contato_enviado` (conversão só quando o motivo é "Mercado ou varejo" ou "Distribuidor ou licitação"); `clique_telefone`; `candidatura_enviada` (só no GA4). Nenhum dado digitado nos formulários vai para o Google ou a Meta. Sinais do Google e personalização de anúncios no GA4 ficam desligados. Teste: gere o build de teste com IDs falsos (`GA4_ID=G-TESTE12345 GADS_ID=AW-1234567890 GADS_ROTULO_CADASTRO=CadAstro123 GADS_ROTULO_WHATSAPP=WhAtsApp123 GADS_ROTULO_CONTATO=CoNtAto123 META_PIXEL_ID=123456789012345 SUPABASE_URL=http://127.0.0.1:8799 SUPABASE_PUBLISHABLE_KEY=chave-de-teste OUT=.teste-dist node build.mjs`), sirva com `node ferramentas/portal/mock-portal.cjs .teste-dist` e rode `node ferramentas/teste-medicao.cjs`.
+
 ## Pendências conhecidas
 
 - Os PDFs de FDS e fichas técnicas ainda não estão disponíveis para download.
