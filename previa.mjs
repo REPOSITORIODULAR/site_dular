@@ -3,8 +3,10 @@
 import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-// Na prévia as cidades vão embutidas na página, para a busca funcionar mesmo onde o navegador não pode buscar arquivos.
-const CIDADES = JSON.parse(await readFile("assets/cidades.json", "utf8"));
+// Na prévia a lista de pontos de venda vai embutida na página: a busca por cidade funciona mesmo se o arquivo demorar.
+const LOJAS = JSON.parse(await readFile("assets/lojas.json", "utf8"));
+// Descrição da prévia para a busca do Claude (fica logo depois do título).
+const BUSCA_CLAUDE = "Prévia navegável do site de uma fábrica de produtos de limpeza: catálogo com página por produto, onde encontrar com mapa interativo e busca por cidade ou CEP, história, trabalhe conosco, contato, biblioteca técnica e portal do representante em modo de demonstração. Visual azul, vermelho e amarelo, com fotos dos frascos. Também chamada de site institucional, protótipo de site ou versão 1 do site.";
 // A prévia sai de uma geração própria (PREVIA=1): só ela leva os espaços reservados e os perfis de redes ainda sem endereço.
 const FONTE = ".previa-dist";
 execFileSync(process.execPath, ["build.mjs"], { env: { ...process.env, PREVIA: "1", OUT: FONTE }, stdio: ["ignore", "ignore", "inherit"] });
@@ -21,7 +23,7 @@ async function paginas(dir, base = "/") {
 const todas = (await paginas(FONTE)).sort((a, b) => (a[0] === "/" ? -1 : b[0] === "/" ? 1 : a[0].localeCompare(b[0])));
 const rotas = new Map(todas.map(([c]) => [c, nomeDe(c)]));
 const ligar = (html) => html
-  .replace(/href="\/([^"#]*)(#[^"]*)?"/g, (m, c, h) => h === "#explorador" && rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}" data-fica` : h ? `href="${h}"` : rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}"` : m)
+  .replace(/href="\/([^"#]*)(#[^"]*)?"/g, (m, c, h) => h === "#explorador" && rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}" data-fica` : h && c === "produtos/" ? `href="#${rotas.get("/produtos/")}" data-linha-ir="${h.slice(1)}"` : h ? `href="${h}"` : rotas.has("/" + c) ? `href="#${rotas.get("/" + c)}"` : m)
   .replace(/(src|href)="\/assets\//g, '$1="assets/');
 
 let casca = "", vistas = "", titulos = {};
@@ -42,7 +44,7 @@ const roteador = `<script>
   var titulos=${JSON.stringify(titulos).replace(/</g, "\\u003c")};
   var primeira=true, ficar=false;
   document.addEventListener("click",function(ev){var a=ev.target.closest?ev.target.closest("a[data-fica]"):null; ficar=!!a;},true);
-  var nav={"inicio":"inicio","produtos":"produtos","nossa-historia":"nossa-historia","trabalhe-conosco":"trabalhe-conosco","contato":"contato","representante":"representante"};
+  var nav={"inicio":"inicio","produtos":"produtos","onde-encontrar":"onde-encontrar","nossa-historia":"nossa-historia","trabalhe-conosco":"trabalhe-conosco","contato":"contato","representante":"representante"};
   function mostrar(){
     var h=(location.hash||"").replace("#","")||"inicio", alvo=null;
     var vista=document.querySelector('[data-rota="'+h+'"]');
@@ -53,17 +55,17 @@ const roteador = `<script>
     var nome=vista.getAttribute("data-rota"), topo=nome.indexOf("produto-")===0?"produtos":nome;
     document.title=titulos[nome]||"DULAR";
     document.querySelectorAll("nav.menu a").forEach(function(a){ if(a.getAttribute("href")==="#"+(nav[topo]||"")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
-    document.querySelectorAll(".barra-m a").forEach(function(a){ if(a.getAttribute("href")==="#"+topo) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     setTimeout(function(){window.dispatchEvent(new Event("dular:tela"));},60);
   }
   window.addEventListener("hashchange",mostrar); mostrar();
 })();
 </script>`;
-const saida = ligar(casca[0]).replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<meta property="og:[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, "")
+const saida = ligar(casca[0]).replace(/<link rel="canonical"[^>]*>\n?/, "").replace(/<link rel="(icon|apple-touch-icon|manifest)"[^>]*>\n?/g, "").replace(/<meta property="og:[^>]*>\n?/g, "").replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, "")
   .replace("<title>", '<meta name="robots" content="noindex">\n<title>')
+  .replace("</title>", `</title>\n<meta name="claude:search" content="${BUSCA_CLAUDE}">`)
   // Na prévia os PDFs não baixam (o visor de artefatos não permite): os botões ficam só como indicação.
   + '<main id="conteudo">\n' + ligar(vistas.replace(/<a class="tag baixar" href="\/assets\/docs\/[^"]*" download data-doc/g, '<a class="tag baixar" data-doc role="link" aria-disabled="true" title="O download fica ativo no site publicado"')) + "</main>"
-  + ligar(casca[1]).replace(/(<script type="application\/json" id="dular-cfg">)(.*?)(<\/script>)/s, (m, a, j, b) => `${a}${JSON.stringify({ ...JSON.parse(j), url: undefined, chave: undefined, previa: true, cidades: CIDADES }).replace(/</g, "\\u003c")}${b}`)
+  + ligar(casca[1]).replace(/(<script type="application\/json" id="dular-cfg">)(.*?)(<\/script>)/s, (m, a, j, b) => `${a}${JSON.stringify({ ...JSON.parse(j), url: undefined, chave: undefined, previa: true, lojas: LOJAS }).replace(/</g, "\\u003c")}${b}`)
     .replace('<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>', '<p class="wrap" style="font-size:13px;padding-bottom:18px;color:#8D99B5">Prévia para aprovação. Os formulários estão desligados nesta versão.</p>\n<div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div>\n</footer>')
     .replace("</body>", roteador + "\n</body>");
 await rm("previa", { recursive: true, force: true });
@@ -71,5 +73,22 @@ await mkdir("previa", { recursive: true });
 await cp(`${FONTE}/assets`, "previa/assets", { recursive: true });
 // Os PDFs da biblioteca técnica não entram na prévia: lá os documentos aparecem listados, sem download.
 await rm("previa/assets/docs", { recursive: true, force: true });
+// As imagens de compartilhamento (WhatsApp, Facebook) só fazem sentido no site publicado.
+await rm("previa/assets/og", { recursive: true, force: true });
+await rm("previa/assets/og.jpg", { force: true });
+// A biblioteca do mapa (MapLibre) não vai junto com a prévia: lá ela é carregada do CDN que a página de prévia aceita.
+// No site publicado ela é servida pelo próprio site, a partir de assets/vendor/maplibre.
+const versaoMapa = ((await readFile("assets/vendor/maplibre/LEIA-ME.txt", "utf8")).match(/MapLibre GL JS (\d+\.\d+\.\d+)/) || [])[1];
+if (!versaoMapa) throw new Error("Não achei a versão do MapLibre em assets/vendor/maplibre/LEIA-ME.txt");
+const MOTOR = process.env.MOTOR_MAPA || `https://cdn.jsdelivr.net/npm/maplibre-gl@${versaoMapa}/dist/`;
+for (const arq of ["maplibre-gl.js", "maplibre-gl-worker.js", "LICENSE.txt"]) await rm(`previa/assets/vendor/maplibre/${arq}`, { force: true });
+await writeFile("previa/assets/vendor/maplibre/maplibre-gl.css", `@import url("${MOTOR}maplibre-gl.css");\n`);
+await writeFile("previa/assets/vendor/maplibre/carregar.js", `// Prévia: o MapLibre vem do CDN (${MOTOR}); o trabalhador nasce de um endereço blob que importa o arquivo de lá.
+import * as ml from "${MOTOR}maplibre-gl.mjs";
+ml.setWorkerUrl(URL.createObjectURL(new Blob(['import "${MOTOR}maplibre-gl-worker.mjs";'], { type: "text/javascript" })));
+window.DULAR_ML = ml;
+window.dispatchEvent(new Event("dular:ml"));
+`);
+await writeFile("previa/assets/vendor/maplibre/LEIA-ME.txt", `Na prévia, o MapLibre GL JS ${versaoMapa} (BSD-3-Clause) é carregado de ${MOTOR}\nNo site publicado os arquivos ficam em assets/vendor/maplibre, servidos pelo próprio site.\n`);
 await writeFile("previa/index.html", saida);
 console.log(`Prévia gerada em previa/ com ${todas.length} telas.`);

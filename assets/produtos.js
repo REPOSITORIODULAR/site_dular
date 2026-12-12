@@ -93,6 +93,13 @@
   }
   window.addEventListener("hashchange", daHash);
   daHash();
+  // Prévia de aprovação: o link de uma linha abre a tela do catálogo já nessa linha.
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("[data-linha-ir]") : null;
+    if (!a) return;
+    var id = a.getAttribute("data-linha-ir");
+    setTimeout(function () { var exp = document.querySelector('[data-rota="produtos"] [data-exp]'); if (exp) ativarLinha(exp, id); }, 60);
+  });
 
   // No celular, deixa à vista o produto que está aberto na fila de botões.
   function centrar() {

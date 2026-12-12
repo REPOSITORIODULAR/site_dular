@@ -4,6 +4,10 @@
   // Configuração do site: bloco JSON no fim da página (não é script executável).
   var cfg = window.DULAR || (window.DULAR = (function () { try { return JSON.parse(document.getElementById("dular-cfg").textContent); } catch (e) { return {}; } })());
 
+  // Links de convite e de nova senha do portal: se o e-mail trouxer a pessoa para outra página do site,
+  // o código de acesso segue direto para o portal e não fica no histórico desta página.
+  if (!cfg.previa && /(^#|&)(access_token|token_hash|error_code)=/.test(location.hash)) { location.replace("/representante/" + location.hash); return; }
+
   // Seletor "Para o seu negócio / Para sua casa" na capa.
   document.querySelectorAll("[data-perfil]").forEach(function (botao) {
     botao.addEventListener("click", function () {
@@ -94,7 +98,8 @@
       var id = "erro-" + (c.id || c.name), p = document.getElementById(id);
       if (!p) {
         p = document.createElement("p"); p.className = "erro-campo"; p.id = id;
-        var depois = c.type === "checkbox" ? c.closest("label") || c : c;
+        var grupo = c.closest(".opcoes");
+        var depois = grupo || (c.type === "checkbox" ? c.closest("label") || c : c);
         depois.insertAdjacentElement("afterend", p);
       }
       p.textContent = msg;
@@ -112,8 +117,10 @@
       status.textContent = texto;
       if (campo) { marcar(campo, texto); campo.focus(); }
     };
-    form.addEventListener("input", function (ev) { desmarcar(ev.target); });
-    form.addEventListener("change", function (ev) { desmarcar(ev.target); });
+    // Num grupo de caixas, o aviso fica na primeira caixa: marcar qualquer uma tira o aviso.
+    var alvo = function (c) { var g = c.closest && c.closest(".opcoes"); return g ? g.querySelector("input") : c; };
+    form.addEventListener("input", function (ev) { desmarcar(alvo(ev.target)); });
+    form.addEventListener("change", function (ev) { desmarcar(alvo(ev.target)); });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       status.classList.remove("erro");
@@ -128,6 +135,11 @@
         else if (!c.validity.valid) msg = "Confira este campo.";
         if (msg) { marcar(c, msg); problemas.push(c); }
       });
+      form.querySelectorAll("[data-pelo-menos-um]").forEach(function (g) {
+        if (g.closest("[hidden]") || g.querySelector("input:checked")) return;
+        var primeira = g.querySelector("input");
+        if (primeira) { marcar(primeira, "Marque pelo menos uma opção."); problemas.push(primeira); }
+      });
       if (problemas.length) {
         status.classList.add("erro");
         status.textContent = problemas.length === 1 ? "Confira o campo destacado." : "Confira os " + problemas.length + " campos destacados.";
@@ -138,7 +150,7 @@
       new FormData(form).forEach(function (valor, nome) {
         if (typeof valor !== "string") { if (valor && valor.size) arquivo = valor; return; }
         var v = valor.trim();
-        if (v) dados[nome] = v;
+        if (v) dados[nome] = dados[nome] ? dados[nome] + ", " + v : v;          // caixas com o mesmo nome viram "A, B"
       });
       var ext = arquivo ? (arquivo.name.split(".").pop() || "").toLowerCase() : "";
       if (comCurriculo) {
@@ -308,6 +320,12 @@
       }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
       entradas.forEach(function (el, n) { el.style.transitionDelay = (n % 4) * 70 + "ms"; olho.observe(el); });
     }
+  }
+
+  // O botão flutuante do WhatsApp sai da frente quando o rodapé aparece (o rodapé já traz o WhatsApp e os telefones).
+  var zap = document.querySelector(".zap"), rodape = document.querySelector("footer.rodape");
+  if (zap && rodape && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (v) { zap.classList.toggle("no-rodape", v[0].isIntersecting); }, { rootMargin: "0px 0px -60px 0px" }).observe(rodape);
   }
 
   // Aviso de cookies. A medição (Analytics, Pixel) só deve ser carregada quando a escolha for "todos".

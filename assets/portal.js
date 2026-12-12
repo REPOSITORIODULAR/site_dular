@@ -595,12 +595,14 @@
       return telaFalha(e);
     }
     estado.inicio = null;
+    if (ini && ini.situacao === "sessao_encerrada") { encerrarLocal(); return telaEntrar({ tipo: "alerta", texto: "Sua sessão terminou. Entre de novo." }); }
     if (!ini || ini.situacao === "sem_cadastro" || ini.situacao === "suspenso") return telaSituacao(ini && ini.situacao);
     if (ini.situacao === "falta_etapa") return telaEtapa();
     if (ini.situacao === "gestor_sem_etapa") return telaCadastrarEtapa(true);
     // Quem cuida da gestão nunca fica com a sessão guardada no aparelho.
     if (ini.papel === "admin" && sessao.lembrar) { sessao.lembrar = false; guardar(); }
     estado.inicio = ini;
+    ultimaConferencia = Date.now();
     montarCasca(); vigiar(); desenhar();
     return undefined;
   }
@@ -615,6 +617,14 @@
     if (!sessao && !estado.inicio) return;
     encerrarLocal();
     telaEntrar({ tipo: "alerta", texto: "Sua sessão terminou. Entre de novo." });
+  }
+  // Pergunta ao serviço de contas se a sessão ainda existe. Sem isso, uma sessão encerrada em outro aparelho
+  // só seria percebida aqui na próxima renovação do token.
+  let ultimaConferencia = 0;
+  function conferirSessao(intervalo) {
+    if (DEMO || !sessao || !estado.inicio || Date.now() - ultimaConferencia < intervalo) return;
+    ultimaConferencia = Date.now();
+    tokenValido().then((t) => auth("user", { token: t })).catch((e) => { if (semSessao(e)) perderSessao(); });
   }
   function vigiar() {
     clearInterval(relogioOcioso);
@@ -691,6 +701,7 @@
     if (!estado.inicio || !estado.miolo) return;
     const vez = ++estado.vez, miolo = estado.miolo;
     const partes = rotaAtual().split("/"), nome = partes[0] || "inicio", param = partes.slice(1).join("/");
+    conferirSessao(5 * 60 * 1000);
     raiz.querySelectorAll("[data-pt-rota]").forEach((a) => { if (a.getAttribute("data-pt-rota") === nome) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     limpar(miolo).appendChild(carga());
     try {
@@ -740,22 +751,22 @@
     usuario: async () => auth("user", { token: await tokenValido() }),
     async trocarSenha(atual, nova, nonce) {
       const emailConta = estado.inicio.eu.email;
-      const u = await dados.usuario();
-      const temEtapa = (u.factors || []).some((f) => f.status === "verified");
       let prova;
       try { prova = await auth("token?grant_type=password", { json: { email: emailConta, password: atual } }); } catch (e) {
         if (e.codigo === "invalid_credentials" || e.codigo === "sem_sessao") throw new Falha("A senha atual não confere.", { codigo: "senha_atual" });
         throw e;
       }
-      const corpo = { password: nova };
+      // A conferência da senha atual abriu uma sessão só para isso: ela é encerrada na hora.
+      pedir(API + "/auth/v1/logout?scope=local", { method: "POST", token: prova.access_token }).catch(() => {});
+      const corpo = { password: nova, current_password: atual };
       if (nonce) corpo.nonce = nonce;
-      try { await auth("user", { method: "PUT", json: corpo, token: temEtapa ? await tokenValido() : prova.access_token }); } catch (e) {
-        pedir(API + "/auth/v1/logout?scope=local", { method: "POST", token: prova.access_token }).catch(() => {});
+      // A troca é feita pela sessão em uso, para que seja ela a única a continuar valendo depois.
+      try { await auth("user", { method: "PUT", json: corpo, token: await tokenValido() }); } catch (e) {
         if (e.codigo === "reauthentication_needed") { await auth("reauthenticate", { token: await tokenValido() }); throw new Falha("Enviamos um código para o seu e-mail. Digite o código para confirmar a troca.", { codigo: "pedir_codigo" }); }
         if (e.codigo === "reauthentication_not_valid") throw new Falha("O código do e-mail não confere ou expirou.", { codigo: "pedir_codigo" });
         throw e;
       }
-      // Encerra as outras sessões (inclusive a de conferência aberta acima); esta continua.
+      // Encerra as sessões abertas em outros aparelhos; esta continua.
       await pedir(API + "/auth/v1/logout?scope=others", { method: "POST", token: await tokenValido() }).catch(() => {});
       rpc("portal_registrar", { p_acao: "senha_alterada" }).catch(() => {});
     },
@@ -851,6 +862,7 @@
     if (document.hidden || !sessao || DEMO) return;
     if (estado.inicio && Date.now() - ultimoToque >= OCIOSO) { sair("ocioso"); return; }
     if (sessao.expires_at - agora() < 90) renovar().catch(() => {});
+    conferirSessao(60 * 1000);
   });
   window.addEventListener("hashchange", () => {
     if (DEMO) return;

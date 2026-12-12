@@ -1,7 +1,7 @@
 // Servidor de teste do portal do representante.
 //   - porta 8770: serve a pasta gerada, aplicando os cabeçalhos do arquivo _headers (CSP de produção incluído);
 //   - porta 8799: imita as rotas do Supabase que o portal usa (auth, rest, storage, functions), com dados só de teste.
-// Uso: node mock-portal.js <pasta-do-site>
+// Uso: node mock-portal.cjs <pasta-do-site>
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const PASTA = path.resolve(process.argv[2] || ".");
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png" };

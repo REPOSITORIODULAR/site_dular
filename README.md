@@ -48,7 +48,12 @@ Seções da capa que só aparecem na prévia enquanto o material não chega: ví
 
 ## Fontes
 
-A Poppins é servida pelo próprio site, a partir de `assets/fontes/` (arquivos gerados por `ferramentas/fontes.py`; licença SIL Open Font License). O arquivo Bold atende os pesos 600 e 700. A Fraunces, dos títulos das páginas internas, ainda vem do Google Fonts.
+As duas fontes vão junto com o site, em `assets/fontes/`, e nada é pedido ao Google Fonts (nem na geração, nem no navegador de quem visita):
+
+- **Poppins** (textos e títulos da página inicial): arquivos gerados por `ferramentas/fontes.py`, só com os caracteres do português. O arquivo Bold atende os pesos 600 e 700.
+- **Fraunces** (títulos das páginas de conteúdo): `fraunces.woff2`, fonte variável (pesos 100 a 900, tamanho óptico automático), copiada sem alteração do pacote npm `@fontsource-variable/fraunces@5.3.1` (`files/fraunces-latin-opsz-normal.woff2`). As páginas que usam a Fraunces no título principal pré-carregam o arquivo.
+
+As duas têm a licença SIL Open Font License 1.1 (a da Fraunces está em `assets/fontes/LICENCA-Fraunces.txt`).
 
 ## Vídeos dos produtos
 
@@ -56,15 +61,29 @@ Basta salvar o arquivo em `assets/video/<slug>.mp4` (16:9) e gerar o site de nov
 
 ## Onde encontrar e mapa
 
-`assets/cidades.json` é gerado por `python3 ferramentas/cidades.py caminho/Parceiros.xls` (a planilha fica no Drive da DULAR e não entra no repositório). O arquivo público leva só o nome da cidade, a UF, um porte de 1 a 6 para o tamanho do ponto e a posição aproximada das cidades principais. Nome de cliente e contagem por cidade ou por estado não saem da planilha.
+A página `/onde-encontrar/` tem um localizador com mapa interativo dentro do site (zoom com a roda do mouse ou com dois dedos, arrastar, pinos, busca por cidade ou CEP).
+
+- **Pontos de venda**: `assets/lojas.json`, gerado por `python3 ferramentas/lojas.py caminho/Parceiros.xls` (a planilha fica no Drive da DULAR e não entra no repositório). Só entram nomes de comércio de Minas Gerais e do Espírito Santo; pessoa física, CPF, CNPJ, fornecedor e anotação interna ficam de fora. Hoje a planilha só tem nome e cidade, então os pinos são por cidade.
+- **Endereços**: quando a DULAR devolver a planilha preenchida (nome fantasia, endereço, bairro, CEP, telefone, "Mostrar no site? (S/N)" e, se tiver, latitude e longitude), rode `python3 ferramentas/lojas.py caminho/Parceiros.xls --enderecos caminho/planilha.xlsx`. As lojas com posição ganham pino próprio, com endereço, telefone e "Como chegar".
+- **Motor do mapa**: MapLibre GL JS 6.22.0 (BSD-3-Clause), em `assets/vendor/maplibre/` (ver `LEIA-ME.txt` da pasta). Não há chave de API nem conta em serviço de mapas.
+- **Mapa de ruas** (site publicado): dados do OpenStreetMap servidos pelo OpenFreeMap, com as cores da DULAR (`assets/mapa/ruas.json`, gerado por `ferramentas/mapa_ruas.py`). O endereço vem de `MAPA_RUAS` (padrão `https://tiles.openfreemap.org/planet`; vazio desliga). O OpenFreeMap é gratuito e não tem garantia de disponibilidade.
+- **Mapa de base** (reserva e prévia): estados, municípios de MG e ES, rodovias, rios e cidades, dentro do próprio site (`assets/mapa/base.json`, `municipios.json`, `sedes.json` e `area.json`, gerados por `ferramentas/mapa_base.py` a partir do Natural Earth e da malha do IBGE). Entra sozinho quando o mapa de ruas não responde.
+- **Sem mapa**: se o navegador não tiver WebGL, ou se o mapa não terminar de abrir em 40 segundos, a página avisa e a lista de cidades e a busca continuam funcionando.
+- **CEP**: consultado na AwesomeAPI e, se ela não responder, no ViaCEP; sem os dois, vale a tabela de faixas de CEP embutida.
+- **Créditos**: o mapa mostra "© OpenStreetMap" (ruas) ou "Natural Earth e IBGE" (base), como as licenças pedem.
+- **Teste**: `node ferramentas/teste-mapa.cjs` (com `--ruas`, confere também o mapa de ruas ao vivo).
 
 ## Prévia para aprovação
 
 `node build.mjs && node previa.mjs` gera `previa/`: todas as páginas num único `index.html`, com os formulários desligados. É o que vai para o artefato de prévia enviado à DULAR.
 
+Na prévia o motor do mapa não vai junto: ele é carregado de `cdn.jsdelivr.net` (endereço aceito pelo visor de artefatos; `MOTOR_MAPA` troca o endereço para testes locais) e o mapa abre no modo de base, porque o visor não deixa buscar o mapa de ruas em outro site. Ícones, manifesto e imagens de compartilhamento também ficam fora da prévia.
+
 ## Fotos dos produtos
 
 As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das fotos oficiais do Drive, feito com `ferramentas/recorte.py`). `data/fotos.json` guarda largura e altura de cada uma. Produto sem foto aparece com o nome no lugar da imagem.
+
+Depois do recorte, `python3 ferramentas/acabamento.py --aplicar` abre os vãos fechados (o anel plástico da tampa e a alça dos galões), limpa a franja branca e tira a sombra do chão. Cada foto passa pelo acabamento uma vez só (as assinaturas ficam em `data/acabamento.json`); sem `--aplicar` a ferramenta só mostra o que faria.
 
 ## Catálogo em seletor, documentos e formulários (dezembro de 2026)
 
@@ -80,8 +99,8 @@ As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das f
 ## Geração, prévia e publicação (revisão de 05/12/2026)
 
 - `node build.mjs` gera `dist/` com 29 páginas, `sitemap.xml` (com a data real de alteração de cada página, guardada em `data/lastmod.json`), `robots.txt` e `_headers` (CSP por hash, HSTS, cache) para Cloudflare Pages ou Netlify. Publique a pasta `dist/` inteira.
-- Com internet, a geração baixa a fonte Fraunces e o contorno do mapa do Brasil e passa a servir os dois pelo próprio site (o visitante não acessa Google Fonts nem cdnjs). Sem internet, mantém os endereços externos. `SEM_REDE=1` pula essa tentativa.
-- Variáveis: `SITE_URL` (endereço final, com ou sem www), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_YOUTUBE`, `URL_TIKTOK`. No site publicado só aparecem as redes com endereço.
+- A geração só usa a internet para ler os produtos publicados no Supabase; sem resposta (ou com `SEM_REDE=1` em ambiente sem rede), usa `data/produtos.json`. Fontes, mapa de base e motor do mapa já estão no repositório.
+- Variáveis: `SITE_URL` (endereço final, com ou sem www), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `MAPA_RUAS`, `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_YOUTUBE`, `URL_TIKTOK`. No site publicado só aparecem as redes com endereço.
 - `node previa.mjs` faz uma geração própria (`PREVIA=1`, pasta `.previa-dist/`) e junta tudo em `previa/index.html`. Só a prévia mostra os espaços reservados (filme, vídeos, Gente DULAR) e as redes ainda sem endereço.
 - Conferências: `python3 ferramentas/auditoria.py` (estrutura e SEO de todas as páginas) e `python3 ferramentas/purga_css.py` (regras de CSS sem uso; `--aplicar` remove).
 - `python3 ferramentas/limpar_base.py casco|base <arquivo.webp>` tira o chão branco que sobra em recortes de produto.
@@ -109,10 +128,20 @@ A página `/representante/` é o portal com acesso individual. Ela não leva o c
 
 ```
 SUPABASE_URL=http://127.0.0.1:8799 SUPABASE_PUBLISHABLE_KEY=teste OUT=.teste-dist SEM_REDE=1 node build.mjs
-node ferramentas/portal/mock-portal.js .teste-dist &
-node ferramentas/portal/teste-portal.js     # precisa do Playwright instalado
+node ferramentas/portal/mock-portal.cjs .teste-dist &
+node ferramentas/portal/teste-portal.cjs     # precisa do Playwright instalado
 ```
 
 O servidor de teste imita o Supabase com dados inventados e serve o site com os cabeçalhos de produção. O roteiro confere 96 pontos: login, troca de senha, convite, duas etapas, pedido com preço por volume, downloads, gestão, inatividade e telas no celular.
 
 **Para ligar em produção** (feito por quem administra a conta Supabase da DULAR): desligar o cadastro público, pôr o mínimo de senha em 12, ligar a verificação em duas etapas (TOTP), configurar o envio de e-mails (SMTP próprio), cadastrar o endereço do site nas URLs de retorno e trocar os modelos de e-mail para português. O passo a passo está no guia de ativação entregue com o projeto. Na prévia de aprovação o portal abre com dados de exemplo (`assets/portal-demo.js`, que não entra no site publicado).
+
+## SEO, ícones e compartilhamento (dezembro de 2026)
+
+- **Título e descrição** de cada página saem do `build.mjs`. Nas páginas de produto o título leva nome, marca, embalagens e, quando há ficha de segurança, "FISPQ/FDS" (o nome antigo ainda é o mais procurado); a descrição junta frases inteiras do cadastro do produto, sem cortar no meio, em até 158 caracteres.
+- **Dados estruturados** (JSON-LD): `Organization` e `WebSite` na página inicial, `ItemList` no catálogo, `Product` em cada produto (marca, fabricante, fotos, embalagens, versões e situação na Anvisa), `BreadcrumbList` nas páginas internas e `FAQPage` no Dular Responde. Não há preço nem avaliação porque o site não vende nem coleta notas: por isso o Google não mostra preço ou estrelas no resultado, e o teste de resultados avançados aponta "sem oferta" nos produtos. É esperado.
+- **Mapa do site**: `sitemap.xml` lista as páginas indexáveis, com a data da última mudança de conteúdo (`data/lastmod.json`) e as fotos de cada produto. `robots.txt` aponta para ele.
+- **Verificação nos buscadores**: `GOOGLE_SITE_VERIFICATION` e `BING_SITE_VERIFICATION` colocam o código na página inicial. O Search Console também aceita a verificação por DNS, que é a mais estável.
+- **Ícones**: a pasta `raiz/` (copiada para a raiz do site) tem `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icone-192.png`, `icone-512.png` e `site.webmanifest`. O desenho é o símbolo da marca (a casinha e o sol), nas medidas e cores do Manual de Marca, que prevê esse uso. Para refazer: `python3 ferramentas/icones.py` (precisa do `rsvg-convert`).
+- **Imagem de compartilhamento**: `assets/og.jpg` é a geral; cada produto com foto tem a sua em `assets/og/<slug>.jpg` (1200×630), que aparece quando o link é enviado no WhatsApp ou em rede social. Para refazer depois de trocar fotos ou nomes: `node ferramentas/og.cjs` (precisa do Playwright).
+- **O que o código não resolve**: posição no Google depende também de tempo, de concorrência e de sinais de fora do site (links de outros sites, Perfil da Empresa no Google, buscas pela marca). O site sai pronto para ser rastreado e entendido; não existe garantia de posição.

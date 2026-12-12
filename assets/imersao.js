@@ -60,83 +60,26 @@
     requestAnimationFrame(function () { el.classList.add("pronta"); });
   });
 
-  // ---------- Painéis empilhados: o próximo sobe em arco por cima do anterior ----------
-  var paineis = $$("[data-painel]");
-  if (paineis.length && comCenas) cenas.push(function (vh) {
-    var ps = paineis.map(function (el) { var r = el.getBoundingClientRect(); return r.height ? clamp((vh - r.top) / vh) : 1; });
-    paineis.forEach(function (el, i) {
-      var prox = paineis[i + 1];
-      el.style.setProperty("--p", ps[i].toFixed(4));
-      el.style.setProperty("--q", prox && prox.parentNode === el.parentNode ? ps[i + 1].toFixed(4) : "0");
-    });
-  });
-
-  // ---------- Amaciantes: cena fixa no computador, deslize lateral no toque ----------
-  var CORES_AM = ["#10206B", "#A3125F", "#0E5FA8", "#2A2112"];
-  $$("[data-cena=amaciante]").forEach(function (el) {
-    var palco = $(".am-palco", el), itens = $$(".am-item", el), pontos = $$(".am-pontos i", el), nomes = $$(".am-nomes button", el), fantasma = $(".am-fantasma", el), atual = -1, relogio;
-    var ativar = function (i) {
-      if (i === atual) return; atual = i;
-      el.setAttribute("data-ativo", i); el.style.setProperty("--i", i);
-      doc.style.setProperty("--am-cor", CORES_AM[i] || CORES_AM[0]);
-      itens.forEach(function (it, k) { it.classList.toggle("ativo", k === i); });
-      pontos.forEach(function (pt, k) { pt.classList.toggle("on", k === i); });
-      nomes.forEach(function (b, k) { b.classList.toggle("on", k === i); b.setAttribute("aria-current", k === i ? "true" : "false"); });
-      if (fantasma) {
-        fantasma.classList.add("troca"); clearTimeout(relogio);
-        relogio = setTimeout(function () { fantasma.textContent = itens[i].getAttribute("data-nome") || ""; fantasma.classList.remove("troca"); }, 200);
-      }
-    };
-    var irPara = function (i) {
-      if (fixo()) {
-        var sobra = el.offsetHeight - window.innerHeight;
-        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + sobra * ((i + 0.5) / itens.length), behavior: "smooth" });
-      } else {
-        palco.scrollTo({ left: itens[i].offsetLeft - (palco.clientWidth - itens[i].offsetWidth) / 2, behavior: calmo ? "auto" : "smooth" });
-      }
-    };
-    ativar(0);
-    itens.forEach(function (it, k) { it.addEventListener("click", function () { if (k !== atual) irPara(k); }); });
-    nomes.forEach(function (b, k) { b.addEventListener("click", function () { irPara(k); }); });
-    cenas.push(function (vh) {
-      if (!fixo()) return;
-      var r = el.getBoundingClientRect(), sobra = r.height - vh; if (sobra < 80) return;
-      ativar(Math.min(itens.length - 1, Math.floor(clamp(-r.top / sobra) * itens.length)));
-    });
-    palco.addEventListener("scroll", function () {
-      if (fixo()) return;
-      var meio = palco.scrollLeft + palco.clientWidth / 2, melhor = 0, dist = 1e9;
-      itens.forEach(function (it, k) { var m = it.offsetLeft + it.offsetWidth / 2, d = Math.abs(m - meio); if (d < dist) { dist = d; melhor = k; } });
-      ativar(melhor);
-    }, { passive: true });
-  });
-
-  // ---------- Do tanque à gôndola: o caminhão acompanha a rolagem (ou o dedo, no tablet) ----------
+  // ---------- Do tanque à gôndola: o caminhão anda quando a faixa entra na tela (ou com o dedo, no tablet) ----------
   $$("[data-cena=jornada]").forEach(function (el) {
-    var via = $(".j-etapas", el), caixa = $(".j-via", el), etapas = $$(".j-etapas li", el);
+    var via = $(".j-etapas", el), etapas = $$(".j-etapas li", el);
     var aplicar = function (p) {
       el.style.setProperty("--p", p.toFixed(4));
       var n = Math.round(p * (etapas.length - 1));
       etapas.forEach(function (li, k) { li.classList.toggle("ativa", k <= n); });
     };
-    if (calmo) aplicar(1);
+    var deLado = function () { return fmt === "tablet" && via.scrollWidth > via.clientWidth + 4; };
+    if (calmo) { aplicar(1); return; }
     cenas.push(function (vh) {
-      var r = el.getBoundingClientRect(); if (!r.height) return;
-      if (fixo()) {
-        var sobra = r.height - vh; if (sobra < 80) return;
-        var p = clamp(-r.top / sobra);
-        via.style.transform = "translate3d(" + (-(Math.max(0, via.scrollWidth - caixa.clientWidth + 48)) * p).toFixed(1) + "px,0,0)";
-        aplicar(p);
-      } else {
-        via.style.transform = "";
-        if (fmt === "celular" && !calmo) { var rv = via.getBoundingClientRect(); aplicar(clamp((vh * 0.62 - rv.top) / rv.height)); }
-      }
+      if (deLado()) return;
+      var r = via.getBoundingClientRect(); if (!r.height || r.top > vh || r.bottom < 0) return;
+      aplicar(fmt === "celular" ? clamp((vh * 0.62 - r.top) / r.height) : clamp((vh * 0.92 - r.top) / (vh * 0.5)));
     });
     via.addEventListener("scroll", function () {
-      if (fixo() || fmt === "celular") return;
+      if (!deLado()) return;
       var m = via.scrollWidth - via.clientWidth; aplicar(m > 0 ? clamp(via.scrollLeft / m) : 0);
     }, { passive: true });
-    etapas.forEach(function (li) { li.addEventListener("click", function () { if (!fixo() && fmt !== "celular") via.scrollTo({ left: li.offsetLeft - via.offsetLeft, behavior: calmo ? "auto" : "smooth" }); }); });
+    etapas.forEach(function (li) { li.addEventListener("click", function () { if (deLado()) via.scrollTo({ left: li.offsetLeft - via.offsetLeft, behavior: "smooth" }); }); });
     aplicar(0);
   });
 
@@ -179,76 +122,7 @@
     })(t0);
   }
 
-  // ---------- Mapa de pontos das cidades (sem contagem: só o porte de cada ponto) ----------
-  var dados = cfg.cidades || null, pedindo = false, fila = [];
-  function carregar(fn) {
-    if (dados) return fn(dados);
-    fila.push(fn); if (pedindo) return; pedindo = true;
-    fetch(base + "cidades.json").then(function (r) { return r.json(); }).then(function (d) { dados = d; fila.forEach(function (f) { f(d); }); fila = []; }).catch(function () {});
-  }
-  var LON0 = -51.6, LON1 = -39.4, LAT0 = -25.2, LAT1 = -14.4, FAB = [-44.09, -19.77], RAIO = [0, 2.6, 4, 6.5, 10.5, 16, 24];
-  function desenhar(cv, d, k, foco) {
-    var w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1), mini = w < 460;
-    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-    var cx = cv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
-    var X = function (lon) { return (lon - LON0) / (LON1 - LON0) * w; }, Y = function (lat) { return (LAT1 - lat) / (LAT1 - LAT0) * h; };
-    var fx = X(FAB[0]), fy = Y(FAB[1]), alcance = Math.max(w, h) * 0.95;
-    cx.strokeStyle = "rgba(231,51,55,.22)"; cx.lineWidth = 1;
-    for (var o = 1; o <= 3; o++) { cx.beginPath(); cx.arc(fx, fy, alcance * k * o / 3, 0, 6.3); cx.stroke(); }
-    var pts = d.c.filter(function (c) { return c.length > 3 && c[3] >= LON0 && c[3] <= LON1 && c[4] >= LAT0 && c[4] <= LAT1; });
-    var caixas = [], rotulos = [];
-    pts.slice().reverse().forEach(function (c) {
-      var x = X(c[3]), y = Y(c[4]), dist = Math.hypot(x - fx, y - fy) / alcance, a = clamp((k * 1.12 - dist) * 6);
-      if (a <= 0) return;
-      var eFoco = !!foco && foco[0] === c[0] && foco[1] === c[1];
-      var r = (RAIO[c[2]] || 3) * (0.6 + 0.4 * a) * (mini ? 0.72 : 1) * (eFoco ? 1.5 : 1);
-      cx.beginPath(); cx.arc(x, y, Math.max(r, eFoco ? 7 : 0), 0, 6.3);
-      cx.fillStyle = eFoco ? "rgba(255,204,41," + a + ")" : "rgba(10,63,168," + (0.5 * a) + ")"; cx.fill();
-      cx.lineWidth = eFoco ? 3 : 1; cx.strokeStyle = eFoco ? "rgba(20,33,61,.9)" : "rgba(10,63,168," + (0.9 * a) + ")"; cx.stroke();
-      if (a > 0.9 && (eFoco || c[2] >= (mini ? 4 : 3))) rotulos.push([eFoco ? 9 : c[2], c[0], x, y, Math.max(r, 7)]);
-    });
-    // rótulos: os maiores primeiro; um nome só entra se não encostar em outro já escrito
-    cx.font = "500 " + (mini ? 10.5 : 12.5) + "px Poppins, sans-serif"; cx.fillStyle = "rgba(20,33,61,.92)";
-    rotulos.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (t) {
-      var lw = cx.measureText(t[1]).width, dir = t[2] > w * 0.7, x0 = dir ? t[2] - t[4] - 5 - lw : t[2] + t[4] + 5, y0 = t[3] - 8;
-      if (x0 < 2 || x0 + lw > w - 2) return;
-      for (var i = 0; i < caixas.length; i++) { var b = caixas[i]; if (x0 < b[0] + b[2] + 6 && x0 + lw + 6 > b[0] && y0 < b[1] + 16 && y0 + 16 > b[1]) return; }
-      caixas.push([x0, y0, lw]); cx.textAlign = "left"; cx.fillText(t[1], x0, t[3] + 4);
-    });
-    cx.beginPath(); cx.arc(fx, fy, 6, 0, 6.3); cx.fillStyle = "#E73337"; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = "#fff"; cx.stroke();
-  }
-  function animarMapa(cv, d) {
-    if (calmo) { cv.setAttribute("data-pronto", "1"); return desenhar(cv, d, 1); }
-    var t0 = performance.now();
-    (function passo(t) { var k = clamp((t - t0) / 2400); desenhar(cv, d, 1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(passo); else cv.setAttribute("data-pronto", "1"); })(t0);
-  }
-  window.addEventListener("resize", function () { if (dados) $$("canvas[data-mapa][data-pronto]").forEach(function (cv) { desenhar(cv, dados, 1); }); });
-
-  // ---------- Onde encontrar: busca por cidade ----------
-  var campoCid = $("#cidade-campo");
-  if (campoCid) {
-    var listaCid = $("#cidade-lista"), resumoCid = $("#cidade-resumo"), cvCid = $("canvas[data-mapa]", campoCid.closest("section"));
-    var buscarCid = function (texto) {
-      carregar(function (d) {
-        var t = norm(texto); listaCid.textContent = "";
-        if (t.length < 2) { resumoCid.textContent = "Digite o nome da sua cidade."; if (cvCid && cvCid.hasAttribute("data-pronto")) desenhar(cvCid, d, 1); return; }
-        var ach = d.c.filter(function (c) { return norm(c[0]).indexOf(t) === 0; }).concat(d.c.filter(function (c) { return norm(c[0]).indexOf(t) > 0; })).slice(0, 8);
-        if (!ach.length) { resumoCid.textContent = "Ainda não encontramos clientes nessa cidade. Fale com o SAC e a gente indica onde encontrar a DULAR mais perto de você."; if (cvCid && cvCid.hasAttribute("data-pronto")) desenhar(cvCid, d, 1); return; }
-        resumoCid.textContent = ach.length === 1 ? "Tem DULAR aí." : "Cidades encontradas:";
-        ach.forEach(function (c) {
-          var li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
-          b.textContent = c[0] + ", " + c[1]; s.textContent = "✓ Tem DULAR";
-          li.appendChild(b); li.appendChild(s); listaCid.appendChild(li);
-        });
-        if (cvCid) { cvCid.setAttribute("data-pronto", "1"); desenhar(cvCid, d, 1, ach[0]); }
-      });
-    };
-    campoCid.addEventListener("input", function () { buscarCid(campoCid.value); });
-    $$("[data-cidade]").forEach(function (b) { b.addEventListener("click", function () { campoCid.value = b.getAttribute("data-cidade"); buscarCid(campoCid.value); }); });
-  }
-
-  // ---------- Observador: títulos, contadores e mapas começam quando aparecem ----------
+  // ---------- Observador: títulos e contadores começam quando aparecem ----------
   if ("IntersectionObserver" in window) {
     var olho = new IntersectionObserver(function (itens) {
       itens.forEach(function (it) {
@@ -256,13 +130,11 @@
         var el = it.target; olho.unobserve(el);
         if (el.hasAttribute("data-palavras")) el.classList.add("visto");
         if (el.hasAttribute("data-conta") && !calmo) contar(el);
-        if (el.hasAttribute("data-mapa")) carregar(function (d) { animarMapa(el, d); });
       });
     }, { threshold: 0.2 });
-    $$("[data-palavras],[data-conta],canvas[data-mapa]").forEach(function (el) { olho.observe(el); });
+    $$("[data-palavras],[data-conta]").forEach(function (el) { olho.observe(el); });
   } else {
     $$("[data-palavras]").forEach(function (el) { el.classList.add("visto"); });
-    $$("canvas[data-mapa]").forEach(function (el) { carregar(function (d) { animarMapa(el, d); }); });
   }
 
   // ---------- Chave "Para sua casa / Para o seu negócio" ----------
@@ -282,27 +154,6 @@
     var salvo = null; try { salvo = localStorage.getItem("dular-publico"); } catch (e) {}
     if (salvo === "negocio") publico("negocio", true);
   }
-
-  // ---------- Limpeza por ambiente (abas) ----------
-  $$(".amb-lista").forEach(function (lista) {
-    var sec = lista.closest("section"), abas = $$("[role=tab]", lista);
-    var escolher = function (b, foco) {
-      abas.forEach(function (x) {
-        var on = x === b; x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1;
-        var p = document.getElementById(x.getAttribute("aria-controls")); if (p) p.hidden = !on;
-      });
-      sec.setAttribute("data-amb-ativo", b.getAttribute("data-amb"));
-      if (foco) b.focus();
-    };
-    abas.forEach(function (b, i) {
-      b.addEventListener("click", function () { escolher(b); });
-      if (fino) b.addEventListener("pointerenter", function () { if (fmt === "computador") escolher(b); });
-      b.addEventListener("keydown", function (ev) {
-        var d = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
-        if (d) { ev.preventDefault(); escolher(abas[(i + d + abas.length) % abas.length], true); }
-      });
-    });
-  });
 
   // ---------- Espuma da capa: uma esponja limpa o vidro e revela os produtos ----------
   var espuma = $("canvas.espuma");

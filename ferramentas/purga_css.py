@@ -22,8 +22,12 @@ def ler(caminho):
         return f.read()
 
 
+# Classes criadas por bibliotecas de terceiros (assets/vendor), que não aparecem no HTML nem nos scripts do site.
+PREFIXOS_DE_FORA = {"maplibregl-"}
+
+
 def classes_usadas():
-    usadas, prefixos = set(), set()
+    usadas, prefixos = set(), set(PREFIXOS_DE_FORA)
     for pasta in ("dist", "previa"):
         for raiz, _, arquivos in os.walk(os.path.join(RAIZ, pasta)):
             for nome in arquivos:

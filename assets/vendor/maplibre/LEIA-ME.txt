@@ -1,0 +1,3 @@
+MapLibre GL JS 6.22.0 (BSD-3-Clause), copiado do pacote npm maplibre-gl@6.22.0 (dist/), sem alterações além da retirada da linha de mapa de código-fonte.
+Integridade do pacote: sha512-lJvy2ribYNUFdCkhbQd2O4vxIFXMidCwvmGb9t8YVoghX9OEjjr4aerE55heC0QbjkQ7Ajby2U7zjBj4jcxCNg==
+Para atualizar: baixe o pacote novo, troque os três arquivos (o .mjs do pacote vira .js aqui, para ser servido como JavaScript em qualquer hospedagem) e rode os testes do mapa.

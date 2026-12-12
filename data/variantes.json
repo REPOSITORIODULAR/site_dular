@@ -34,6 +34,11 @@
    "v": "Floral"
   },
   {
+   "f": "desinfetante-lavanda-2l",
+   "emb": "2 L",
+   "v": "Lavanda"
+  },
+  {
    "f": "desinfetante-floral-5l",
    "emb": "5 L",
    "v": "Floral"
@@ -149,6 +154,11 @@
    "f": "lava-roupas-liquido",
    "emb": "3 L",
    "v": "Multiblue"
+  },
+  {
+   "f": "lava-roupas-liquido-5l",
+   "emb": "5 L",
+   "v": "Multiblue"
   }
  ],
  "lava-roupas-de-coco": [
@@ -182,6 +192,38 @@
    "emb": "50 L",
    "v": "Reforçado",
    "nota": "30 unidades, 63 cm x 80 cm"
+  },
+  {
+   "f": "saco-de-lixo-100l-economico",
+   "emb": "100 L",
+   "v": "Econômico",
+   "nota": "25 unidades, 75 cm x 105 cm"
+  },
+  {
+   "f": "saco-de-lixo-100l-reforcado",
+   "emb": "100 L",
+   "v": "Reforçado",
+   "nota": "18 unidades, 75 cm x 105 cm"
+  },
+  {
+   "f": "saco-de-lixo-200l-reforcado",
+   "emb": "200 L",
+   "v": "Reforçado",
+   "nota": "15 unidades, 90 cm x 105 cm"
+  }
+ ],
+ "amaciante-concentrado": [
+  {
+   "f": "amaciante-concentrado-sublime",
+   "emb": "1 L",
+   "v": "Sublime",
+   "nota": "Rende 4 litros"
+  },
+  {
+   "f": "amaciante-concentrado-petalas-de-verao",
+   "emb": "1 L",
+   "v": "Pétalas de Verão",
+   "nota": "Rende 4 litros"
   }
  ]
 }

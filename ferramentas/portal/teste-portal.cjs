@@ -1,5 +1,5 @@
-// Teste de ponta a ponta do portal do representante, contra o servidor de teste (mock-portal.js) e sob o CSP de produção.
-// Uso: node mock-portal.js <pasta> &   depois   node teste-portal.js
+// Teste de ponta a ponta do portal do representante, contra o servidor de teste (mock-portal.cjs) e sob o CSP de produção.
+// Uso: node mock-portal.cjs <pasta> &   depois   node teste-portal.cjs
 const { chromium } = require(process.env.PLAYWRIGHT || "playwright");
 const crypto = require("crypto");
 const SITE = "http://127.0.0.1:8770/representante/", API = "http://127.0.0.1:8799";
