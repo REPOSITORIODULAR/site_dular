@@ -303,13 +303,6 @@ function inicioC(produtos) {
 ${FILME
     ? `<section class="video-produto video-inst" id="filme"><div class="wrap"><h2>A DULAR por dentro, em um minuto.</h2><video controls playsinline preload="none"${existsSync("assets/video/institucional.jpg") ? ' poster="/assets/video/institucional.jpg"' : ""}><source src="/assets/video/institucional.mp4" type="video/mp4"></video></div></section>`
     : soPrevia(`<section class="video-produto video-inst" data-so-previa hidden><div class="wrap"><h2>A DULAR por dentro, em um minuto.</h2>${vaga("Filme institucional.", "Espaço reservado para o filme, logo abaixo da abertura. Ele entra depois das gravações de dezembro e só começa a carregar quando a pessoa aperta o play, para a página abrir rápido. Este bloco só aparece na prévia.")}</div></section>`)}
-<section class="linhas-c" data-grupo="casa"><div class="wrap">
-  <div class="cab" data-rev><div><h2 data-palavras>Tudo para a limpeza da casa, em seis linhas.</h2><p>Escolha a linha para ver todos os produtos dela.</p></div><a class="btn vazado" href="/produtos/">Ver o catálogo completo</a></div>
-  <div class="lc-grade">
-    ${LINHAS.map((l) => { const n = produtos.filter((p) => p.cat === l.nome).length; if (!n) return ""; const chefe = por(l.chefe);
-      return `<a class="lc t-${l.cor}" href="/produtos/#${l.id}" data-rev><span class="lc-tx"><b>${e(l.nome)}</b><small>${n} ${n === 1 ? "produto" : "produtos"}</small></span><span class="lc-sol" aria-hidden="true"></span>${chefe ? foto(chefe.slug, "") : ""}<span class="lc-seta" aria-hidden="true">→</span></a>`; }).join("")}
-  </div>
-</div></section>
 ${(() => {
     // Destaque dos amaciantes: arrastar para o lado troca o modelo (Concentrado em lançamento primeiro, depois as quatro fragrâncias de 2 L).
     const conc = por("amaciante-concentrado"), trad = por("amaciante-de-roupas");
@@ -340,6 +333,13 @@ ${(() => {
 </div></section>
 `;
   })()}
+<section class="linhas-c" data-grupo="casa"><div class="wrap">
+  <div class="cab" data-rev><div><h2 data-palavras>Tudo para a limpeza da casa, em seis linhas.</h2><p>Escolha a linha para ver todos os produtos dela.</p></div><a class="btn vazado" href="/produtos/">Ver o catálogo completo</a></div>
+  <div class="lc-grade">
+    ${LINHAS.map((l) => { const n = produtos.filter((p) => p.cat === l.nome).length; if (!n) return ""; const chefe = por(l.chefe);
+      return `<a class="lc t-${l.cor}" href="/produtos/#${l.id}" data-rev><span class="lc-tx"><b>${e(l.nome)}</b><small>${n} ${n === 1 ? "produto" : "produtos"}</small></span><span class="lc-sol" aria-hidden="true"></span>${chefe ? foto(chefe.slug, "") : ""}<span class="lc-seta" aria-hidden="true">→</span></a>`; }).join("")}
+  </div>
+</div></section>
 <section class="fabrica-c" data-grupo="negocio"><div class="wrap">
   <div class="fc-txt" data-rev>
     <h2 data-palavras>Fábrica própria em Minas, desde 1988.</h2>
