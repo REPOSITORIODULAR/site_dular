@@ -257,7 +257,7 @@ const RESPONDE = [
   ["Como guardar os produtos de limpeza?", "Na embalagem original, fechada, em local fresco e protegido do sol e do calor, fora do alcance de crianças e animais domésticos. Não reutilize a embalagem vazia para outros fins."],
   ["O que fazer se o produto atingir os olhos ou for ingerido?", "Se atingir os olhos ou a pele, lave imediatamente com água em abundância. Em caso de ingestão, não provoque vômito e procure o Centro de Informação e Assistência Toxicológica (CIAT) ou um médico, levando a embalagem ou o rótulo. O telefone do CIAT consta no rótulo."],
   ["Onde encontro o lote e a validade?", "O lote e a data de fabricação vêm impressos no frasco ou no rótulo. O prazo de validade, contado a partir da fabricação, também está no rótulo. Tenha esses dados em mãos ao falar com o SAC."],
-  ["Onde encontro a ficha de segurança de um produto?", 'Na <a href="/biblioteca-tecnica/">biblioteca técnica</a> do site você encontra, de cada produto, a FDS (Ficha com Dados de Segurança), a ficha técnica e o número de registro ou de notificação na Anvisa/MS. Os mesmos documentos aparecem na página de cada produto.'],
+  ["Onde encontro a ficha de segurança de um produto?", 'Na <a href="/biblioteca-tecnica/">biblioteca técnica</a> do site você encontra a FDS (Ficha com Dados de Segurança) dos produtos e, quando disponível, a ficha técnica e o número de registro ou de notificação na Anvisa/MS. Os documentos de cada um também aparecem na página do produto.'],
 ];
 const ic = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONE = {
@@ -319,7 +319,7 @@ ${(() => {
     return `<section class="destaque-c" data-grupo="casa"><div class="wrap">
   <div class="dc-txt" data-rev>
     <p class="eyebrow">${conc ? "Lançamento" : "Destaque"}</p>
-    <h2 data-palavras>${conc ? "Amaciante Concentrado. 1 litro rende 4 litros." : "Amaciante DULAR. Roupa macia e perfumada, em quatro fragrâncias."}</h2>
+    <h2 data-palavras>${conc ? "Amaciante Concentrado. 1\u00a0litro rende 4\u00a0litros." : "Amaciante DULAR. Roupa macia e perfumada, em quatro fragrâncias."}</h2>
     <p>${conc ? "Meia tampa basta para uma lavagem em máquinas de 6 a 8 kg." : "Com cápsulas de perfume, em embalagens de 2 e 5 litros."}</p>
     <ul class="dc-chips" aria-label="Fragrâncias">${nomes.map((nome) => `<li>${e(nome)}</li>`).join("")}</ul>
     <div class="acoes"><a class="btn sol" href="/produtos/${e(am.slug)}/">${conc ? "Conhecer o Concentrado" : "Ver as fragrâncias"}</a><a class="btn claro" href="/onde-encontrar/">Onde encontrar</a></div>
@@ -349,7 +349,7 @@ ${(() => {
   </ol>
 </div></section>
 <section class="duvidas responde-c"><div class="wrap duvidas-grade">
-  <div data-rev><p class="eyebrow verm">Dular Responde</p><h2>Dúvida na hora de usar? O rótulo responde.</h2><p>As perguntas mais comuns sobre mistura, diluição e armazenamento dos produtos.</p><a class="btn vazado" href="/dular-responde/">Ver todas as respostas</a></div>
+  <div data-rev><p class="eyebrow verm">Dular Responde</p><h2>Dúvida na hora de usar? O rótulo responde.</h2><p>As perguntas mais comuns sobre mistura, diluição e uso dos produtos.</p><a class="btn vazado" href="/dular-responde/">Ver todas as respostas</a></div>
   ${faq(RESPONDE.slice(0, 3))}
 </div></section>`;
 }

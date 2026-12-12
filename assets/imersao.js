@@ -87,7 +87,7 @@
   // Quem usa leitor de tela recebe a frase inteira; as palavras soltas ficam só para os olhos.
   var leitor = function (el, texto) { var s = document.createElement("span"); s.className = "so-leitor"; s.textContent = texto; el.appendChild(s); };
   $$("[data-scrub]").forEach(function (el) {
-    var texto = el.textContent.trim(), palavras = texto.split(/\s+/);
+    var texto = el.textContent.trim(), palavras = texto.split(/[ \t\n\r]+/);          // o espaço fixo (&nbsp;) mantém "1 litro" junto
     el.textContent = ""; leitor(el, texto);
     palavras.forEach(function (w, k) { var s = document.createElement("span"); s.textContent = w; s.setAttribute("aria-hidden", "true"); el.appendChild(s); if (k < palavras.length - 1) el.appendChild(document.createTextNode(" ")); });
     var sp = $$("span[aria-hidden]", el);
@@ -101,7 +101,7 @@
 
   // ---------- Títulos que entram palavra por palavra ----------
   if (!calmo) $$("[data-palavras]").forEach(function (el) {
-    var texto = el.textContent.trim(), palavras = texto.split(/\s+/);
+    var texto = el.textContent.trim(), palavras = texto.split(/[ \t\n\r]+/);          // o espaço fixo (&nbsp;) mantém "1 litro" junto
     el.textContent = ""; leitor(el, texto);
     palavras.forEach(function (w, k) {
       var fora = document.createElement("span"), dentro = document.createElement("span");

@@ -548,18 +548,19 @@ html.cenas[data-formato=computador] .role{display:flex;position:absolute;left:ma
 .j-etapas p{color:#C9D2E6;max-width:34ch}
 .j-etapas .j-q{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-style:normal;font-weight:500;font-size:13.5px;color:var(--amarelo)}
 .j-etapas .j-q::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-/* tablet: cartões para deslizar de lado, o caminhão acompanha o dedo */
+/* tablet: as sete etapas em duas colunas; o caminhão anda com a rolagem */
 html[data-formato=tablet] .j-linha,html[data-formato=computador] .j-linha{left:24px;right:24px;top:0;bottom:auto;width:auto;height:3px}
 html[data-formato=tablet] .j-fill,html[data-formato=computador] .j-fill{width:100%;height:100%;transform-origin:0 50%;transform:scaleX(var(--p))}
-html[data-formato=tablet] .j-caminhao,html[data-formato=computador] .j-caminhao{left:0;top:50%;rotate:0deg;translate:calc(var(--p)*100cqw - 50%) -62%;width:84px}
-html[data-formato=tablet] .j-etapas{flex-direction:row;padding:64px 0 8px;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-html[data-formato=tablet] .j-etapas::-webkit-scrollbar{display:none}
-html[data-formato=tablet] .j-etapas li{flex:0 0 min(360px,72vw);background:rgba(255,255,255,.07);border-radius:var(--raio);padding:28px;transform:none;scroll-snap-align:start}
+html[data-formato=tablet] .j-caminhao,html[data-formato=computador] .j-caminhao{left:0;top:50%;rotate:0deg;translate:calc(var(--p)*(100cqw - 84px)) -62%;width:84px}
+html[data-formato=tablet] .j-etapas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:64px 0 8px;gap:16px}
+html[data-formato=tablet] .j-etapas li{background:rgba(255,255,255,.07);border-radius:var(--raio);padding:24px;transform:none}
+html[data-formato=tablet] .j-etapas li:last-child,html[data-formato=computador] .j-etapas li:last-child{background:var(--amarelo);color:var(--grafite)}
+html[data-formato=tablet] .j-etapas li:last-child span,html[data-formato=computador] .j-etapas li:last-child span{color:var(--azul)}
+html[data-formato=tablet] .j-etapas li:last-child p,html[data-formato=computador] .j-etapas li:last-child p{color:var(--grafite)}
+html[data-formato=tablet] .j-etapas li:last-child{grid-column:span 2}
 /* computador: as seis etapas cabem lado a lado e o caminhão anda quando a faixa entra na tela */
 html[data-formato=computador] .j-etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:60px 0 0}
-html[data-formato=computador] .j-etapas li:last-child{grid-column:span 2;background:var(--amarelo);color:var(--grafite)}
-html[data-formato=computador] .j-etapas li:last-child span{color:var(--azul)}
-html[data-formato=computador] .j-etapas li:last-child p{color:var(--grafite)}
+html[data-formato=computador] .j-etapas li:last-child{grid-column:span 2}
 html[data-formato=computador] .j-etapas li{background:rgba(255,255,255,.07);border-radius:18px;padding:22px 18px;transform:none}
 html[data-formato=computador] .j-etapas h3{font-size:20px}
 html[data-formato=computador] .j-etapas p{font-size:14.5px;max-width:none}
@@ -639,7 +640,7 @@ html.cenas .g-aneis i:nth-child(3){animation-delay:.28s}
 .exp-linha small{font-size:13px;color:var(--cinza);margin-top:auto;line-height:1.3}
 .exp-linha:hover{transform:translateY(-3px);border-color:var(--cinza)}
 .exp-linha[aria-pressed=true]{border-color:var(--grafite);background:var(--nevoa);box-shadow:0 14px 26px -18px rgba(20,33,61,.6)}
-.exp-linha[aria-pressed=true]::before{transform:scale(1.9)}
+.exp-linha[aria-pressed=true]::before{transform:none}
 .exp-linha[aria-pressed=true] b{font-weight:500}
 .exp-grupos{margin-top:14px}
 .exp-produtos{display:flex;gap:10px;flex-wrap:wrap}
@@ -713,7 +714,7 @@ html.cenas .pp-arco{animation:subir .9s var(--suave) both}
 .pp-legenda:empty{visibility:hidden}
 .pp-minis{position:relative;z-index:1;display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:12px 4px 10px;scrollbar-width:thin}
 .pp-mini{flex:none;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;width:86px;min-height:98px;padding:8px 6px 6px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.94);color:var(--grafite);cursor:pointer}
-.pp-mini img{height:52px;width:auto}
+.pp-mini img{height:auto;width:auto;max-height:52px;max-width:100%}
 .pp-mini span{font-size:11.5px;line-height:1.2;text-align:center}
 .pp-mini[aria-pressed=true]{border-color:var(--grafite);background:#fff;box-shadow:0 10px 18px -10px rgba(0,0,0,.55)}
 .pp-onda{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:58px;fill:var(--branco);z-index:1}
@@ -731,9 +732,10 @@ html.cenas .pp-arco{animation:subir .9s var(--suave) both}
 .pp-grupo{display:flex;flex-direction:column;align-items:center;gap:8px}
 .pp-grupo h3{font-size:23px;color:var(--azul)}
 .pp-fila{display:flex;align-items:flex-end;justify-content:center;gap:18px}
+.pp-grupos.varios .pp-grupo:has(.pp-fila>:nth-child(3)){grid-column:1/-1}
 .pp-tam{font:inherit;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--grafite)}
-.pp-tam .im{display:grid;place-items:end center}
-.pp-tam img{height:calc(var(--h) * var(--k) * 1px);width:auto;filter:drop-shadow(0 18px 14px rgba(4,20,60,.2));transition:translate .4s var(--suave)}
+.pp-tam .im{display:grid;place-items:end center;max-width:100%}
+.pp-tam img{height:auto;width:auto;max-height:calc(var(--h) * var(--k) * 1px);max-width:100%;filter:drop-shadow(0 18px 14px rgba(4,20,60,.2));transition:translate .4s var(--suave)}
 .pp-tam:hover img{translate:0 -8px}
 .pp-tam b{font-weight:500;font-size:15px;background:#fff;border:1.5px solid var(--areia);border-radius:99px;padding:4px 14px}
 .pp-tam small{font-size:12.5px;color:var(--cinza)}
@@ -821,7 +823,7 @@ form .campo [aria-invalid=true]{border-color:var(--vermelho)}
 .pp-grupos.varios{--k:.18;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 6px}
 .sub-barra .btn.cheio,.sub-barra .wrap>span{display:none}
 .sub-barra b{margin-right:auto}
-.pp-fila{gap:8px}
+.pp-fila{gap:8px;flex-wrap:wrap}
 .pp-grupo h3{font-size:19px}
 .pp-bloco,.pp-aviso{padding:22px}
 .pp-lista-docs .doc{flex-direction:column;align-items:flex-start}
