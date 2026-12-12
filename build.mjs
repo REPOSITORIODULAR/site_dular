@@ -200,6 +200,9 @@ const campo = (id, rotulo, { tipo = "text", nome = id, obrigatorio = false, inte
   return `<div class="campo${inteiro ? " inteiro" : ""}"><label for="${id}">${e(rotulo)}${obrigatorio ? "" : " (opcional)"}</label>${controle}</div>`;
 };
 // Grupo de caixas de marcar com o mesmo nome: o envio junta as escolhas em um texto ("Produção, Qualidade") e exige pelo menos uma.
+// Áreas de uma fábrica de produtos de limpeza com centro de distribuição e transporte próprios. A mesma lista está na
+// regra do banco (banco/referencia/06_trabalhe_areas_completas.sql): mudar nos dois lugares. Nenhum nome leva vírgula.
+const AREAS_TRABALHE = ["Produção e envase", "Manutenção", "Qualidade e laboratório", "Desenvolvimento de produtos", "Almoxarifado e estoque", "Logística e expedição", "Transporte e motoristas", "Compras e suprimentos", "Comercial e vendas", "Representação comercial", "Marketing e trade marketing", "Atendimento ao cliente (SAC)", "Financeiro", "Contabilidade e fiscal", "Recursos humanos", "Administrativo", "Tecnologia da informação", "Segurança do trabalho e meio ambiente", "Serviços gerais e portaria", "Outra"];
 const opcoesMarcar = (id, rotulo, nome, opcoes, dica = "") => `<fieldset class="campo inteiro grupo-opcoes" id="${id}" data-pelo-menos-um="${e(nome)}"${dica ? ` aria-describedby="${id}-dica"` : ""}><legend>${e(rotulo)}</legend>${dica ? `<p class="mini" id="${id}-dica">${e(dica)}</p>` : ""}<div class="opcoes">${opcoes.map((o, k) => `<label for="${id}-${k}"><input type="checkbox" name="${e(nome)}" value="${e(o)}" id="${id}-${k}"> <span>${e(o)}</span></label>`).join("")}</div></fieldset>`;
 const formulario = (tabela, campos, botao, extra = "") => `<form class="ficha" data-tabela="${tabela}"${extra} novalidate>
   <div class="campos">${campos.join("")}</div>
@@ -337,7 +340,7 @@ ${(() => {
   <div class="cab" data-rev><div><h2 data-palavras>Tudo para a limpeza da casa, em seis linhas.</h2><p>Escolha a linha para ver todos os produtos dela.</p></div><a class="btn vazado" href="/produtos/">Ver o catálogo completo</a></div>
   <div class="lc-grade">
     ${LINHAS.map((l) => { const n = produtos.filter((p) => p.cat === l.nome).length; if (!n) return ""; const chefe = por(l.chefe);
-      return `<a class="lc t-${l.cor}" href="/produtos/#${l.id}" data-rev><span class="lc-tx"><b>${e(l.nome)}</b><small>${n} ${n === 1 ? "produto" : "produtos"}</small></span><span class="lc-sol" aria-hidden="true"></span>${chefe ? foto(chefe.slug, "") : ""}<span class="lc-seta" aria-hidden="true">→</span></a>`; }).join("")}
+      return `<a class="lc t-${l.cor}${chefe && FOTOS[chefe.slug] && FOTOS[chefe.slug][0] > FOTOS[chefe.slug][1] ? " deitada" : ""}" href="/produtos/#${l.id}" data-rev><span class="lc-tx"><b>${e(l.nome)}</b><small>${n} ${n === 1 ? "produto" : "produtos"}</small></span><span class="lc-sol" aria-hidden="true"></span>${chefe ? foto(chefe.slug, "") : ""}<span class="lc-seta" aria-hidden="true">→</span></a>`; }).join("")}
   </div>
 </div></section>
 <section class="fabrica-c" data-grupo="negocio"><div class="wrap">
@@ -441,7 +444,7 @@ function explorador(produtos, atual = null) {
   };
   const item = (p, k, vt) => {
     const f = fotoDe(p);
-    return `<a class="pr-item" href="/produtos/${e(p.slug)}/#explorador"><span class="pr-foto" data-px="${(k % 2 ? 0.04 : -0.04).toFixed(2)}">${f ? img(f, `${p.nome} DULAR`, vt ? ` style="view-transition-name:p-${p.slug}"` : "") : `<span class="sem">Foto em produção</span>`}</span><b>${e(p.nome)}</b><small>${e(curto(p))}</small></a>`;
+    return `<a class="pr-item" href="/produtos/${e(p.slug)}/#explorador"><span class="pr-foto${f && FOTOS[f] && FOTOS[f][0] > FOTOS[f][1] ? " deitada" : ""}" data-px="${(k % 2 ? 0.04 : -0.04).toFixed(2)}">${f ? img(f, `${p.nome} DULAR`, vt ? ` style="view-transition-name:p-${p.slug}"` : "") : `<span class="sem">Foto em produção</span>`}</span><b>${e(p.nome)}</b><small>${e(curto(p))}</small></a>`;
   };
   const abas = `<div class="exp-linhas" data-grupo-modo="linha" role="group" aria-label="Linhas de produto">${linhas.map((l) => `<button type="button" class="exp-linha t-${l.cor}" data-linha="${l.id}" aria-pressed="${l.id === ativa}"><b>${e(l.nome)}</b><small>${l.itens.length} ${l.itens.length === 1 ? "produto" : "produtos"}</small></button>`).join("")}</div>
   <div class="exp-linhas exp-ambs" data-grupo-modo="amb" role="group" aria-label="Ambientes da casa" hidden>${ambs.map((a) => `<button type="button" class="exp-linha t-areia" data-linha="amb-${a.id}" aria-pressed="false"><b>${e(a.nome)}</b><small>${e(a.frase)}</small></button>`).join("")}</div>`;
@@ -487,8 +490,14 @@ ${explorador(produtos)}`;
 function produto(p, produtos = []) {
   const l = linhaDe(p), vars = VARIANTES[p.slug] || [], docs = DOCS[p.slug] || [], amb = ambientesDe(p.slug), t = p.tec || {};
   const f0 = vars[0] ? vars[0].f : fotoDe(p);
-  const principal = f0
-    ? img(f0, `${p.nome} DULAR${vars[0] && rotVar(vars[0]) ? ", " + rotVar(vars[0]) : ""}`, ` fetchpriority="high" data-foto style="view-transition-name:p-${p.slug}"`).replace(' loading="lazy"', "")
+  // Foto deitada (saco de lixo): fica no meio do palco e pode ser mais larga.
+  const deitada = (f) => FOTOS[f] && FOTOS[f][0] > FOTOS[f][1];
+  const altVar = (v) => `${p.nome} DULAR${v && rotVar(v) ? ", " + rotVar(v) : ""}`;
+  const fotoPrincipal = (f, v) => img(f, altVar(v), ` fetchpriority="high" data-foto style="view-transition-name:p-${p.slug}"`).replace(' loading="lazy"', "");
+  // Com mais de um modelo, a própria foto grande desliza para o lado (arrastar, tocar e deslizar ou setas).
+  const principal = vars.length > 1
+    ? `<div class="pp-trilho" data-trilho tabindex="0" role="region" aria-roledescription="carrossel" aria-label="Modelos de ${e(p.nome)}. Arraste para o lado ou use as setas.">${vars.map((v, i) => `<figure class="pp-slide${deitada(v.f) ? " deitada" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${vars.length}: ${e(rotVar(v))}" data-slide="${v.f}" data-rot="${e(rotVar(v))}">${i === 0 ? fotoPrincipal(v.f, v) : img(v.f, altVar(v))}</figure>`).join("")}</div>`
+    : f0 ? fotoPrincipal(f0, vars[0])
     : `<span class="sem-foto"><b>${e(p.nome)}</b><small>Foto em produção</small></span>`;
   const minis = vars.length > 1 ? `<div class="pp-minis" role="group" aria-label="Embalagens e versões de ${e(p.nome)}">${vars.map((v, i) => `<button type="button" class="pp-mini" data-var="${v.f}" data-w="${FOTOS[v.f][0]}" data-h="${FOTOS[v.f][1]}" data-rot="${e(rotVar(v))}" aria-pressed="${i === 0}">${img(v.f, "")}<span>${e(rotVar(v))}</span></button>`).join("")}</div>` : "";
   const fatos = [["Categoria", p.tipo]];
@@ -537,7 +546,9 @@ function produto(p, produtos = []) {
 <section class="pp-capa t-${l.cor}">
   <div class="pp-capa-grade">
     <div class="pp-cab"><p class="eyebrow">${e(p.cat)}</p><h1>${e(p.nome)}</h1></div>
-    <div class="pp-palco" data-tilt>${ANEIS}${BOLHAS}<span class="pp-arco" aria-hidden="true"></span><div class="pp-foto" data-px="-0.04">${principal}</div><p class="pp-legenda" data-legenda>${vars[0] && rotVar(vars[0]) ? e(rotVar(vars[0])) : ""}</p>${minis}</div>
+    <div class="pp-palco" data-tilt>${ANEIS}${BOLHAS}<span class="pp-arco" aria-hidden="true"></span><div class="pp-foto${vars.length <= 1 && deitada(f0) ? " deitada" : ""}" data-px="-0.04">${principal}</div>${vars.length > 1
+      ? `<div class="pp-nav"><button type="button" class="pp-seta" data-passo="-1" aria-label="Modelo anterior" disabled>←</button><p class="pp-legenda" data-legenda aria-live="polite">${e(rotVar(vars[0]))}</p><button type="button" class="pp-seta" data-passo="1" aria-label="Próximo modelo">→</button></div><p class="pp-dica" aria-hidden="true">Arraste a foto para ver os outros modelos</p>`
+      : `<p class="pp-legenda" data-legenda>${vars[0] && rotVar(vars[0]) ? e(rotVar(vars[0])) : ""}</p>`}${minis}</div>
     <div class="pp-tx">
       ${p.desc ? `<p class="pp-lead">${e(p.desc)}</p>` : ""}
       ${p.selos ? `<ul class="pp-selos" aria-label="Destaques do rótulo">${p.selos.map((s) => `<li>${e(s)}</li>`).join("")}</ul>` : ""}
@@ -659,7 +670,7 @@ const trabalhe = () => `<section class="pg-topo"><div class="wrap">
     campo("t-tel", "Telefone ou WhatsApp", { nome: "telefone", tipo: "tel", obrigatorio: true, max: 30, auto: "tel" }),
     campo("t-cidade", "Cidade", { nome: "cidade", obrigatorio: true, max: 120, auto: "address-level2" }),
     campo("t-uf", "Estado", { nome: "uf", opcoes: UFS, auto: "address-level1" }),
-    opcoesMarcar("t-area", "Áreas de interesse", "area", ["Produção", "Qualidade", "Logística e entrega", "Comercial", "Administrativo", "Outra"], "Marque uma ou mais."),
+    opcoesMarcar("t-area", "Áreas de interesse", "area", AREAS_TRABALHE, "Marque uma ou mais."),
     `<fieldset class="campo inteiro curriculo"><legend>Currículo</legend>
       <div class="campo"><label for="t-arquivo">Arquivo em PDF, DOC ou DOCX, até 5 MB</label><input id="t-arquivo" name="arquivo" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
       <div class="campo"><label for="t-link">Ou cole o link do currículo no Google Drive</label><input id="t-link" name="curriculo_link" type="url" inputmode="url" maxlength="300" placeholder="https://drive.google.com/..." autocomplete="off"></div>

@@ -78,7 +78,7 @@ function zerar() {
     parceiros_leads: [{ id: "l1", nome: "Lia Lead", empresa: "Atacado Teste", cnpj: null, cidade: "Betim", uf: "MG", perfil: "Atacadista", telefone: "(31) 98888-7777", email: "lia@teste.dev", mensagem: "Quero a tabela.", origem: null, status: "novo", anotacao: "Ligar à tarde.", representante_id: "r-rep", created_at: new Date().toISOString() },
       { id: "l2", nome: "Lead de outra região", empresa: "Outro", cnpj: null, cidade: "Vitória", uf: "ES", perfil: "Distribuidor", telefone: "", email: "x@teste.dev", mensagem: null, origem: null, status: "novo", anotacao: null, representante_id: null, created_at: new Date().toISOString() }],
     contatos: [{ id: "a1", motivo: "SAC", nome: "Caio Contato", email: "caio@teste.dev", telefone: "(31) 3333-0000", empresa: null, cidade: "BH", uf: "MG", produto: null, lote: null, validade: null, mensagem: "Olá.", status: "novo", anotacao: null, created_at: new Date().toISOString() }],
-    candidaturas: [{ id: "k1", nome: "Cida Candidata", email: "cida@teste.dev", telefone: "(31) 97777-0000", cidade: "Neves", uf: "MG", area: "Produção", mensagem: null, curriculo_arquivo: "site/2026-12/abcdefghij.pdf", curriculo_link: null, status: "novo", anotacao: null, created_at: new Date().toISOString() }],
+    candidaturas: [{ id: "k1", nome: "Cida Candidata", email: "cida@teste.dev", telefone: "(31) 97777-0000", cidade: "Neves", uf: "MG", area: "Produção e envase", mensagem: null, curriculo_arquivo: "site/2026-12/abcdefghij.pdf", curriculo_link: null, status: "novo", anotacao: null, created_at: new Date().toISOString() }],
     portal_registros: [],
   };
 }

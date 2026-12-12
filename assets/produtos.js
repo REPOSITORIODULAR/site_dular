@@ -33,35 +33,83 @@
     var foco = alvo.querySelector('[data-linha][aria-pressed="true"]');
     if (foco) foco.focus({ preventScroll: true });
   }
-  // Troca a foto em destaque pela embalagem ou versão escolhida.
-  function variante(b) {
-    var raiz = raizDe(b), foto = raiz.querySelector("img[data-foto]");
-    if (!foto) return;
-    var f = b.getAttribute("data-var"), mini = raiz.querySelector('.pp-mini[data-var="' + f + '"]');
-    $$(".pp-mini", raiz).forEach(function (m) { m.setAttribute("aria-pressed", String(m === mini)); });
-    var base = foto.getAttribute("src").replace(/[^\/]+\.webp$/, "");
-    var titulo = raiz.querySelector(".pp-capa h1"), leg = raiz.querySelector("[data-legenda]");
-    var aplicar = function () {
-      foto.src = base + f + ".webp";
-      if (mini) {
-        var rot = mini.getAttribute("data-rot") || "";
-        foto.width = parseInt(mini.getAttribute("data-w"), 10); foto.height = parseInt(mini.getAttribute("data-h"), 10);
-        foto.alt = (titulo ? titulo.textContent : "Produto") + " DULAR" + (rot ? ", " + rot : "");
-        if (leg) leg.textContent = rot;
-      }
-      foto.classList.remove("trocando");
+  // Foto grande com vários modelos: um trilho que desliza (dedo, arrastar com o mouse, setas, teclado ou o seletor).
+  function trilhoDe(raiz) { return raiz.querySelector("[data-trilho]"); }
+  function slidesDe(tr) { return $$("[data-slide]", tr); }
+  function atualDe(tr) { return Math.max(0, Math.min(slidesDe(tr).length - 1, Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)))); }
+  function marcar(tr, i) {
+    if (tr._atual === i) return;
+    tr._atual = i;
+    var raiz = raizDe(tr), sl = slidesDe(tr), s = sl[i]; if (!s) return;
+    var f = s.getAttribute("data-slide"), leg = raiz.querySelector("[data-legenda]");
+    if (leg) leg.textContent = s.getAttribute("data-rot") || "";
+    $$(".pp-mini", raiz).forEach(function (m) {
+      var sim = m.getAttribute("data-var") === f;
+      m.setAttribute("aria-pressed", String(sim));
+      if (sim && m.parentNode.scrollTo) m.parentNode.scrollTo({ left: m.offsetLeft - 40, behavior: calmo ? "auto" : "smooth" });
+    });
+    $$(".pp-seta", raiz).forEach(function (b) { b.disabled = +b.getAttribute("data-passo") < 0 ? i === 0 : i === sl.length - 1; });
+  }
+  function irPara(tr, i) {
+    var n = slidesDe(tr).length; i = Math.max(0, Math.min(n - 1, i));
+    tr.scrollTo({ left: i * tr.clientWidth, behavior: calmo ? "auto" : "smooth" });
+    marcar(tr, i);
+  }
+  function prepararTrilho(tr) {
+    if (tr._pronto) return; tr._pronto = true;
+    var pend = false;
+    tr.addEventListener("scroll", function () {
+      if (pend) return; pend = true;
+      requestAnimationFrame(function () { pend = false; if (!tr.classList.contains("arrastando")) marcar(tr, atualDe(tr)); });
+    }, { passive: true });
+    tr.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight") { irPara(tr, atualDe(tr) + 1); ev.preventDefault(); }
+      if (ev.key === "ArrowLeft") { irPara(tr, atualDe(tr) - 1); ev.preventDefault(); }
+    });
+    // No toque o próprio navegador desliza; com o mouse, arrastar também troca o modelo.
+    var x0 = 0, s0 = 0, ar = false, i0 = 0;
+    tr.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+      ar = true; x0 = ev.clientX; s0 = tr.scrollLeft; i0 = atualDe(tr);
+      tr.classList.add("arrastando"); tr.setPointerCapture(ev.pointerId);
+    });
+    tr.addEventListener("pointermove", function (ev) { if (ar) tr.scrollLeft = s0 - (ev.clientX - x0); });
+    var solta = function (ev) {
+      if (!ar) return; ar = false; tr.classList.remove("arrastando");
+      var dx = ev.clientX - x0;
+      irPara(tr, dx < -40 ? i0 + 1 : dx > 40 ? i0 - 1 : i0);
     };
-    if (calmo) aplicar(); else { foto.classList.add("trocando"); setTimeout(aplicar, 190); }
-    if (mini && mini.parentNode.scrollTo) mini.parentNode.scrollTo({ left: mini.offsetLeft - 40, behavior: calmo ? "auto" : "smooth" });
+    tr.addEventListener("pointerup", solta);
+    tr.addEventListener("pointercancel", solta);
+    tr.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+    // As fotos dos outros modelos carregam quando o palco aparece, para não surgir espaço vazio ao deslizar.
+    var carrega = function () { $$("img[loading=lazy]", tr).forEach(function (im) { im.loading = "eager"; }); };
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { carrega(); obs.disconnect(); } }, { rootMargin: "300px 0px" });
+      obs.observe(tr);
+    } else carrega();
+    marcar(tr, 0);
+  }
+  $$("[data-trilho]").forEach(prepararTrilho);
+  window.addEventListener("resize", function () { $$("[data-trilho]").forEach(function (tr) { if (tr.clientWidth) tr.scrollLeft = (tr._atual || 0) * tr.clientWidth; }); });
+
+  // Seletor de embalagens e versões (miniaturas e a fila de tamanhos): leva a foto grande ao modelo escolhido.
+  function variante(b) {
+    var raiz = raizDe(b), tr = trilhoDe(raiz);
+    if (!tr) return;
+    var f = b.getAttribute("data-var"), i = slidesDe(tr).map(function (s) { return s.getAttribute("data-slide"); }).indexOf(f);
+    if (i < 0) return;
     if (b.hasAttribute("data-sobe")) {
       var palco = raiz.querySelector(".pp-palco");
       if (palco) palco.scrollIntoView({ behavior: calmo ? "auto" : "smooth", block: "center" });
     }
+    irPara(tr, i);
   }
 
   document.addEventListener("click", function (ev) {
-    var t = ev.target.closest ? ev.target.closest("[data-linha],[data-modo],[data-var],[data-ir],[data-abrir-busca]") : null;
+    var t = ev.target.closest ? ev.target.closest("[data-linha],[data-modo],[data-var],[data-ir],[data-abrir-busca],.pp-seta") : null;
     if (!t) return;
+    if (t.classList.contains("pp-seta")) { var tr = trilhoDe(raizDe(t)); if (tr) irPara(tr, atualDe(tr) + +t.getAttribute("data-passo")); return; }
     var exp = t.closest("[data-exp]");
     if (t.hasAttribute("data-linha")) { if (exp) ativarLinha(exp, t.getAttribute("data-linha")); return; }
     if (t.hasAttribute("data-modo")) { if (exp) modo(exp, t.getAttribute("data-modo")); return; }

@@ -18,7 +18,8 @@ Uso:
   python3 ferramentas/recorte_fino.py --todos <pasta> nome ...  só as citadas
   python3 ferramentas/recorte_fino.py <origem.jpg> <destino.webp> [--altura 960] [--ajuste '{"furos": [[x, y]]}']
 Ajustes (data/recortes.json): "furos" = ponto (fração do recorte) dentro de um vão que a rede fechou, com tolerância
-de cor opcional; "realce" = segunda passada para plástico transparente que a rede perdeu (ombro dos galões).
+de cor opcional; "realce" = segunda passada para plástico transparente que a rede perdeu (ombro dos galões);
+"fechar" = produto sem vão (saco de lixo): preenche todo buraco que a rede abriu por dentro.
 Modelo (não vai no repositório, 178 MB): ~/modelos/isnet.onnx = isnet-general-use.onnx do pacote rembg
 (github.com/danielgatis/rembg/releases/tag/v0.0.0). A variável MODELOS muda a pasta. (O BiRefNet foi testado e precisa
 de mais de 6 GB de memória; o IS-Net com o acabamento abaixo deu o resultado conferido foto a foto.)
@@ -130,6 +131,15 @@ def recortar(origem, altura=960, ajuste=None, debug=None):
     a = a[r0:r1, c0:c1].copy(); wr = wr[r0:r1, c0:c1].copy()
     if ajuste:
         a = aplicar_ajuste(a, wr, ajuste)
+    # "fechar": produto sem vão nenhum (ex.: saco de lixo), então todo buraco que a rede deixou dentro dele é erro
+    # (rótulo branco confundido com o fundo branco): preenche tudo o que não se liga ao lado de fora
+    if aj.get("fechar"):
+        fora = (a <= 0.5).astype(np.uint8)
+        borda = np.zeros((fora.shape[0] + 2, fora.shape[1] + 2), np.uint8)
+        cv2.floodFill(fora.copy(), borda, (0, 0), 0, 0, 0, cv2.FLOODFILL_MASK_ONLY | 8 | (255 << 8))
+        solido = (borda[1:-1, 1:-1] == 0).astype(np.uint8)      # tudo o que não é fundo ligado ao lado de fora
+        dentro = cv2.erode(solido, np.ones((9, 9), np.uint8)) > 0  # longe do contorno de fora: opaco de vez
+        a[dentro] = 1.0
     # vãos (alça vazada, anel da tampa) que a rede fechou: um ponto dentro de cada um, em fração do recorte
     for semente in aj.get("furos", []):
         a = abrir_furo(a, wr, semente)

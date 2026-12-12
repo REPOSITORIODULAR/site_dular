@@ -213,12 +213,6 @@
    "nota": "30 unidades, 63 cm x 80 cm"
   },
   {
-   "f": "saco-de-lixo-100l-economico",
-   "emb": "100 L",
-   "v": "Econômico",
-   "nota": "25 unidades, 75 cm x 105 cm"
-  },
-  {
    "f": "saco-de-lixo-100l-reforcado",
    "emb": "100 L",
    "v": "Reforçado",
@@ -229,6 +223,18 @@
    "emb": "200 L",
    "v": "Reforçado",
    "nota": "15 unidades, 90 cm x 105 cm"
+  },
+  {
+   "f": "saco-de-lixo-50l-economico",
+   "emb": "50 L",
+   "v": "Econômico",
+   "nota": "50 unidades, 63 cm x 80 cm"
+  },
+  {
+   "f": "saco-de-lixo-100l-economico",
+   "emb": "100 L",
+   "v": "Econômico",
+   "nota": "25 unidades, 75 cm x 105 cm"
   }
  ],
  "amaciante-concentrado": [

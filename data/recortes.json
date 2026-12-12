@@ -195,19 +195,31 @@
   },
   "saco-de-lixo": {
    "drive": "1ShmLFWDfzcIuMndfIARNzDO5XMljlIO2",
-   "arquivo": "Dular8414-PS.jpeg"
+   "arquivo": "Dular8414-PS.jpeg",
+   "ajuste": {
+    "fechar": 1
+   }
   },
   "saco-de-lixo-100l-economico": {
    "drive": "1PeaJK636TBLT7XnItYIIZVVHwPBv8TQJ",
-   "arquivo": "dular-v3-14.jpg"
+   "arquivo": "dular-v3-14.jpg",
+   "ajuste": {
+    "fechar": 1
+   }
   },
   "saco-de-lixo-100l-reforcado": {
    "drive": "1sc7Ycw4MkEl3hAWagecjXM8woJGrFyTI",
-   "arquivo": "dular-v3-13.jpg"
+   "arquivo": "dular-v3-13.jpg",
+   "ajuste": {
+    "fechar": 1
+   }
   },
   "saco-de-lixo-200l-reforcado": {
    "drive": "1FV0PTQOYq4bJyIPvmEwx6uSt0dPGXcG5",
-   "arquivo": "dular-v3-01.jpg"
+   "arquivo": "dular-v3-01.jpg",
+   "ajuste": {
+    "fechar": 1
+   }
   },
   "super-cloro-1l": {
    "drive": "183ph1AqJ6mnlEoNm9Dv4uJYsliiEYYEn",
@@ -229,6 +241,13 @@
   "super-cloro-5l": {
    "drive": "1vKqRh4FWcu2CPgpi6SnIiqYe8k2RrvJP",
    "arquivo": "Super Cloro Dular 5L.jpg"
+  },
+  "saco-de-lixo-50l-economico": {
+   "drive": "1Q2zkJ14PuzEngnbO4NmvlmSJRWoMA8BC",
+   "arquivo": "Dular8411-PS.jpeg",
+   "ajuste": {
+    "fechar": 1
+   }
   }
  },
  "copias": {

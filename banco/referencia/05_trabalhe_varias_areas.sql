@@ -1,3 +1,4 @@
+-- Substituída pela 06_trabalhe_areas_completas.sql em 12/12/2026 (lista completa de áreas, com Financeiro).
 -- Aplicada em 12/12/2026 (migração candidaturas_varias_areas).
 -- Trabalhe Conosco: a pessoa pode marcar mais de uma área de interesse (pedido da DULAR em 11/12/2026).
 -- As áreas chegam numa só coluna de texto, separadas por ", ", e cada uma precisa estar na lista oficial.
