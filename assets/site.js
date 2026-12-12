@@ -356,6 +356,13 @@
     dcTr.addEventListener("pointerup", dcSolta);
     dcTr.addEventListener("pointercancel", dcSolta);
     window.addEventListener("resize", function () { dcTr.scrollLeft = dcAtual * dcTr.clientWidth; });
+    // As fotos dos outros modelos ficam fora da tela, de lado: carregam assim que o destaque aparece, para não surgir
+    // espaço vazio ao arrastar.
+    var dcCarrega = function () { dcSl.forEach(function (s) { var im = s.querySelector("img"); if (im && im.loading === "lazy") im.loading = "eager"; }); };
+    if ("IntersectionObserver" in window) {
+      var dcObs = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { dcCarrega(); dcObs.disconnect(); } }, { rootMargin: "600px 0px" });
+      dcObs.observe(dc);
+    } else dcCarrega();
     dcMarca(0);
   }
 

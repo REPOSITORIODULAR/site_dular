@@ -1,0 +1,242 @@
+{
+ "_leia": "Origem de cada foto de produto (Google Drive da DULAR) e ajustes do recorte. Gerar: python3 ferramentas/recorte_fino.py --todos <pasta com <nome>.jpg>. 'copias': arquivo principal do produto que repete outra foto. 'altura' fixa o tamanho quando versões da mesma embalagem vêm de fotos em escalas diferentes.",
+ "fotos": {
+  "acido-muriatico": {
+   "drive": "1ny8X5EMh4a77n-R2HSUE8yEPrTapK904",
+   "arquivo": "Dular8299-PS.jpeg"
+  },
+  "agua-sanitaria-1l": {
+   "drive": "1KmWLIJDEEuvWLjJYaD4LnbvLSUN0ZrLp",
+   "arquivo": "Água Sanitária Dular 1L.jpg"
+  },
+  "agua-sanitaria-2l": {
+   "drive": "1_UV-2CQaY9Yg6TGgCn3BwJDPm8ryPCAS",
+   "arquivo": "Água Sanitária Dular 2L.jpg"
+  },
+  "agua-sanitaria-5l": {
+   "drive": "19szXcWjPXJ7Btwn52G81gxNk_FRSSoJy",
+   "arquivo": "Água Sanitária Dular 5L.jpg"
+  },
+  "amaciante-azul-intenso-5l": {
+   "drive": "17pN-WdQ1RVvAWUv73g82taqtUBBxOr_v",
+   "arquivo": "Amaciante Azul Intenso Dular 5L.jpg"
+  },
+  "amaciante-carinho": {
+   "drive": "1CAE6K0Lh53pkagVeDC7iokU5EQpHRnZJ",
+   "arquivo": "dular-v3-08.jpg",
+   "ajuste": {
+    "furos": [
+     [
+      0.79,
+      0.4,
+      6
+     ]
+    ]
+   }
+  },
+  "amaciante-carinho-5l": {
+   "drive": "1AbRJ8dqPmWMO8VbGP6Eb1H-rka6y-MBh",
+   "arquivo": "Amaciante Carinho Dular 5L.jpg"
+  },
+  "amaciante-concentrado-petalas-de-verao": {
+   "drive": "1mamo7nGZ-yMA6qyeab3_eFVH2XMDr-Ne",
+   "arquivo": "dular-v3-11.jpg"
+  },
+  "amaciante-concentrado-sublime": {
+   "drive": "1zae1Sz-QGx5FKSkcXYoRy_XuMbtR-Vk8",
+   "arquivo": "dular-v3-12.jpg"
+  },
+  "amaciante-de-roupas": {
+   "drive": "1ypRbJQoONKWOfcnnktEHXNvQaYya9hjM",
+   "arquivo": "Dular8285-PS.jpeg"
+  },
+  "amaciante-encanto": {
+   "drive": "1Ej8L-H3WgMScD1RdLWVL1CDZ_g4pk7ay",
+   "arquivo": "Dular8300-PS.jpeg",
+   "ajuste": {
+    "furos": [
+     [
+      0.737,
+      0.329,
+      6
+     ]
+    ]
+   }
+  },
+  "amaciante-encanto-5l": {
+   "drive": "1ClCTiVWdLltg8jNUVcTl16TY_JGEKzm4",
+   "arquivo": "Amaciante Encanto Dular 5L.jpg"
+  },
+  "amaciante-tradicional": {
+   "drive": "1BSc8JkE07-YpFDqRQgjiYlltvz3QnDSr",
+   "arquivo": "dular-v3-09.jpg",
+   "ajuste": {
+    "furos": [
+     [
+      0.73,
+      0.323,
+      10
+     ]
+    ]
+   }
+  },
+  "amaciante-tradicional-5l": {
+   "drive": "10VFcRlkGOX8pgxsWWaDIbI53k_D61OBr",
+   "arquivo": "Amaciante Tradiciona Dular 5L.jpg"
+  },
+  "desinfetante": {
+   "drive": "1WXDQ9qvWa3y_vuaclFQvh_8JJ5bxPNEn",
+   "arquivo": "dular-v3-05.jpg"
+  },
+  "desinfetante-capim-limao-5l": {
+   "drive": "1wqmNjYptDy0wzKi54FeJUaGXYTynbt1c",
+   "arquivo": "Desinfetante Capim Limão Dular 5L.jpg"
+  },
+  "desinfetante-eucalipto-5l": {
+   "drive": "1Q-r7FgDvqtt1tSs6RuwO8PBAJf98WCR9",
+   "arquivo": "Desinfetante Eucalipto Dular 5L.jpg"
+  },
+  "desinfetante-floral-5l": {
+   "drive": "1o_o_GttP3LPlbdScyV8FIIx1R_kEmntt",
+   "arquivo": "Desinfetante Floral Dular 5L.jpg",
+   "ajuste": {
+    "realce": 1
+   }
+  },
+  "desinfetante-lavanda-2l": {
+   "drive": "1SB5LNjZhmdK8WJ2wAO3SNpil-FGdeB1q",
+   "arquivo": "dular-v3-04.jpg"
+  },
+  "desinfetante-lavanda-5l": {
+   "drive": "1jIcQU6fMCaI7VKAWxDsxHzJQlPqDupKa",
+   "arquivo": "Desinfetante Lavanda Dular 5L.jpg",
+   "ajuste": {
+    "realce": 1
+   }
+  },
+  "detergente-lava-loucas-clear-5l": {
+   "drive": "17IuSaCK1RvSy_w3tEpysATUbkJjFX2ch",
+   "arquivo": "dular-v3-03.jpg"
+  },
+  "detergente-lava-loucas-neutro-5l": {
+   "drive": "1Ot80Z0uQ4sxArlEK2gmUI-S_ljQzW9VH",
+   "arquivo": "dular-v3-02.jpg"
+  },
+  "lava-roupas-de-coco": {
+   "drive": "1RJqAmF74M11rHfK4JW0vEhJ5EycFQxQr",
+   "arquivo": "Dular8390-PS.jpeg"
+  },
+  "lava-roupas-liquido": {
+   "drive": "1i5RdLSqhLU_gr5x3FClpqhhSkKvbzTqN",
+   "arquivo": "Dular8360-PS.jpeg"
+  },
+  "lava-roupas-liquido-5l": {
+   "drive": "17NXBx_mUuzqFlwFqk2qSHYGc3cNLKeHK",
+   "arquivo": "dular-v3-10.jpg"
+  },
+  "limpa-aluminio": {
+   "drive": "1bGGCkwmzsdfziy7TdXsKBWrn29VnwMaW",
+   "arquivo": "limpaaluminio.jpeg"
+  },
+  "limpa-tudo": {
+   "drive": "1NGVUZUFTLLHd_jDv-i4LNc6YThNaSuFi",
+   "arquivo": "DULAR49322-PS.jpeg",
+   "ajuste": {
+    "realce": 1
+   }
+  },
+  "limpa-tudo-1l": {
+   "drive": "1V2J1s8SDJpZpc36sfm44hnJTsL-s-NuX",
+   "arquivo": "Limpa Tudo Dular 1L.jpg"
+  },
+  "limpador-perfumado": {
+   "drive": "1a12rhBTBJrU0c24i53eUeeNczDEhqJGg",
+   "arquivo": "WhatsApp Image 2026-07-27 at 16.16.31 (1).jpeg",
+   "altura": 876
+  },
+  "limpador-perfumado-brisa-botanica": {
+   "drive": "1xTmR7dUPdNWmCVrPXq1Imm3AEqWGEK6L",
+   "arquivo": "WhatsApp Image 2026-07-27 at 16.16.30.jpeg",
+   "altura": 876
+  },
+  "limpador-perfumado-cha-branco": {
+   "drive": "1MPiDSvj3a2emWSWgKjMBvlh3jIvCpN-G",
+   "arquivo": "WhatsApp Image 2026-07-27 at 16.16.31.jpeg",
+   "altura": 876
+  },
+  "limpador-perfumado-flor-do-mediterraneo": {
+   "drive": "1cariSSFSuUxgPxNDxXB5ou1YX96oN_Qo",
+   "arquivo": "WhatsApp Image 2026-07-27 at 16.16.31 (2).jpeg",
+   "altura": 876
+  },
+  "sabonete-liquido-erva-doce-2l": {
+   "drive": "1WW3B6TduzJr11SVy5kBbv2IEXoeZXaR7",
+   "arquivo": "Sabonete Líquido Erva Doce Perolizado Dular 2L.jpg"
+  },
+  "sabonete-liquido-erva-doce-5l": {
+   "drive": "16ZR3vAbIdfxJpq8fmNcw9wzUW5tsQIE-",
+   "arquivo": "Sabonete Líquido Erva Doce Perolizado Dular 5L.jpg"
+  },
+  "sabonete-liquido-neutro-2l": {
+   "drive": "1MDsfLjMVPbLUOXNeJQWdvPitid0LjTQ_",
+   "arquivo": "Sabonete Líquido Neutro Perolizado Dular 2L.jpg"
+  },
+  "sabonete-liquido-neutro-5l": {
+   "drive": "17SITUDTVzaJY9_Qz1V6WVWS8woTHJ0dm",
+   "arquivo": "Sabonete Líquido Neutro Perolizado Dular 5L.jpg"
+  },
+  "sabonete-liquido-pessego": {
+   "drive": "1ZTxGrdNvvTOI9ETCqwjBtV5ABuodsdQw",
+   "arquivo": "Dular8384-PS.jpeg"
+  },
+  "sabonete-liquido-pessego-5l": {
+   "drive": "1EZgtaEkAEjYtOqSn6SHJT8nGjC4d_dn_",
+   "arquivo": "Dular8305-PS.jpeg"
+  },
+  "saco-de-lixo": {
+   "drive": "1ShmLFWDfzcIuMndfIARNzDO5XMljlIO2",
+   "arquivo": "Dular8414-PS.jpeg"
+  },
+  "saco-de-lixo-100l-economico": {
+   "drive": "1PeaJK636TBLT7XnItYIIZVVHwPBv8TQJ",
+   "arquivo": "dular-v3-14.jpg"
+  },
+  "saco-de-lixo-100l-reforcado": {
+   "drive": "1sc7Ycw4MkEl3hAWagecjXM8woJGrFyTI",
+   "arquivo": "dular-v3-13.jpg"
+  },
+  "saco-de-lixo-200l-reforcado": {
+   "drive": "1FV0PTQOYq4bJyIPvmEwx6uSt0dPGXcG5",
+   "arquivo": "dular-v3-01.jpg"
+  },
+  "super-cloro-1l": {
+   "drive": "183ph1AqJ6mnlEoNm9Dv4uJYsliiEYYEn",
+   "arquivo": "Super Cloro Dular 1L.jpg"
+  },
+  "super-cloro-2l": {
+   "drive": "1ZgdbT4A5dFYY-Vsf9PL5xLllEENl5ord",
+   "arquivo": "dular-v3-07.jpg",
+   "ajuste": {
+    "furos": [
+     [
+      0.721,
+      0.283,
+      6
+     ]
+    ]
+   }
+  },
+  "super-cloro-5l": {
+   "drive": "1vKqRh4FWcu2CPgpi6SnIiqYe8k2RrvJP",
+   "arquivo": "Super Cloro Dular 5L.jpg"
+  }
+ },
+ "copias": {
+  "agua-sanitaria": "agua-sanitaria-1l",
+  "super-cloro": "super-cloro-5l",
+  "detergente-lava-loucas": "detergente-lava-loucas-neutro-5l",
+  "sabonete-liquido-erva-doce": "sabonete-liquido-erva-doce-2l",
+  "sabonete-liquido-neutro": "sabonete-liquido-neutro-2l",
+  "amaciante-concentrado": "amaciante-concentrado-sublime"
+ }
+}

@@ -81,14 +81,14 @@ Na prévia o motor do mapa não vai junto: ele é carregado de `cdn.jsdelivr.net
 
 ## Fotos dos produtos
 
-As fotos ficam em `assets/img/<slug>.webp` (recorte com fundo transparente das fotos oficiais do Drive, feito com `ferramentas/recorte.py`). `data/fotos.json` guarda largura e altura de cada uma. Produto sem foto aparece com o nome no lugar da imagem.
+As fotos ficam em `assets/img/<slug>.webp`: recorte com fundo transparente das fotos originais de estúdio do Drive da DULAR, com 960 px no lado maior. `data/fotos.json` guarda largura e altura de cada uma. Produto sem foto aparece com o nome no lugar da imagem.
 
-Depois do recorte, `python3 ferramentas/acabamento.py --aplicar` abre os vãos fechados (o anel plástico da tampa e a alça dos galões), limpa a franja branca e tira a sombra do chão. Cada foto passa pelo acabamento uma vez só (as assinaturas ficam em `data/acabamento.json`); sem `--aplicar` a ferramenta só mostra o que faria.
+O recorte é feito por `ferramentas/recorte_fino.py` (refeito em 12/12/2026), na foto original em resolução cheia: máscara por rede neural (IS-Net, do pacote rembg), contorno guiado pela própria foto, descontaminação do branco do estúdio na borda (sem auréola em fundo colorido) e redução com alfa pré-multiplicado. `data/recortes.json` registra, para cada foto, o arquivo de origem no Drive (nome e id) e os ajustes que ela pediu: `furos` abre a alça vazada que a rede fechou e `realce` recupera o ombro de plástico transparente dos galões. Também lista as `copias` (foto principal do produto que repete a foto de uma embalagem). Para refazer: baixe os originais do Drive como `<pasta>/<nome>.jpg` e rode `python3 ferramentas/recorte_fino.py --todos <pasta>` (ou só alguns nomes no fim). O modelo `isnet-general-use.onnx` (github.com/danielgatis/rembg, versão v0.0.0) fica fora do repositório; a variável `MODELOS` aponta a pasta.
 
 ## Catálogo em seletor, documentos e formulários (dezembro de 2026)
 
 - **Produtos**: `/produtos/` abre com o seletor (linha ou ambiente) e a prateleira da linha escolhida. Cada produto tem a sua página, com o seletor compacto no topo e a página completa logo abaixo. O seletor e a página saem de `explorador()` e `produto()` em `build.mjs`; os comportamentos ficam em `assets/produtos.js`.
-- **Fotos por embalagem**: `data/variantes.json` liga cada produto às suas fotos (`f` é o nome do arquivo em `assets/img`, `emb` a embalagem, `v` a versão). `data/fotos.json` guarda largura e altura. Para incluir fotos novas: recorte com `ferramentas/recorte.py`, salve em `assets/img` e registre nos dois arquivos (o script `ferramentas/dados_0412.py` mostra o caminho completo).
+- **Fotos por embalagem**: `data/variantes.json` liga cada produto às suas fotos (`f` é o nome do arquivo em `assets/img`, `emb` a embalagem, `v` a versão). `data/fotos.json` guarda largura e altura. Para incluir fotos novas: registre a origem em `data/recortes.json`, rode o recorte e ligue a foto ao produto em `data/variantes.json`.
 - **Dados técnicos**: `data/produtos.json` leva, além dos textos, `tec` (aspecto, cor, odor, pH, princípio ativo e validade, tirados das fichas técnicas e FDS), `selos` (frases do rótulo), `dil` (diluição do rótulo, usada na calculadora) e `grade` (tabela de tamanhos).
 - **Documentos**: os PDFs de FDS e ficha técnica ficam em `assets/docs` e estão listados em `data/documentos.json`. A prévia não leva os PDFs.
 - **Redes sociais**: os ícones vêm do Font Awesome Free (licença CC BY 4.0, crédito dentro de cada arquivo em `assets/redes`). Os endereços entram pelas variáveis `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_YOUTUBE` e `URL_TIKTOK`. Sem endereço, o ícone aparece sem link e a geração avisa.
@@ -103,7 +103,6 @@ Depois do recorte, `python3 ferramentas/acabamento.py --aplicar` abre os vãos f
 - Variáveis: `SITE_URL` (endereço final, com ou sem www), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `MAPA_RUAS`, `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_YOUTUBE`, `URL_TIKTOK`. No site publicado só aparecem as redes com endereço.
 - `node previa.mjs` faz uma geração própria (`PREVIA=1`, pasta `.previa-dist/`) e junta tudo em `previa/index.html`. Só a prévia mostra os espaços reservados (filme, vídeos, Gente DULAR) e as redes ainda sem endereço.
 - Conferências: `python3 ferramentas/auditoria.py` (estrutura e SEO de todas as páginas) e `python3 ferramentas/purga_css.py` (regras de CSS sem uso; `--aplicar` remove).
-- `python3 ferramentas/limpar_base.py casco|base <arquivo.webp>` tira o chão branco que sobra em recortes de produto.
 - Banco: visitantes só inserem, campo a campo; a função `privado.limitar_envios` aceita um registro por envio e limita o volume por minuto e por dia em cada formulário.
 
 ## Portal do representante (dezembro de 2026)

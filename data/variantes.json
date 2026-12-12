@@ -147,6 +147,10 @@
   {
    "f": "sabonete-liquido-pessego",
    "emb": "2 L"
+  },
+  {
+   "f": "sabonete-liquido-pessego-5l",
+   "emb": "5 L"
   }
  ],
  "lava-roupas-liquido": [
@@ -184,6 +188,21 @@
    "f": "limpador-perfumado",
    "emb": "2 L",
    "v": "Flor de Rubi"
+  },
+  {
+   "f": "limpador-perfumado-brisa-botanica",
+   "emb": "2 L",
+   "v": "Brisa Botânica"
+  },
+  {
+   "f": "limpador-perfumado-cha-branco",
+   "emb": "2 L",
+   "v": "Chá Branco"
+  },
+  {
+   "f": "limpador-perfumado-flor-do-mediterraneo",
+   "emb": "2 L",
+   "v": "Flor do Mediterrâneo"
   }
  ],
  "saco-de-lixo": [
