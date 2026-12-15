@@ -31,6 +31,7 @@ Depois de publicar ou despublicar um produto no Supabase, gere o site de novo pa
 `HOSPEDAGEM=ftp SITE_URL=https://dularlimpeza.com.br node build.mjs` gera o site para a hospedagem comum, sem o `_headers`:
 
 - `.htaccess` (Apache ou LiteSpeed): mesmas regras de segurança e cache do `_headers`, HTTPS e endereço sem www, página 404 e redirecionamento dos endereços do WordPress antigo (`/index.php/...`) para as páginas novas;
+- o `.htaccess` também recusa (403) qualquer arquivo de programa que exista no servidor (.php, .phtml, .phar, .pl, .py, .cgi, .sh, .asp, .jsp), arquivos escondidos (menos /.well-known) e arquivos de configuração. O site não tem programa nenhum: se alguém conseguir colocar um lá, ele não roda. Os endereços antigos /index.php/... continuam redirecionando, porque a regra só vale para arquivos que existem;
 - `representante/.htaccess`: política própria do portal, sem cache e fora dos buscadores;
 - `web.config` (Windows/IIS): cabeçalhos de segurança, página inicial e tipos de arquivo. O Apache bloqueia o acesso a ele.
 

@@ -980,6 +980,13 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_HOST} !=${host} [NC]
   RewriteCond %{HTTP_HOST} =www.${host} [NC]
   RewriteRule ^ https://${host}%{REQUEST_URI} [R=301,L]
+  # O site nao tem nenhum programa: qualquer arquivo de programa que aparecer no servidor e recusado (403).
+  # So vale para arquivos que existem, para os enderecos antigos /index.php/... continuarem redirecionando.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule \\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp)(/|$) - [F,NC]
+  # Arquivos de configuracao e restos escondidos tambem nao sao entregues (menos o /.well-known, usado pelo certificado).
+  RewriteRule (^|/)\\.(?!well-known/) - [F]
+  RewriteRule (^|/)(web\\.config|php\\.ini|\\.user\\.ini)$ - [F,NC]
 </IfModule>
 
 # Endereços do site antigo (WordPress) levam às páginas novas.
