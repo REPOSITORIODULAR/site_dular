@@ -894,6 +894,7 @@ async function escrever(caminho, html) {
 
 
 // Cabeçalhos de segurança e cache (Cloudflare Pages e Netlify leem o arquivo _headers na raiz do site).
+let POLITICAS = null;
 async function cabecalhos() {
   const hashes = new Set();
   const varrer = async (dir) => {
@@ -932,6 +933,7 @@ async function cabecalhos() {
   ].join("; ");
   const cspPortal = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
     `connect-src ${new URL(SUPABASE_URL).origin} https://api.pwnedpasswords.com`, "form-action 'self'", "base-uri 'none'", "frame-ancestors 'none'", "manifest-src 'self'"].join("; ");
+  POLITICAS = { csp, cspPortal };
   const cache = (caminho, valor) => `${caminho}\n  Cache-Control: ${valor}\n`;
   return `# Gerado pelo build.mjs. Formato Cloudflare Pages e Netlify.
 # style-src-attr 'unsafe-inline' cobre os atributos style="" da marcação; não há <style> nem script inline além do registrado no hash.
@@ -950,6 +952,111 @@ async function cabecalhos() {
 # não existe estilo embutido e as únicas conexões são com o Supabase e com a conferência de senhas vazadas.
 ${["/representante", "/representante/*"].map((c) => `${c}\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: ${cspPortal}\n`).join("")}
 ${cache("/assets/fontes/*", "public, max-age=31536000, immutable")}${["/assets/img/*", "/assets/redes/*", "/assets/vendor/*", "/assets/mapa/*", "/assets/video/*", "/assets/logo.svg", "/assets/logo-branca.svg", "/assets/og.jpg", "/assets/og/*", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/icone-192.png", "/icone-512.png"].map((c) => cache(c, "public, max-age=604800, stale-while-revalidate=86400")).join("")}${cache("/assets/docs/*", "public, max-age=86400")}${["/assets/site.css", "/assets/site.js", "/assets/imersao.js", "/assets/medicao.js", "/assets/produtos.js", "/assets/mapa.js", "/assets/lojas.json", "/assets/portal.css", "/assets/portal.js", "/assets/portal-telas.js", "/assets/portal-gestao.js"].map((c) => cache(c, "public, max-age=600, stale-while-revalidate=86400")).join("")}`;
+}
+
+// HOSPEDAGEM=ftp: o site vai por FTP para a hospedagem atual do domínio (Softmig). Lá não existe _headers:
+// o Apache e o LiteSpeed leem o .htaccess e o IIS (Windows) lê o web.config. Cada servidor ignora o arquivo do outro.
+// Os endereços do site antigo em WordPress (/index.php/...) passam a apontar para as páginas novas.
+const ANTIGOS = [["pagina-inicial/?", "/"], ["historia/?", "/nossa-historia/"], ["produtos/?", "/produtos/"], ["linhas(/.*)?", "/produtos/"],
+  ["downloads/?", "/biblioteca-tecnica/"], ["contato/?", "/contato/"], ["trabalhe-conosco/?", "/trabalhe-conosco/"]];
+async function arquivosFtp() {
+  const { csp, cspPortal } = POLITICAS;
+  const host = new URL(SITE_URL).host;
+  const seg = [["X-Content-Type-Options", "nosniff"], ["X-Frame-Options", "DENY"], ["Referrer-Policy", "strict-origin-when-cross-origin"],
+    ["Permissions-Policy", "accelerometer=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=(), xr-spatial-tracking=()"],
+    ["Cross-Origin-Opener-Policy", "same-origin"]];
+  const cacheAp = [["woff2?|ttf|otf", "public, max-age=31536000, immutable"], ["webp|avif|jpe?g|png|gif|svg|ico|mp4|webm", "public, max-age=604800, stale-while-revalidate=86400"],
+    ["pdf", "public, max-age=86400"], ["css|js|json|webmanifest", "public, max-age=600, stale-while-revalidate=86400"], ["html|xml|txt", "no-cache"]];
+  await escrever(".htaccess", `# Gerado pelo build.mjs para a hospedagem por FTP (Apache ou LiteSpeed).
+# Se o site der "erro 500" ou "redirecionamentos demais" logo depois do envio, apague este arquivo do servidor e avise a Meridian.
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://${host}%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} !=${host} [NC]
+  RewriteCond %{HTTP_HOST} =www.${host} [NC]
+  RewriteRule ^ https://${host}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Endereços do site antigo (WordPress) levam às páginas novas.
+<IfModule mod_alias.c>
+${ANTIGOS.map(([de, para]) => `  RedirectMatch 301 ^/index\\.php/${de}$ ${para}`).join("\n")}
+  RedirectMatch 301 ^/index\\.php(/.*)?$ /
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+  AddType application/manifest+json .webmanifest
+  AddCharset utf-8 .html .css .js .json .xml .txt .webmanifest .svg
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml application/xml text/xml text/plain
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "${csp}"
+  Header always set Strict-Transport-Security "max-age=31536000"
+${seg.map(([n, v]) => `  Header always set ${n} "${v}"`).join("\n")}
+${cacheAp.map(([ext, v]) => `  <FilesMatch "\\.(${ext})$">\n    Header set Cache-Control "${v}"\n  </FilesMatch>`).join("\n")}
+</IfModule>
+
+<IfModule mod_authz_core.c>
+  <FilesMatch "^web\\.config$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+`);
+  // Portal: a política própria vale junto com a geral; nada fica em cache e nada é indexado.
+  await escrever("representante/.htaccess", `# Gerado pelo build.mjs. Portal do representante.
+<IfModule mod_headers.c>
+  Header always add Content-Security-Policy "${cspPortal}"
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set Referrer-Policy "no-referrer"
+  <FilesMatch ".">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>
+`);
+  const x = (v) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const mime = [[".woff2", "font/woff2"], [".webp", "image/webp"], [".svg", "image/svg+xml"], [".webmanifest", "application/manifest+json"], [".json", "application/json"]];
+  const cabec = (lista) => lista.map(([n, v]) => `        <remove name="${n}" />\n        <add name="${n}" value="${x(v)}" />`).join("\n");
+  await escrever("web.config", `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Gerado pelo build.mjs para hospedagem Windows (IIS). Apache e LiteSpeed ignoram este arquivo. -->
+<configuration>
+  <system.webServer>
+    <defaultDocument enabled="true">
+      <files>
+        <clear />
+        <add value="index.html" />
+      </files>
+    </defaultDocument>
+    <staticContent>
+${mime.map(([e, t]) => `      <remove fileExtension="${e}" />\n      <mimeMap fileExtension="${e}" mimeType="${t}" />`).join("\n")}
+    </staticContent>
+    <httpProtocol>
+      <customHeaders>
+${cabec([["Content-Security-Policy", csp], ["Strict-Transport-Security", "max-age=31536000"], ...seg])}
+      </customHeaders>
+    </httpProtocol>
+  </system.webServer>
+  <location path="representante">
+    <system.webServer>
+      <httpProtocol>
+        <customHeaders>
+${cabec([["Content-Security-Policy", `${csp}, ${cspPortal}`], ["Referrer-Policy", "no-referrer"], ["Cache-Control", "no-store"], ["X-Robots-Tag", "noindex, nofollow"]]).replace(/^/gm, "  ")}
+        </customHeaders>
+      </httpProtocol>
+    </system.webServer>
+  </location>
+</configuration>
+`);
 }
 
 const produtos = await carregarProdutos();
@@ -1059,5 +1166,8 @@ await escrever("404.html", pagina({ caminho: "/404.html", robots: "noindex", tit
 const fotosDaPagina = (c) => { const m = c.match(/^\/produtos\/([^/]+)\/$/), p = m && produtos.find((x) => x.slug === m[1]); return p ? fotosDoProduto(p) : []; };
 await escrever("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${paginas.filter(([, d]) => !(d.robots || "").includes("noindex")).map(([c]) => `  <url><loc>${e(SITE_URL + c)}</loc><lastmod>${datas[c][1]}</lastmod>${fotosDaPagina(c).map((f) => `<image:image><image:loc>${e(`${SITE_URL}/assets/img/${f}.webp`)}</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 await escrever("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-if (!PREVIA) await escrever("_headers", await cabecalhos());
+if (!PREVIA) {
+  const cab = await cabecalhos();
+  if (process.env.HOSPEDAGEM === "ftp") await arquivosFtp(); else await escrever("_headers", cab);
+}
 console.log(`Site gerado em ${OUT}/ com ${paginas.length + 1} páginas.`);

@@ -26,6 +26,16 @@ Variáveis opcionais: `SITE_URL` (endereço final do site), `SUPABASE_URL`, `SUP
 
 Depois de publicar ou despublicar um produto no Supabase, gere o site de novo para a mudança aparecer.
 
+### Hospedagem atual do domínio, por FTP (Softmig)
+
+`HOSPEDAGEM=ftp SITE_URL=https://dularlimpeza.com.br node build.mjs` gera o site para a hospedagem comum, sem o `_headers`:
+
+- `.htaccess` (Apache ou LiteSpeed): mesmas regras de segurança e cache do `_headers`, HTTPS e endereço sem www, página 404 e redirecionamento dos endereços do WordPress antigo (`/index.php/...`) para as páginas novas;
+- `representante/.htaccess`: política própria do portal, sem cache e fora dos buscadores;
+- `web.config` (Windows/IIS): cabeçalhos de segurança, página inicial e tipos de arquivo. O Apache bloqueia o acesso a ele.
+
+O endereço sem www segue o site antigo, que já está indexado assim. Se o site der erro 500 ou "redirecionamentos demais" logo depois do envio, apague o `.htaccess` do servidor: o site continua funcionando, só sem os cabeçalhos extras.
+
 ## Medição (GA4, Google Ads e pixel da Meta)
 
 Desligada até a DULAR mandar os IDs. Para ligar, defina no build e publique de novo:

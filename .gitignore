@@ -6,3 +6,4 @@ previa/
 .previa-dist/
 __pycache__/
 .teste-dist/
+dist-ftp/
