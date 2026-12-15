@@ -61,6 +61,12 @@
    "titulo": "Ficha com Dados de Segurança (FDS-012)",
    "arq": "fds-012-limpa-aluminio.pdf",
    "kb": 1114
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-limpa-aluminio.pdf",
+   "kb": 528
   }
  ],
  "amaciante-de-roupas": [
@@ -159,6 +165,12 @@
    "titulo": "Ficha com Dados de Segurança (FDS-020)",
    "arq": "fds-020-amaciante-concentrado.pdf",
    "kb": 708
+  },
+  {
+   "tipo": "Ficha técnica",
+   "titulo": "Ficha técnica",
+   "arq": "ficha-tecnica-amaciante-concentrado.pdf",
+   "kb": 528
   }
  ],
  "sabonete-liquido-erva-doce": [

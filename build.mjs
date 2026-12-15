@@ -240,7 +240,6 @@ const REDES = [
   { id: "facebook", nome: "Facebook", icone: "facebook-f", url: process.env.URL_FACEBOOK || "" },
   { id: "instagram", nome: "Instagram", icone: "instagram", url: process.env.URL_INSTAGRAM ?? "https://www.instagram.com/dularlimpeza/" },
   { id: "linkedin", nome: "LinkedIn", icone: "linkedin-in", url: process.env.URL_LINKEDIN || "" },
-  { id: "youtube", nome: "YouTube", icone: "youtube", url: process.env.URL_YOUTUBE || "" },
   { id: "tiktok", nome: "TikTok", icone: "tiktok", url: process.env.URL_TIKTOK || "" },
 ];
 for (const r of REDES) r.svg = (await readFile(`assets/redes/${r.icone}.svg`, "utf8")).trim().replace("<svg ", '<svg aria-hidden="true" focusable="false" width="20" height="20" ');

@@ -48,10 +48,14 @@ O `medicao.js` só carrega as ferramentas depois do "Aceitar todos". Eventos: `v
 
 ## Pendências conhecidas
 
-- Os PDFs de FDS e fichas técnicas ainda não estão disponíveis para download.
-- O texto final da política de privacidade aguarda a revisão jurídica da DULAR.
-- A área do representante entra na fase 2.
-- Foto e número da Anvisa do Amaciante Concentrado; recorte manual da foto do Amaciante Encanto.
+Situação em 15/12/2026, com as respostas da DULAR:
+
+- Aviso de cookies e Política de Privacidade aprovados pelo jurídico da DULAR (15/12). E-mail do encarregado de dados confirmado: dpo@dular.com.br.
+- Fichas técnicas: falta a do Limpador Perfumado. A ficha do sabonete líquido que chegou em 15/12 (revisão de 2022) traz números de processo na Anvisa de 2021 e outro fabricante, diferentes dos rótulos de 2023: fica fora do site até a DULAR confirmar qual vale.
+- Redes: a DULAR não tem YouTube (o ícone saiu). Faltam os endereços do Facebook, do LinkedIn e do TikTok.
+- Linha Premium (Saponáceo, Limpa Cozinha, Limpa Banheiro, Limpa Box, Limpa Grelhas): não entra, a pedido da DULAR.
+- Em andamento na DULAR: planilha dos pontos de venda com endereço, lista de representantes, fotos com o rótulo novo do Azul Intenso 2 L e do Encanto 2 L, acesso ao painel do domínio.
+- Sem resposta ainda: ok final na Versão 1, linha do tempo da Nossa História, endereço que vale no site.
 - O número do atalho de WhatsApp é o do rótulo (atendimento ao consumidor) e aguarda confirmação da DULAR.
 
 ## Versão imersiva e formatos
@@ -111,7 +115,7 @@ O recorte é feito por `ferramentas/recorte_fino.py` (refeito em 12/12/2026), na
 - **Fotos por embalagem**: `data/variantes.json` liga cada produto às suas fotos (`f` é o nome do arquivo em `assets/img`, `emb` a embalagem, `v` a versão). `data/fotos.json` guarda largura e altura. Para incluir fotos novas: registre a origem em `data/recortes.json`, rode o recorte e ligue a foto ao produto em `data/variantes.json`.
 - **Dados técnicos**: `data/produtos.json` leva, além dos textos, `tec` (aspecto, cor, odor, pH, princípio ativo e validade, tirados das fichas técnicas e FDS), `selos` (frases do rótulo), `dil` (diluição do rótulo, usada na calculadora) e `grade` (tabela de tamanhos).
 - **Documentos**: os PDFs de FDS e ficha técnica ficam em `assets/docs` e estão listados em `data/documentos.json`. A prévia não leva os PDFs.
-- **Redes sociais**: os ícones vêm do Font Awesome Free (licença CC BY 4.0, crédito dentro de cada arquivo em `assets/redes`). Os endereços entram pelas variáveis `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_YOUTUBE` e `URL_TIKTOK`. Sem endereço, o ícone aparece sem link e a geração avisa.
+- **Redes sociais**: os ícones vêm do Font Awesome Free (licença CC BY 4.0, crédito dentro de cada arquivo em `assets/redes`). Os endereços entram pelas variáveis `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN` e `URL_TIKTOK`. Sem endereço, o ícone aparece sem link e a geração avisa.
 - **Onde encontrar**: `assets/mapa.js` desenha o mapa do Brasil e resolve o CEP. O contorno dos estados vem do pacote público Datamaps (MIT), carregado do cdnjs; para tirar essa dependência, salve o TopoJSON em `assets/brasil.json` e a geração passa a usar o arquivo local. No site publicado o CEP é consultado na AwesomeAPI e, se ela falhar, no ViaCEP; a prévia usa só a tabela de faixas de CEP. As lojas aprovadas pela DULAR entram em `data/lojas.json`, no formato `[nome, bairro, cidade, UF]`.
 - **Formulários**: nome, e-mail, telefone e cidade são obrigatórios em todos, no site e no banco. O Trabalhe Conosco grava na tabela `candidaturas` e envia o currículo (PDF, DOC ou DOCX até 5 MB) para o bucket privado `curriculos` do Supabase, ou guarda o link informado.
 - **Auditoria**: `python3 ferramentas/auditoria.py` confere títulos, descrições, links, âncoras, ids, rótulos de campos e pesos em `dist/`.
@@ -120,7 +124,7 @@ O recorte é feito por `ferramentas/recorte_fino.py` (refeito em 12/12/2026), na
 
 - `node build.mjs` gera `dist/` com 29 páginas, `sitemap.xml` (com a data real de alteração de cada página, guardada em `data/lastmod.json`), `robots.txt` e `_headers` (CSP por hash, HSTS, cache) para Cloudflare Pages ou Netlify. Publique a pasta `dist/` inteira.
 - A geração só usa a internet para ler os produtos publicados no Supabase; sem resposta (ou com `SEM_REDE=1` em ambiente sem rede), usa `data/produtos.json`. Fontes, mapa de base e motor do mapa já estão no repositório.
-- Variáveis: `SITE_URL` (endereço final, com ou sem www), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `MAPA_RUAS`, `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_YOUTUBE`, `URL_TIKTOK`. No site publicado só aparecem as redes com endereço.
+- Variáveis: `SITE_URL` (endereço final, com ou sem www), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `MAPA_RUAS`, `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `URL_FACEBOOK`, `URL_INSTAGRAM`, `URL_LINKEDIN`, `URL_TIKTOK`. No site publicado só aparecem as redes com endereço.
 - `node previa.mjs` faz uma geração própria (`PREVIA=1`, pasta `.previa-dist/`) e junta tudo em `previa/index.html`. Só a prévia mostra os espaços reservados (filme, vídeos, Gente DULAR) e as redes ainda sem endereço.
 - Conferências: `python3 ferramentas/auditoria.py` (estrutura e SEO de todas as páginas) e `python3 ferramentas/purga_css.py` (regras de CSS sem uso; `--aplicar` remove).
 - Banco: visitantes só inserem, campo a campo; a função `privado.limitar_envios` aceita um registro por envio e limita o volume por minuto e por dia em cada formulário.

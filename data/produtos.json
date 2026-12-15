@@ -158,14 +158,14 @@
   "anvisa": "25351.163046/2026-27",
   "reg": "Notificação",
   "fds": "FDS-020",
-  "ficha": false,
+  "ficha": true,
   "desc": "Lançamento: amaciante concentrado com cápsulas de perfume, nas fragrâncias Sublime e Pétalas de Verão. 1 litro rende 4 litros.",
   "ind": "Deixa as roupas macias e perfumadas. Indicado para todos os tipos de tecidos laváveis. Por ser concentrado, 1 litro rende 4 litros de amaciante.",
   "uso": "Para máquinas de 6 kg a 8 kg ou lavagem manual, use meia tampa (20 ml). Para mais perfume ou máquinas maiores, use uma tampa (40 ml). Coloque no compartimento de amaciante da lavadora ou dilua em água limpa. Nunca aplique diretamente sobre as roupas.",
   "prec": "Mantenha fora do alcance de crianças e animais domésticos. Evite contato com os olhos; se acontecer, lave com água em abundância.",
   "tec": {
    "aspecto": "Líquido viscoso opaco",
-   "cor": "Branco (Sublime) e azul-escuro (Pétalas de Verão)",
+   "cor": "Lilás (Sublime) e azul-claro (Pétalas de Verão)",
    "ph": "3,0 a 6,0",
    "ativo": "Quaternários de amônio",
    "validade": "24 meses"
@@ -246,15 +246,18 @@
   "anvisa": "25351503345202102",
   "reg": "Notificação",
   "fds": "FDS-012",
-  "ficha": false,
+  "ficha": true,
   "ind": "Limpeza de panelas, formas e outros utensílios de alumínio, inclusive com marcas de fritura.",
   "prec": "Recomenda-se o uso de luvas. Não use sobre metais ferrosos, inox ou superfícies pintadas. Não aplique em superfícies aquecidas e não misture com outros produtos químicos. Mantenha fora do alcance de crianças e animais domésticos.",
   "desc": "Desenvolvido para devolver o brilho aos utensílios de alumínio e remover a sujeira impregnada.",
   "uso": "Remova o excesso de gordura e, com uma esponja, espalhe o produto por toda a superfície. Deixe agir por alguns minutos e enxágue. Para sujeira incrustada, aplique diretamente no recipiente, deixe agir por alguns minutos, enxágue e lave de novo com detergente.",
   "tec": {
    "aspecto": "Líquido",
-   "cor": "Roxo",
-   "odor": "Característico"
+   "cor": "Roxo escuro",
+   "odor": "Característico",
+   "ph": "2 a 3",
+   "ativo": "Ácido sulfônico",
+   "validade": "36 meses"
   }
  },
  {
