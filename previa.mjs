@@ -73,6 +73,7 @@ await mkdir("previa", { recursive: true });
 await cp(`${FONTE}/assets`, "previa/assets", { recursive: true });
 // Os PDFs da biblioteca técnica não entram na prévia: lá os documentos aparecem listados, sem download.
 await rm("previa/assets/docs", { recursive: true, force: true });
+await rm("previa/assets/vendor/pdfjs", { recursive: true, force: true });
 // As imagens de compartilhamento (WhatsApp, Facebook) só fazem sentido no site publicado.
 await rm("previa/assets/og", { recursive: true, force: true });
 await rm("previa/assets/og.jpg", { force: true });

@@ -4,7 +4,7 @@
 // Uso: node mock-portal.cjs <pasta-do-site>
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const PASTA = path.resolve(process.argv[2] || ".");
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".pdf": "application/pdf", ".ttf": "font/ttf", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png" };
 
 /* ---------- site estático com _headers ---------- */
 function regras() {

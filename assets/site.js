@@ -400,4 +400,21 @@
       });
     });
   }
+  // Links para fora do site (WhatsApp, Google Maps, redes, créditos do mapa) abrem em outra aba e o site continua aberto.
+  function paraFora(a) {
+    if (!a || !a.href || a.hasAttribute("download")) return;
+    var u; try { u = new URL(a.href, location.href); } catch (e) { return; }
+    if ((u.protocol !== "http:" && u.protocol !== "https:") || u.host === location.host) return;
+    a.target = "_blank";
+    var rel = (a.getAttribute("rel") || "").split(/\s+/).filter(Boolean);
+    ["noopener", "noreferrer"].forEach(function (r) { if (rel.indexOf(r) < 0) rel.push(r); });
+    a.setAttribute("rel", rel.join(" "));
+  }
+  ["click", "auxclick", "keydown"].forEach(function (tipo) {
+    document.addEventListener(tipo, function (ev) {
+      if (tipo === "keydown" && ev.key !== "Enter") return;
+      var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      paraFora(a);
+    }, true);
+  });
 })();

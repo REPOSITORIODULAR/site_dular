@@ -89,7 +89,7 @@
   function falar(cidade) {
     var acoes = el("div", "acoes");
     if (cfg.whats) {
-      var w = el("a", "btn sol", "Perguntar pelo WhatsApp"); w.rel = "noopener";
+      var w = el("a", "btn sol", "Perguntar pelo WhatsApp"); w.target = "_blank"; w.rel = "noopener noreferrer";
       w.href = "https://wa.me/" + cfg.whats + "?text=" + encodeURIComponent("Olá! Quero saber onde comprar DULAR" + (cidade ? " em " + cidade : "") + ".");
       acoes.appendChild(w);
     }
