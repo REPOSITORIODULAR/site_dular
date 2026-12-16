@@ -1254,6 +1254,20 @@ if (!PREVIA) {
   const cab = await cabecalhos();
   if (process.env.HOSPEDAGEM === "ftp") await arquivosFtp(); else await escrever("_headers", cab);
 }
+// Versão nos endereços de CSS e JS (?v=...): depois de uma atualização, o navegador busca os arquivos novos
+// em vez de juntar a página nova com o estilo antigo guardado no cache.
+if (!PREVIA) {
+  const versoes = new Map();
+  const versao = (rel) => { if (!versoes.has(rel)) { const arq = path.join(OUT, rel); versoes.set(rel, existsSync(arq) ? createHash("sha1").update(readFileSync(arq)).digest("hex").slice(0, 10) : ""); } return versoes.get(rel); };
+  const htmls = [];
+  const varrer = async (d) => { for (const it of await readdir(d, { withFileTypes: true })) { const c = path.join(d, it.name); if (it.isDirectory()) await varrer(c); else if (it.name.endsWith(".html")) htmls.push(c); } };
+  await varrer(OUT);
+  for (const arq of htmls) {
+    const antes = await readFile(arq, "utf8");
+    const depois = antes.replace(/(href|src)="\/(assets\/[a-z0-9-]+\.(?:css|js))"/g, (m, attr, rel) => { const v = versao(rel); return v ? `${attr}="/${rel}?v=${v}"` : m; });
+    if (depois !== antes) await writeFile(arq, depois);
+  }
+}
 // Cidades de MG e ES para a consulta da página Seja distribuidor: [nome, uf, lon, lat, código IBGE, pontos de venda].
 await escrever("assets/revenda-cidades.json", JSON.stringify({ atualizado: LOJAS.atualizado, c: MAPA_REV.cidades }));
 console.log(`Site gerado em ${OUT}/ com ${paginas.length + 1} páginas.`);
