@@ -2,8 +2,9 @@
  "_leia": "Origem de cada foto de produto (Google Drive da DULAR) e ajustes do recorte. Gerar: python3 ferramentas/recorte_fino.py --todos <pasta com <nome>.jpg>. 'copias': arquivo principal do produto que repete outra foto. 'altura' fixa o tamanho quando versões da mesma embalagem vêm de fotos em escalas diferentes.",
  "fotos": {
   "acido-muriatico": {
-   "drive": "1ny8X5EMh4a77n-R2HSUE8yEPrTapK904",
-   "arquivo": "Dular8299-PS.jpeg"
+   "drive": "1pfB4rGd7w2atZUdS1yjytrJtji_u5Smu",
+   "arquivo": "Ácido Muriático Dular 1L.jpg",
+   "nota": "rótulo novo enviado pela DULAR em 15/12/2026"
   },
   "agua-sanitaria-1l": {
    "drive": "1KmWLIJDEEuvWLjJYaD4LnbvLSUN0ZrLp",
