@@ -707,7 +707,7 @@ const contato = (produtos) => `<section class="pg-topo"><div class="wrap">
     <p>Para dúvida ou reclamação sobre um produto, tenha a embalagem em mãos: o lote e a validade ficam impressos nela e ajudam a equipe a responder mais rápido.</p>
     <p class="mini">Em caso de ingestão ou contato do produto com os olhos, siga as orientações do rótulo e procure atendimento médico levando a embalagem.</p>
     <h2>Telefones e canais diretos</h2>
-    <div class="ficha"><dl><dt>SAC</dt><dd>${FONES.map(([n, t]) => `<a href="tel:${t}">${n}</a>`).join(" e ")}</dd>${WHATS ? `<dt>WhatsApp</dt><dd><a href="https://wa.me/${WHATS}" target="_blank" rel="noopener noreferrer">${WHATS_FMT}</a></dd>` : ""}<dt>E-mail</dt><dd><a href="mailto:sac@dularlimpeza.com.br">sac@dularlimpeza.com.br</a></dd><dt>Instagram</dt><dd><a href="https://www.instagram.com/dularlimpeza/" rel="noopener">@dularlimpeza</a></dd></dl></div>
+    <div class="ficha"><dl><dt>SAC</dt><dd>${FONES.map(([n, t]) => `<a href="tel:${t}">${n}</a>`).join(" e ")}</dd>${WHATS ? `<dt>WhatsApp</dt><dd><a href="https://wa.me/${WHATS}" target="_blank" rel="noopener noreferrer">${WHATS_FMT}</a></dd>` : ""}<dt>E-mail do SAC</dt><dd><a href="mailto:sac@dularlimpeza.com.br">sac@dularlimpeza.com.br</a></dd><dt>E-mail do comercial</dt><dd><a href="mailto:vendas@dularlimpeza.com.br">vendas@dularlimpeza.com.br</a></dd><dt>Horário</dt><dd>Comercial e SAC, das 7h10 às 16h24</dd><dt>Instagram</dt><dd><a href="https://www.instagram.com/dularlimpeza/" rel="noopener">@dularlimpeza</a></dd></dl></div>
   </div>
   <div id="comercial">${formulario("contatos", [
     campo("c-motivo", "Motivo do contato", { nome: "motivo", obrigatorio: true, opcoes: ["Comprar para minha casa", "Mercado ou varejo", "Distribuidor ou licitação", "SAC", "Trabalhe conosco", "Outro"] }),
@@ -765,7 +765,7 @@ const lpTopo = () => `<header class="lp-barra"><div class="wrap">
 const lpRodape = () => `<footer class="lp-rodape"><div class="wrap">
   <img src="/assets/logo-branca.svg" alt="DULAR Produtos de Limpeza" width="151" height="88" loading="lazy">
   <p>LS Produtos de Limpeza Ltda, CNPJ 34.807.607/0001-08. Rodovia BR-040, km 505 ao 509, Vale das Acácias, Ribeirão das Neves, MG, CEP 33.830-123.</p>
-  <p class="lp-rodape-links"><a href="/">Conhecer o site da DULAR</a> <a href="/privacidade/">Privacidade e cookies</a> <a href="/termos/">Termos de uso</a> ${FONES.map(([n, t]) => `<a href="tel:${t}">${n}</a>`).join(" ")}</p>
+  <p class="lp-rodape-links"><a href="/">Conhecer o site da DULAR</a> <a href="/privacidade/">Privacidade e cookies</a> <a href="/termos/">Termos de uso</a> ${FONES.map(([n, t]) => `<a href="tel:${t}">${n}</a>`).join(" ")} <a href="mailto:vendas@dularlimpeza.com.br">vendas@dularlimpeza.com.br</a></p>
   <p class="rodape-credito">Desenvolvido pela Meridian · <a href="https://www.meridianstudio.com.br" target="_blank" rel="noopener">meridianstudio.com.br</a></p>
 </div><div class="linhas" aria-hidden="true"><i></i><i></i><i></i></div></footer>
 <a class="lp-fixo btn azul" href="#cadastro" data-lp-fixo>Pedir a tabela</a>`;
@@ -1160,7 +1160,7 @@ const organizacao = {
   description: "Indústria mineira de produtos de limpeza, com fábrica em Ribeirão das Neves (MG).",
   url: `${SITE_URL}/`, logo: `${SITE_URL}/assets/logo.svg`, image: `${SITE_URL}/assets/og.jpg`,
   areaServed: [{ "@type": "State", name: "Minas Gerais" }, { "@type": "State", name: "Espírito Santo" }], email: "sac@dularlimpeza.com.br", telephone: "+55-31-3627-8199", taxID: "34.807.607/0001-08",
-  contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", telephone: "+55-31-3627-8199", email: "sac@dularlimpeza.com.br", areaServed: "BR", availableLanguage: "pt-BR" }],
+  contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", telephone: "+55-31-3627-8199", email: "sac@dularlimpeza.com.br", areaServed: "BR", availableLanguage: "pt-BR" }, { "@type": "ContactPoint", contactType: "sales", telephone: "+55-31-3627-8199", email: "vendas@dularlimpeza.com.br", areaServed: ["Minas Gerais", "Espírito Santo"], availableLanguage: "pt-BR" }],
   ...(REDES.some((r) => r.url) ? { sameAs: REDES.filter((r) => r.url).map((r) => r.url) } : {}),
   address: { "@type": "PostalAddress", streetAddress: "Rodovia BR-040, km 505 ao 509, Vale das Acácias", postalCode: "33830-123", addressLocality: "Ribeirão das Neves", addressRegion: "MG", addressCountry: "BR" },
 };
